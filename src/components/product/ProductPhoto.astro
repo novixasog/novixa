@@ -1,0 +1,30 @@
+---
+import ProductIcon from '@/components/ui/ProductIcon.astro';
+import type { Product } from '@/lib/types';
+
+interface Props {
+  product: Product;
+  priority?: boolean;
+}
+
+const { product, priority = false } = Astro.props;
+const photo = product.thumbnail ?? product.heroImage ?? product.image;
+---
+
+<div class="relative flex aspect-[3/2] w-full items-center justify-center overflow-hidden rounded-xl bg-brand-gradient-radial bg-background/60">
+  {photo ? (
+    <img
+      src={photo}
+      alt={product.name}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={priority ? 'high' : undefined}
+      class="h-full w-full bg-background object-cover"
+      style={`object-position: 50% ${product.photoFocusY ?? 47}%`}
+    />
+  ) : (
+    <div class="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow-purple motion-safe:transition-transform group-hover:scale-105">
+      <ProductIcon icon={product.icon} class="h-12 w-12" strokeWidth={1.5} />
+    </div>
+  )}
+</div>

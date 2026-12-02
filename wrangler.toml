@@ -8,4 +8,9 @@ pages_build_output_dir = "dist"
 # (Settings > Environment variables), NO los subas a GitHub si son sensibles.
 [vars]
 PUBLIC_WHATSAPP_NUMBER = "573054675738"
-PUBLIC_SITE_URL = "https://novixa.com"
+PUBLIC_SITE_URL = "https://novixa.lat"
+
+# Clics anónimos y agregados por producto.
+[[analytics_engine_datasets]]
+binding = "NOVIXA_CLICKS"
+dataset = "novixa_whatsapp_clicks"

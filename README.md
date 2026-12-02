@@ -50,7 +50,7 @@ git push
    - **Build output directory**: `dist`
 4. En **Environment variables**, agrega:
    - `PUBLIC_WHATSAPP_NUMBER` → el número real de WhatsApp Business de NOVIXA (formato `57XXXXXXXXXX`, sin `+` ni espacios).
-   - `PUBLIC_SITE_URL` → tu dominio real, ej. `https://novixa.com`.
+   - `PUBLIC_SITE_URL` → tu dominio real, ej. `https://novixa.lat`.
 5. Click en **Save and Deploy**.
 
 A partir de aquí, **cada `git push` a `main` dispara un deploy automático** en Cloudflare Pages. No necesitas volver a tocar la configuración.
@@ -60,7 +60,7 @@ A partir de aquí, **cada `git push` a `main` dispara un deploy automático** en
 | Variable | Dónde se usa | Descripción |
 |---|---|---|
 | `PUBLIC_WHATSAPP_NUMBER` | `src/lib/whatsapp.ts` | Número de WhatsApp Business (NOVIXA AI) que recibe todos los mensajes pre-cargados |
-| `PUBLIC_SITE_URL` | `src/components/seo/SEO.astro` | Dominio real, usado para URLs canónicas, OpenGraph y Schema.org |
+| `PUBLIC_SITE_URL` | `src/components/seo/SEO.astro` | Compatibilidad de despliegue; SEO usa `site` en `astro.config.mjs` |
 
 ⚠️ **Antes de tu primer deploy real**, reemplaza el número de WhatsApp de prueba en `src/lib/whatsapp.ts` (`FALLBACK_NUMBER`) y en `wrangler.toml`, o simplemente configura la variable de entorno en Cloudflare como se indica arriba (tiene prioridad).
 
@@ -92,7 +92,7 @@ src/
 - **Imágenes reales de producto**: hoy las tarjetas usan íconos de marca como placeholder visual. Cuando tengas fotos reales, agrégalas en `src/assets/products/` y reemplaza `<ProductIcon>` por `<Image>` de `astro:assets` en `ProductCard.astro` y `[slug].astro`.
 - **Catálogo dinámico**: migrar `src/data/products.ts` a fetch desde un CMS (ej. Cloudflare D1, Sanity, o una hoja de cálculo vía API) sin tocar los componentes, ya que consumen la interfaz `Product`.
 - **Analytics**: agregar Cloudflare Web Analytics (gratis, sin impacto en performance) desde el dashboard de Cloudflare Pages.
-- **Dominio propio**: conectar `novixa.com` en **Custom domains** dentro de la configuración del proyecto en Cloudflare Pages.
+- **Dominio propio**: conectar `novixa.lat` en **Custom domains** dentro de la configuración del proyecto en Cloudflare Pages.
 
 ## 7. Comandos útiles
 
@@ -101,3 +101,5 @@ npm run build      # build de producción
 npm run preview    # sirve el build localmente
 npx astro check    # valida tipos TypeScript en todo el proyecto
 ```
+
+La [medición de clics a WhatsApp](docs/medicion-whatsapp.md) cuenta clics por producto e intención, no ventas.

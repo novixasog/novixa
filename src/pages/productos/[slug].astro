@@ -1,16 +1,14 @@
 ---
-export const prerender = true; // fichas de producto estáticas: se regeneran en cada build/deploy
+export const prerender = true;
 
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@/components/ui/Button.astro';
-import ProductIcon from '@/components/ui/ProductIcon.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
-import TrustBadges from '@/components/product/TrustBadges.astro';
+import ProductPhoto from '@/components/product/ProductPhoto.astro';
 import { products, getRelatedProducts } from '@/data/products';
 import { formatCOP } from '@/lib/utils';
-import { generateBuyWhatsappLink, generateProductWhatsappLink } from '@/lib/whatsapp';
-import { CheckCircle2, MessageCircle, ShieldCheck } from 'lucide-astro';
+import { generateBuyWhatsappLink, generateProductWhatsappLink, generateWhatsappLink } from '@/lib/whatsapp';
+import { CheckCircle2, ChevronDown, MessageCircle, Package, ShieldCheck, Truck } from 'lucide-astro';
 
 export const getStaticPaths = (() => {
   return products.map((product) => ({
@@ -20,10 +18,15 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 
 const { product } = Astro.props;
-
 const heroImage = product.heroImage ?? product.image ?? product.thumbnail;
 const buyHref = generateBuyWhatsappLink(product);
 const askHref = generateProductWhatsappLink(product);
+const shippingHref = generateWhatsappLink(
+  `Hola NOVIXA, me interesa ${product.name} (${formatCOP(product.price)}). Mi ciudad o municipio es [escribe tu ciudad]. ¿Me confirman el costo y el tiempo estimado de envío?`
+);
+const warranty = product.warrantyMonths
+  ? `Garantía de ${product.warrantyMonths} meses`
+  : (product.warrantyLabel ?? 'Garantía incluida');
 const related = getRelatedProducts(product);
 ---
 
@@ -35,92 +38,120 @@ const related = getRelatedProducts(product);
   product={product}
   whatsappHref={askHref}
 >
-  <!-- Breadcrumb simple -->
   <div class="container-app pt-6">
-    <nav class="font-body text-xs text-muted" aria-label="Breadcrumb">
+    <nav class="font-body text-xs text-muted" aria-label="Ruta de navegación">
       <a href="/" class="hover:text-white">Inicio</a>
-      <span class="mx-1.5">/</span>
+      <span class="mx-1.5" aria-hidden="true">/</span>
       <a href={`/categorias/${product.category}/`} class="hover:text-white">{product.categoryLabel}</a>
-      <span class="mx-1.5">/</span>
-      <span class="text-white">{product.name}</span>
+      <span class="mx-1.5" aria-hidden="true">/</span>
+      <span class="text-white" aria-current="page">{product.name}</span>
     </nav>
   </div>
 
-  <!-- FICHA DE PRODUCTO -->
-  <section class="container-app grid gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:gap-16">
-    <!-- Visual del producto -->
-    <div class="order-2 grid w-full place-items-center self-start rounded-2xl bg-brand-gradient-radial bg-surface p-4 lg:order-none">
-      {heroImage ? (
-        <img src={heroImage} alt={product.name} class="h-auto max-h-[38rem] w-full rounded-xl object-contain" />
-      ) : (
-        <div class="flex h-40 w-40 items-center justify-center rounded-3xl bg-brand-gradient text-white shadow-glow-purple sm:h-56 sm:w-56 animate-float-slow">
-          <ProductIcon icon={product.icon} class="w-20 h-20 sm:w-28 sm:h-28" strokeWidth={1.25} />
-        </div>
-      )}
-    </div>
-
-    <!-- Info + CTA -->
-    <div class="order-1 flex flex-col gap-5 lg:order-none">
+  <section class="container-app grid gap-5 py-7 sm:py-12 lg:grid-cols-2 lg:gap-x-14" data-wa-product={product.slug}>
+    <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
       <span class="w-fit rounded-full bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
         {product.categoryLabel}
       </span>
-
-      <h1 class="font-heading text-3xl font-black text-white sm:text-4xl">{product.name}</h1>
-
-      <p class="font-body text-base text-muted">{product.description}</p>
-
-      <div class="flex items-baseline gap-3">
+      <h1 class="font-heading text-3xl font-black leading-tight text-white sm:text-4xl">{product.name}</h1>
+      <p class="font-body text-base text-muted">{product.shortDescription}</p>
+      <div class="flex flex-wrap items-baseline gap-3">
         <span class="font-heading text-4xl font-extrabold text-white">{formatCOP(product.price)}</span>
         {product.compareAtPrice && (
           <span class="font-body text-lg text-muted line-through">{formatCOP(product.compareAtPrice)}</span>
         )}
       </div>
+    </div>
 
-      <!-- Beneficios en íconos/viñetas: el buyer persona no lee párrafos largos -->
+    <div class="min-w-0 self-start lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <ProductPhoto product={product} priority />
+    </div>
+
+    <div class="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:col-start-2 lg:row-start-2">
+      <div class="flex flex-col gap-3 border-b border-white/10 pb-4">
+        <div class="flex items-start gap-2">
+          <ShieldCheck class="h-5 w-5 shrink-0 text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
+          <div>
+            <p class="font-subheading text-sm font-semibold text-white">{warranty}</p>
+            {product.warrantyMonths && product.warrantyLabel && <p class="font-body text-xs text-muted">{product.warrantyLabel}</p>}
+          </div>
+        </div>
+        <div class="flex items-start gap-2">
+          <Truck class="h-5 w-5 shrink-0 text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
+          <div>
+            <p class="font-subheading text-sm font-semibold text-white">Envío y pago</p>
+            <p class="font-body text-sm text-muted">Indícanos tu ciudad o municipio para confirmar el costo y el tiempo de entrega. Pago contra entrega disponible.</p>
+            <a href={shippingHref} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block rounded-sm font-subheading text-sm font-semibold text-brand-blue underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" data-wa-product={product.slug} data-wa-intent="ask">
+              Consultar envío por WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <a href={buyHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-cta px-4 py-3 text-center font-subheading font-semibold text-black transition-colors hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Comprar ${product.name} por WhatsApp`} data-wa-product={product.slug} data-wa-intent="buy">
+          <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+          Pedir por WhatsApp
+        </a>
+        <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-white transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
+          Preguntar
+        </a>
+      </div>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-3">
+      {product.includes?.length && (
+        <details class="rounded-xl border border-border bg-surface px-4 py-3" open>
+          <summary class="cursor-pointer rounded-sm font-subheading font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+            <Package class="mr-1 inline h-5 w-5 text-brand-blue align-text-bottom" strokeWidth={1.75} aria-hidden="true" />
+            ¿Qué incluye?
+          </summary>
+          <ul class="mt-3 list-disc space-y-1 pl-5 font-body text-sm text-muted">
+            {product.includes.map((item) => <li>{item}</li>)}
+          </ul>
+        </details>
+      )}
+      <h2 class="font-heading text-xl font-bold text-white">Conoce el producto</h2>
+      <p class="font-body text-base text-muted">{product.description}</p>
       <ul class="flex flex-col gap-2.5">
         {product.features.map((feature) => (
           <li class="flex items-start gap-2.5 font-body text-sm text-white/90">
-            <CheckCircle2 class="mt-0.5 w-5 h-5 shrink-0 text-brand-blue" strokeWidth={1.75} />
+            <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
             <span>{feature}</span>
           </li>
         ))}
       </ul>
-
-      <div class="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3">
-        <ShieldCheck class="w-5 h-5 shrink-0 text-brand-blue" strokeWidth={1.75} />
-        <span class="font-subheading text-sm font-semibold text-white">
-          {product.warrantyMonths ? `Garantía de ${product.warrantyMonths} meses` : (product.warrantyLabel ?? 'Garantía incluida')}
-          {product.warrantyMonths && product.warrantyLabel && <span class="block text-xs font-normal text-muted">{product.warrantyLabel}</span>}
-        </span>
-      </div>
-
-      <TrustBadges warrantyMonths={product.warrantyMonths} />
-
-      <!-- CTAs principales -->
-      <div class="mt-2 flex flex-col gap-3 sm:flex-row">
-        <Button href={buyHref} variant="cta" size="lg" target="_blank" class="flex-1" ariaLabel={`Comprar ${product.name} por WhatsApp`}>
-          <MessageCircle class="w-5 h-5" strokeWidth={2} fill="currentColor" />
-          Comprar ahora
-        </Button>
-        <Button href={askHref} variant="secondary" size="lg" target="_blank" class="flex-1" ariaLabel={`Preguntar por ${product.name} en WhatsApp`}>
-          Preguntar por WhatsApp
-        </Button>
-      </div>
-      <p class="text-center font-body text-xs text-muted sm:text-left">
-        Te atiende NOVIXA.co al instante · Pago contra entrega disponible
-      </p>
+      {product.specs?.length && (
+        <details class="rounded-xl border border-border bg-surface px-4 py-3">
+          <summary class="cursor-pointer rounded-sm font-subheading font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Ficha técnica</summary>
+          <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            {product.specs.map(({ label, value }) => (
+              <div>
+                <dt class="font-subheading font-semibold text-white">{label}</dt>
+                <dd class="font-body text-muted">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
     </div>
+
+    {product.promoImage && (
+      <details class="group min-w-0 self-start rounded-xl border border-border bg-surface px-4 py-3 lg:col-start-1 lg:row-start-3">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm font-subheading text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+          Ver anuncio completo
+          <ChevronDown class="h-5 w-5 shrink-0 text-brand-blue transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <img src={product.promoImage} alt={`Anuncio promocional de ${product.name}`} loading="lazy" decoding="async" class="mx-auto mt-3 h-auto max-h-[42rem] w-full rounded-lg object-contain" />
+      </details>
+    )}
   </section>
 
-  <!-- RELACIONADOS -->
   {related.length > 0 && (
     <section class="border-t border-white/5 py-14 sm:py-20">
       <div class="container-app">
         <h2 class="mb-8 font-heading text-2xl font-extrabold text-white sm:text-3xl">También te puede interesar</h2>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {related.map((p) => (
-            <ProductCard product={p} />
-          ))}
+          {related.map((p) => <ProductCard product={p} />)}
         </div>
       </div>
     </section>

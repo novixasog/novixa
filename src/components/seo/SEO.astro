@@ -16,14 +16,36 @@ const {
   title,
   description,
   path = '/',
-  image = '/og-default.jpg',
+  image,
   noindex = false,
   product,
 } = Astro.props;
 
-const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://novixa.com';
+// La configuración de Astro es la referencia del dominio público también en vistas previas.
+const siteUrl = Astro.site ?? new URL('https://novixa.lat');
 const canonicalURL = new URL(path, siteUrl).toString();
-const ogImageURL = new URL(image, siteUrl).toString();
+
+const socialImageProducts = new Set([
+  'dron-novixa',
+  'audifonos-enc-hifi',
+  'beats-solo-4',
+  'lanzador-hidrogel',
+  'pocketprint-mini-impresora',
+]);
+const hasProductShareImage = product && socialImageProducts.has(product.slug);
+const shareImage = hasProductShareImage
+  ? `/social/${product.slug}.jpg`
+  : (image ?? '/social/novixa.jpg');
+const ogImage = new URL(shareImage, siteUrl);
+const ogImageURL = ogImage.toString();
+const imageMimeTypes: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
+const imageType = imageMimeTypes[ogImage.pathname.split('.').pop()?.toLowerCase() ?? ''];
+const imageAlt = product?.name ?? 'NOVIXA, tecnología que te conecta';
 const fullTitle = title.includes('NOVIXA') ? title : `${title} | NOVIXA`;
 
 // Schema.org: Organization (siempre) + Product (solo en ficha de producto)
@@ -31,7 +53,7 @@ const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'NOVIXA',
-  url: siteUrl,
+  url: siteUrl.origin,
   logo: new URL('/novixa-logo-2026.jpg', siteUrl).toString(),
   slogan: 'Tecnología que te conecta al alcance de todos.',
   sameAs: ['https://instagram.com/novixa'],
@@ -44,6 +66,7 @@ const productSchema = product
       name: product.name,
       description: product.description,
       category: product.categoryLabel,
+      image: [ogImageURL],
       brand: {
         '@type': 'Brand',
         name: 'NOVIXA',
@@ -74,6 +97,8 @@ const productSchema = product
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={ogImageURL} />
+{imageType && <meta property="og:image:type" content={imageType} />}
+<meta property="og:image:alt" content={imageAlt} />
 <meta property="og:locale" content="es_CO" />
 <meta property="og:site_name" content="NOVIXA" />
 {product && <meta property="product:price:amount" content={String(product.price)} />}
@@ -84,6 +109,7 @@ const productSchema = product
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageURL} />
+<meta name="twitter:image:alt" content={imageAlt} />
 
 <!-- Schema Markup -->
 <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />

@@ -23,6 +23,10 @@ export interface Product {
   /** Imagen principal de la tarjeta/ficha, ruta dentro de /public (ej: "/products/foo.webp") */
   image?: string;
   thumbnail?: string;
+  /** Punto vertical para encuadrar el producto en su arte promocional (%). */
+  photoFocusY?: number;
+  /** Arte promocional completo, conservado aparte del encuadre del producto. */
+  promoImage?: string;
   /** Imagen destacada de la ficha de producto (hero), si difiere del thumbnail */
   heroImage?: string;
   /** Galería adicional de imágenes para la ficha de producto */
