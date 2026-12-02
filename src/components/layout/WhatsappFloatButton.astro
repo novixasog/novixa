@@ -5,9 +5,10 @@ import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 interface Props {
   /** Mensaje pre-cargado específico (ej. de un producto). Si no se pasa, usa el mensaje general. */
   href?: string;
+  label?: string;
 }
 
-const { href = generateGeneralWhatsappLink() } = Astro.props;
+const { href = generateGeneralWhatsappLink(), label = 'Chatear con NOVIXA por WhatsApp' } = Astro.props;
 ---
 
 <a
@@ -15,7 +16,7 @@ const { href = generateGeneralWhatsappLink() } = Astro.props;
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label="Chatear con NOVIXA por WhatsApp"
+  aria-label={label}
   class="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-cta pl-4 pr-5 py-4 text-black shadow-glow-cta animate-pulse-cta sm:bottom-6 sm:right-6"
 >
   <MessageCircle class="w-6 h-6" strokeWidth={2} fill="currentColor" />

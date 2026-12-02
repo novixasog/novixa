@@ -1,4 +1,5 @@
 document.addEventListener('click', (event) => {
+  if (document.body.dataset.waTrack === 'off') return; // El soporte no cuenta como interés de compra.
   if (!event.isTrusted || !(event.target instanceof Element)) return;
   const link = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!link || new URL(link.href).hostname !== 'wa.me') return;

@@ -1,5 +1,7 @@
 ---
-import { ShoppingBag, Moon, Sun } from 'lucide-astro';
+import { ShoppingBag, Moon, Sun, Headset } from 'lucide-astro';
+
+const isSupport = Astro.url.pathname.replace(/\/$/, '') === '/soporte-tecnico';
 
 const navLinks = [
   { label: 'Inicio', href: '/' },
@@ -13,7 +15,7 @@ const navLinks = [
   <nav class="container-app flex h-16 items-center justify-between">
     <!-- Logo -->
     <a href="/" class="novixa-brand-image flex min-w-0 items-center shrink-0" aria-label="NOVIXA - Inicio">
-      <img src="/novixa-lockup-2026.svg" alt="" width="162" height="40" class="h-10 w-auto novixa-brand-lockup" />
+      <img src="/novixa-lockup-2026.svg" alt="" width="162" height="40" class="h-8 w-auto sm:h-10 novixa-brand-lockup" />
     </a>
 
     <!-- Desktop nav -->
@@ -25,7 +27,20 @@ const navLinks = [
       ))}
     </ul>
 
-    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
+      <a
+        href="/soporte-tecnico/"
+        aria-label="Soporte técnico"
+        title="Soporte técnico"
+        aria-current={isSupport ? 'page' : undefined}
+        class:list={[
+          'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-2 font-subheading text-sm font-semibold transition-colors sm:px-3',
+          isSupport ? 'border-brand-blue/60 bg-brand-blue/10 text-brand-blue' : 'border-border bg-surface text-foreground hover:border-brand-blue/60',
+        ]}
+      >
+        <Headset class="h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
+        <span class="hidden min-[560px]:inline">Soporte técnico</span>
+      </a>
       <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Modo claro" title="Modo claro" class="theme-toggle inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 font-subheading text-sm font-semibold text-foreground hover:border-brand-blue/60 sm:px-3">
         <Sun data-theme-icon="sun" class="h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
         <Moon data-theme-icon="moon" class="h-5 w-5 shrink-0 text-brand-purple" aria-hidden="true" />
