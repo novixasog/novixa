@@ -42,8 +42,37 @@ const valueProps = [
   path="/"
 >
   <!-- HERO -->
-  <section class="relative overflow-hidden bg-brand-gradient-radial">
-    <div class="container-app flex flex-col items-start gap-3.5 py-6 sm:items-center sm:gap-5 sm:py-12 sm:text-center">
+  <section class="nova-hero relative isolate overflow-hidden bg-brand-gradient-radial">
+    <div class="nova-grid" aria-hidden="true"></div>
+    <svg class="nova-orbit" viewBox="0 0 440 352" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="nova-stroke" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="rgb(var(--nova-gradient-start))" />
+          <stop offset="1" stop-color="rgb(var(--nova-gradient-end))" />
+        </linearGradient>
+        <radialGradient id="nova-halo">
+          <stop stop-color="rgb(var(--nova-blue))" stop-opacity=".25" />
+          <stop offset="1" stop-color="rgb(var(--nova-purple))" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="221" cy="174" r="154" fill="url(#nova-halo)" />
+      <g fill="none" stroke="url(#nova-stroke)">
+        <circle cx="221" cy="174" r="78" stroke-width="1" opacity=".3" stroke-dasharray="2 6" />
+        <circle cx="221" cy="174" r="112" stroke-width="1" opacity=".45" stroke-dasharray="48 10 5 9" />
+        <circle cx="221" cy="174" r="139" stroke-width="1" opacity=".24" />
+        <ellipse cx="221" cy="174" rx="197" ry="58" transform="rotate(-24 221 174)" stroke-width="1.4" opacity=".78" />
+        <ellipse cx="221" cy="174" rx="189" ry="47" transform="rotate(29 221 174)" stroke-width="1" opacity=".43" />
+        <path d="M193 122l70 70v-68l-13 13v29l-57-57v91l14-13v-42l56 56v27l-70-70z" stroke-width="2.4" stroke-linejoin="round" />
+      </g>
+      <g class="nova-nodes" fill="url(#nova-stroke)">
+        <circle cx="341" cy="76" r="4" />
+        <circle cx="305" cy="240" r="3.5" />
+        <circle cx="112" cy="96" r="3" />
+        <circle cx="85" cy="228" r="4.5" />
+        <circle cx="222" cy="62" r="2" />
+      </g>
+    </svg>
+    <div class="container-app relative flex flex-col items-start gap-3.5 py-6 sm:items-center sm:gap-5 sm:py-12 sm:text-center">
       <span class="rounded-full border border-brand-blue/30 bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
         Envíos a toda Colombia
       </span>
@@ -127,3 +156,52 @@ const valueProps = [
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .nova-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(var(--nova-blue) / .15) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--nova-purple) / .12) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: radial-gradient(ellipse at 88% 35%, black 0%, transparent 64%);
+    opacity: .55;
+  }
+
+  .nova-orbit {
+    position: absolute;
+    z-index: -1;
+    width: min(34rem, 52vw);
+    height: auto;
+    right: max(-4rem, calc((100vw - 91rem) / 2));
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: .66;
+    pointer-events: none;
+  }
+
+  .nova-nodes {
+    transform-origin: 221px 174px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nova-nodes { animation: nova-enter 3.8s cubic-bezier(.18, .72, .21, 1) both; }
+  }
+
+  @keyframes nova-enter {
+    from { opacity: 0; transform: rotate(-30deg) scale(.84); }
+    to { opacity: 1; transform: rotate(0) scale(1); }
+  }
+
+  @media (max-width: 1100px) {
+    .nova-orbit { right: -9%; opacity: .31; }
+  }
+
+  @media (max-width: 639px) {
+    .nova-orbit { width: 83vw; right: -33%; top: 32%; opacity: .24; }
+    .nova-grid { opacity: .4; }
+  }
+</style>
