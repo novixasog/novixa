@@ -1,5 +1,5 @@
 ---
-import { Headphones, Watch, BatteryCharging, Smartphone } from 'lucide-astro';
+import { Headphones, Watch, BatteryCharging, Smartphone, Printer, Plane, Gamepad2 } from 'lucide-astro';
 import type { ProductIcon } from '@/lib/types';
 
 interface Props {
@@ -16,6 +16,9 @@ const iconMap = {
   'battery-charging': BatteryCharging,
   smartphone: Smartphone,
   earbuds: Headphones,
+  printer: Printer,
+  drone: Plane,
+  gamepad: Gamepad2,
 };
 
 const IconComponent = iconMap[icon] ?? Headphones;

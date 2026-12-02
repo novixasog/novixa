@@ -35,7 +35,7 @@ const whatsappHref = generateGeneralWhatsappLink();
       <ul class="flex flex-col gap-2">
         {categories.map((cat) => (
           <li>
-            <a href={`/#productos`} class="font-body text-sm text-muted hover:text-white transition-colors">
+            <a href={`/categorias/${cat.slug}/`} class="font-body text-sm text-muted hover:text-white transition-colors">
               {cat.label}
             </a>
           </li>

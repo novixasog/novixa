@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button.astro';
 import ProductIcon from '@/components/ui/ProductIcon.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import TrustBadges from '@/components/product/TrustBadges.astro';
-import { products, categories, getFeaturedProducts } from '@/data/products';
+import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Zap, MessageCircle, ShieldCheck } from 'lucide-astro';
 
@@ -34,7 +34,7 @@ const valueProps = [
 
 <BaseLayout
   title="NOVIXA — Tecnología que te conecta al alcance de todos"
-  description="Audífonos, smartwatches y accesorios tecnológicos con envío a toda Colombia, pago contra entrega y atención inmediata por WhatsApp."
+  description="Audífonos, drones, impresoras y productos de recreación con envío a toda Colombia y atención por WhatsApp."
   path="/"
 >
   <!-- HERO -->
@@ -49,7 +49,7 @@ const valueProps = [
       </h1>
       
       <p class="max-w-xl font-body text-base text-muted sm:text-lg">
-        Audífonos, smartwatches y accesorios de alta calidad. 
+        Audífonos, drones, mini impresoras y más.
         Pide por la web, cierra por WhatsApp
         con <strong class="text-white">NOVIXA.co</strong>, y paga contra entrega.
       </p>
@@ -87,13 +87,14 @@ const valueProps = [
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {categories.map((cat) => (
           <a
-            href="#productos"
+            href={`/categorias/${cat.slug}/`}
             class="group flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-6 text-center transition-all hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-glow-blue"
           >
             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white transition-transform group-hover:scale-110">
               <ProductIcon icon={cat.icon} class="w-7 h-7" strokeWidth={1.75} />
             </div>
             <span class="font-subheading text-sm font-semibold text-white">{cat.label}</span>
+            <span class="font-body text-xs text-muted">{getProductsByCategory(cat.slug).length === 1 ? '1 producto' : `${getProductsByCategory(cat.slug).length} productos`}</span>
           </a>
         ))}
       </div>
@@ -105,10 +106,10 @@ const valueProps = [
     <div class="container-app">
       <div class="mb-8 flex flex-col gap-2">
         <h2 class="font-heading text-2xl font-extrabold text-white sm:text-3xl">Productos destacados</h2>
-        <p class="font-body text-sm text-muted">Los favoritos de nuestra comunidad, listos para enviar.</p>
+        <p class="font-body text-sm text-muted">Descubre las novedades de NOVIXA y nuestra mini impresora PocketPrint.</p>
       </div>
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
-        {products.map((product) => (
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {featured.map((product) => (
           <ProductCard product={product} />
         ))}
       </div>

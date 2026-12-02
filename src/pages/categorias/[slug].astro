@@ -1,0 +1,54 @@
+---
+export const prerender = true;
+
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import ProductIcon from '@/components/ui/ProductIcon.astro';
+import { categories, getProductsByCategory } from '@/data/products';
+
+export const getStaticPaths = (() =>
+  categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category, items: getProductsByCategory(category.slug) },
+  }))
+) satisfies GetStaticPaths;
+
+const { category, items } = Astro.props;
+---
+
+<BaseLayout
+  title={category.label}
+  description={`Encuentra ${category.label.toLowerCase()} en NOVIXA. Consulta disponibilidad y haz tu pedido por WhatsApp.`}
+  path={`/categorias/${category.slug}/`}
+>
+  <section class="bg-brand-gradient-radial">
+    <div class="container-app py-10 sm:py-14">
+      <a href="/#categorias" class="font-body text-sm text-brand-blue hover:underline">← Ver todas las categorías</a>
+      <div class="mt-6 flex items-center gap-4">
+        <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white">
+          <ProductIcon icon={category.icon} class="h-7 w-7" />
+        </div>
+        <h1 class="font-heading text-3xl font-black text-white sm:text-5xl">{category.label}</h1>
+      </div>
+      <nav aria-label="Categorías" class="mt-7 flex flex-wrap gap-2">
+        {categories.map((entry) => (
+          <a
+            href={`/categorias/${entry.slug}/`}
+            aria-current={entry.slug === category.slug ? 'page' : undefined}
+            class:list={[
+              'rounded-full border px-4 py-2 font-subheading text-sm hover:border-brand-blue',
+              entry.slug === category.slug ? 'border-brand-blue/60 bg-brand-blue/10 text-brand-blue' : 'border-border text-white',
+            ]}
+          >{entry.label}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
+  <section class="container-app pb-16">
+    <p class="mb-5 font-body text-sm text-muted">{items.length === 1 ? '1 producto' : `${items.length} productos`}</p>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      {items.map((product) => <ProductCard product={product} />)}
+    </div>
+  </section>
+</BaseLayout>
