@@ -29,7 +29,7 @@ const { category, items } = Astro.props;
         <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white">
           <ProductIcon icon={category.icon} class="h-7 w-7" />
         </div>
-        <h1 class="font-heading text-3xl font-black text-white sm:text-5xl">{category.label}</h1>
+        <h1 class="font-heading text-3xl font-black text-foreground sm:text-5xl">{category.label}</h1>
       </div>
       <nav aria-label="Categorías" class="mt-7 flex flex-wrap gap-2">
         {categories.map((entry) => (
@@ -38,7 +38,7 @@ const { category, items } = Astro.props;
             aria-current={entry.slug === category.slug ? 'page' : undefined}
             class:list={[
               'rounded-full border px-4 py-2 font-subheading text-sm hover:border-brand-blue',
-              entry.slug === category.slug ? 'border-brand-blue/60 bg-brand-blue/10 text-brand-blue' : 'border-border text-white',
+              entry.slug === category.slug ? 'border-brand-blue/60 bg-brand-blue/10 text-brand-blue' : 'border-border text-foreground',
             ]}
           >{entry.label}</a>
         ))}

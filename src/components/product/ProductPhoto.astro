@@ -1,5 +1,6 @@
 ---
 import ProductIcon from '@/components/ui/ProductIcon.astro';
+import responsivePhotos from '@/data/responsive-product-photos.json';
 import type { Product } from '@/lib/types';
 
 interface Props {
@@ -9,18 +10,30 @@ interface Props {
 
 const { product, priority = false } = Astro.props;
 const photo = product.thumbnail ?? product.heroImage ?? product.image;
+const variants = photo ? responsivePhotos[photo as keyof typeof responsivePhotos] : undefined;
+const optimal = variants?.at(-1);
+const srcset = variants?.map(({ src, width }) => `${src} ${width}w`).join(', ');
+// Keep in sync with the storefront grid, container padding, and card padding.
+// Eager detail photos use the wider image column and don't depend on JS to resize.
+const sizes = priority
+  ? '(min-width: 1280px) 572px, (min-width: 1024px) calc((100vw - 136px) / 2), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)'
+  : '(min-width: 1280px) 342px, (min-width: 1024px) calc((100vw - 254px) / 3), (min-width: 640px) calc((100vw - 164px) / 2), calc(100vw - 82px)';
 ---
 
 <div class="relative flex aspect-[3/2] w-full items-center justify-center overflow-hidden rounded-xl bg-brand-gradient-radial bg-background/60">
   {photo ? (
     <img
-      src={photo}
+      src={optimal?.src ?? photo}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
+      width={optimal?.width}
+      height={optimal?.height}
       alt={product.name}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       fetchpriority={priority ? 'high' : undefined}
       class="h-full w-full bg-background object-cover"
-      style={`object-position: 50% ${product.photoFocusY ?? 47}%`}
+      style={optimal ? undefined : `object-position: 50% ${product.photoFocusY ?? 47}%`}
     />
   ) : (
     <div class="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow-purple motion-safe:transition-transform group-hover:scale-105">

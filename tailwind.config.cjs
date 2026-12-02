@@ -5,14 +5,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: '#09090B',
-        surface: '#141417',
-        foreground: '#FFFFFF',
-        muted: '#A1A1AA',
-        border: '#27272A',
+        background: 'rgb(var(--nova-bg) / <alpha-value>)',
+        surface: 'rgb(var(--nova-surface) / <alpha-value>)',
+        foreground: 'rgb(var(--nova-text) / <alpha-value>)',
+        muted: 'rgb(var(--nova-muted) / <alpha-value>)',
+        'ui-line': 'rgb(var(--nova-line) / <alpha-value>)',
+        border: 'rgb(var(--nova-border) / <alpha-value>)',
         brand: {
-          blue: '#00B8FF',
-          purple: '#8A2EFF',
+          blue: 'rgb(var(--nova-blue) / <alpha-value>)',
+          purple: 'rgb(var(--nova-purple) / <alpha-value>)',
         },
         cta: {
           DEFAULT: '#25D366',
@@ -25,8 +26,8 @@ module.exports = {
         body: ['Inter', 'sans-serif'],
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #00B8FF 0%, #8A2EFF 100%)',
-        'brand-gradient-radial': 'radial-gradient(circle at 50% 0%, rgba(0,184,255,0.18), transparent 60%)',
+        'brand-gradient': 'linear-gradient(135deg, rgb(var(--nova-gradient-start)) 0%, rgb(var(--nova-gradient-end)) 100%)',
+        'brand-gradient-radial': 'radial-gradient(circle at 50% 0%, rgb(var(--nova-blue) / 0.18), transparent 60%)',
       },
       boxShadow: {
         'glow-blue': '0 0 32px 0 rgba(0, 184, 255, 0.30)',

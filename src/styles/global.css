@@ -3,14 +3,48 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    --nova-bg: 9 9 11;
+    --nova-surface: 20 20 23;
+    --nova-text: 255 255 255;
+    --nova-muted: 161 161 170;
+    --nova-border: 39 39 42;
+    --nova-line: 255 255 255;
+    --nova-blue: 0 184 255;
+    --nova-purple: 138 46 255;
+    --nova-gradient-start: 0 184 255;
+    --nova-gradient-end: 138 46 255;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --nova-bg: 255 255 255;
+    --nova-surface: 248 247 255;
+    --nova-text: 22 21 37;
+    --nova-muted: 75 75 99;
+    --nova-border: 213 210 233;
+    --nova-line: 66 49 112;
+    --nova-blue: 0 90 143;
+    --nova-purple: 100 42 196;
+    --nova-gradient-start: 0 101 153;
+    --nova-gradient-end: 100 42 196;
+  }
+
+  html, body { background-color: rgb(var(--nova-bg)); }
+
+  .novixa-brand-lockup { mix-blend-mode: screen; }
+  :root[data-theme='light'] .novixa-brand-lockup {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: multiply;
+  }
+
   html {
     @apply scroll-smooth;
   }
 
   body {
     @apply bg-background text-foreground font-body antialiased;
-    /* Evita "flash" de fondo blanco al cargar en móviles con dark mode del sistema */
-    color-scheme: dark;
   }
 
   h1,
@@ -26,12 +60,12 @@
   }
 
   ::selection {
-    @apply bg-brand-blue/30 text-white;
+    @apply bg-brand-blue/20 text-foreground;
   }
 
   /* Foco visible accesible, coherente con la identidad de marca */
   :focus-visible {
-    outline: 2px solid #00b8ff;
+    outline: 2px solid rgb(var(--nova-blue));
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -41,14 +75,14 @@
     width: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: rgb(var(--nova-bg));
   }
   ::-webkit-scrollbar-thumb {
-    background: #27272a;
+    background: rgb(var(--nova-border));
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3f3f46;
+    background: rgb(var(--nova-muted) / 0.45);
   }
 }
 
