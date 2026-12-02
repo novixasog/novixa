@@ -10,3 +10,7 @@ pages_build_output_dir = "dist"
 PUBLIC_WHATSAPP_NUMBER = "573054675738"
 PUBLIC_SITE_URL = "https://novixa.lat"
 
+# Clics anónimos por producto, sin cookies.
+[[analytics_engine_datasets]]
+binding = "NOVIXA_CLICKS"
+dataset = "novixa_whatsapp_clicks"
