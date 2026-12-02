@@ -1,0 +1,82 @@
+{
+  "/products/audifonos-enc-hifi.webp": [
+    {
+      "src": "/products/responsive/audifonos-enc-hifi-384.webp",
+      "width": 384,
+      "height": 256
+    },
+    {
+      "src": "/products/responsive/audifonos-enc-hifi-544.webp",
+      "width": 544,
+      "height": 362
+    },
+    {
+      "src": "/products/responsive/audifonos-enc-hifi-647.webp",
+      "width": 647,
+      "height": 431
+    }
+  ],
+  "/products/beats-solo-4.webp": [
+    {
+      "src": "/products/responsive/beats-solo-4-384.webp",
+      "width": 384,
+      "height": 256
+    },
+    {
+      "src": "/products/responsive/beats-solo-4-544.webp",
+      "width": 544,
+      "height": 363
+    },
+    {
+      "src": "/products/responsive/beats-solo-4-760.webp",
+      "width": 760,
+      "height": 507
+    }
+  ],
+  "/products/dron-novixa.webp": [
+    {
+      "src": "/products/responsive/dron-novixa-384.webp",
+      "width": 384,
+      "height": 256
+    },
+    {
+      "src": "/products/responsive/dron-novixa-544.webp",
+      "width": 544,
+      "height": 362
+    },
+    {
+      "src": "/products/responsive/dron-novixa-647.webp",
+      "width": 647,
+      "height": 431
+    }
+  ],
+  "/products/lanzador-hidrogel.webp": [
+    {
+      "src": "/products/responsive/lanzador-hidrogel-384.webp",
+      "width": 384,
+      "height": 256
+    },
+    {
+      "src": "/products/responsive/lanzador-hidrogel-544.webp",
+      "width": 544,
+      "height": 362
+    },
+    {
+      "src": "/products/responsive/lanzador-hidrogel-647.webp",
+      "width": 647,
+      "height": 431
+    }
+  ],
+  "/products/pocketprint-thumb.webp": [
+    {
+      "src": "/products/responsive/pocketprint-thumb-384.webp",
+      "width": 384,
+      "height": 256
+    },
+    {
+      "src": "/products/responsive/pocketprint-thumb-503.webp",
+      "width": 503,
+      "height": 335
+    }
+  ]
+}

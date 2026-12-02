@@ -7,12 +7,12 @@ const year = new Date().getFullYear();
 const whatsappHref = generateGeneralWhatsappLink();
 ---
 
-<footer class="border-t border-white/5 bg-background">
+<footer class="border-t border-ui-line/5 bg-background">
   <div class="container-app grid gap-10 py-14 md:grid-cols-4">
     <!-- Marca -->
     <div class="md:col-span-2 flex flex-col gap-4">
-      <div class="flex items-center gap-2">
-        <img src="/novixa-lockup-2026.svg" alt="NOVIXA" width="162" height="40" class="h-10 w-auto mix-blend-screen" />
+      <div class="novixa-brand-image flex items-center gap-2">
+        <img src="/novixa-lockup-2026.svg" alt="NOVIXA" width="162" height="40" class="h-10 w-auto novixa-brand-lockup" />
       </div>
       <p class="font-body text-sm text-muted max-w-sm">
         Tecnología que te conecta al alcance de todos. Democratizamos el acceso a productos
@@ -31,11 +31,11 @@ const whatsappHref = generateGeneralWhatsappLink();
 
     <!-- Categorías -->
     <div class="flex flex-col gap-3">
-      <h4 class="font-subheading text-sm font-semibold uppercase tracking-wider text-white">Categorías</h4>
+      <h4 class="font-subheading text-sm font-semibold uppercase tracking-wider text-foreground">Categorías</h4>
       <ul class="flex flex-col gap-2">
         {categories.map((cat) => (
           <li>
-            <a href={`/categorias/${cat.slug}/`} class="font-body text-sm text-muted hover:text-white transition-colors">
+            <a href={`/categorias/${cat.slug}/`} class="font-body text-sm text-muted hover:text-foreground transition-colors">
               {cat.label}
             </a>
           </li>
@@ -45,7 +45,7 @@ const whatsappHref = generateGeneralWhatsappLink();
 
     <!-- Confianza -->
     <div class="flex flex-col gap-3">
-      <h4 class="font-subheading text-sm font-semibold uppercase tracking-wider text-white">Confianza</h4>
+      <h4 class="font-subheading text-sm font-semibold uppercase tracking-wider text-foreground">Confianza</h4>
       <ul class="flex flex-col gap-2 font-body text-sm text-muted">
         <li>Pago contra entrega</li>
         <li>Garantía en todos los productos</li>
@@ -57,7 +57,7 @@ const whatsappHref = generateGeneralWhatsappLink();
         target="_blank"
         rel="noopener noreferrer"
         aria-label="NOVIXA en Instagram"
-        class="mt-1 flex w-fit items-center gap-2 text-muted hover:text-white transition-colors"
+        class="mt-1 flex w-fit items-center gap-2 text-muted hover:text-foreground transition-colors"
       >
         <Instagram class="w-5 h-5" strokeWidth={1.75} />
         <span class="font-body text-sm">@novixa</span>
@@ -65,7 +65,7 @@ const whatsappHref = generateGeneralWhatsappLink();
     </div>
   </div>
 
-  <div class="border-t border-white/5">
+  <div class="border-t border-ui-line/5">
     <div class="container-app flex flex-col-reverse items-center gap-3 py-6 text-center text-xs text-muted sm:flex-row sm:justify-between sm:text-left">
       <span>© {year} NOVIXA. Todos los derechos reservados.</span>
       <span>Hecho en Colombia 🇨🇴 con Astro + Cloudflare</span>

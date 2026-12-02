@@ -21,11 +21,23 @@ const { title, description, path, image, product, noindex, whatsappHref } = Astr
 ---
 
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09090B" />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        try {
+          if (localStorage.getItem('novixa-theme') === 'light') {
+            root.dataset.theme = 'light';
+            root.classList.remove('dark');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FFFFFF');
+          }
+        } catch {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/novixa-icon-2026.svg" />
 
     <!-- Preconnect para performance de fuentes (crítico: carga <1s para el buyer persona) -->

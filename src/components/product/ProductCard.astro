@@ -28,7 +28,7 @@ const whatsappHref = generateProductWhatsappLink(product);
       <span class="font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
         {product.categoryLabel}
       </span>
-      <h3 class="font-heading text-lg font-bold text-white leading-snug">
+      <h3 class="font-heading text-lg font-bold text-foreground leading-snug">
         {product.name}
       </h3>
       <p class="font-body text-sm text-muted line-clamp-2">
@@ -39,7 +39,7 @@ const whatsappHref = generateProductWhatsappLink(product);
 
   <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
     <div class="flex flex-col">
-      <span class="font-heading text-xl font-extrabold text-white">{formatCOP(product.price)}</span>
+      <span class="font-heading text-xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
       {product.compareAtPrice && (
         <span class="font-body text-xs text-muted line-through">{formatCOP(product.compareAtPrice)}</span>
       )}

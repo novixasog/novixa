@@ -48,7 +48,7 @@ const valueProps = [
         Envíos a toda Colombia
       </span>
 
-      <h1 class="max-w-3xl font-heading text-3xl font-black leading-tight text-white sm:text-5xl">
+      <h1 class="max-w-3xl font-heading text-3xl font-black leading-tight text-foreground sm:text-5xl">
         Tecnología que te conecta
         <span class="block text-gradient-brand">al alcance de todos</span>
       </h1>
@@ -68,10 +68,10 @@ const valueProps = [
   </section>
 
   <!-- GRID DE PRODUCTOS -->
-  <section id="productos" class="scroll-mt-20 border-t border-white/5 py-7 sm:py-12">
+  <section id="productos" class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
     <div class="container-app">
       <div class="mb-5 flex flex-col gap-1 sm:mb-7">
-        <h2 class="font-heading text-2xl font-extrabold text-white sm:text-3xl">Productos destacados</h2>
+        <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Productos destacados</h2>
         <p class="font-body text-sm text-muted">Descubre las novedades y pide tu favorito por WhatsApp.</p>
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
@@ -83,9 +83,9 @@ const valueProps = [
   </section>
 
   <!-- CATEGORÍAS -->
-  <section id="categorias" class="scroll-mt-20 border-t border-white/5 py-9 sm:py-14">
+  <section id="categorias" class="scroll-mt-20 border-t border-ui-line/5 py-9 sm:py-14">
     <div class="container-app">
-      <h2 class="mb-8 font-heading text-2xl font-extrabold text-white sm:text-3xl">Explora por categoría</h2>
+      <h2 class="mb-8 font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Explora por categoría</h2>
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {categoryCards.map((cat) => (
           <a
@@ -95,7 +95,7 @@ const valueProps = [
             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white transition-transform group-hover:scale-110">
               <ProductIcon icon={cat.icon} class="w-7 h-7" strokeWidth={1.75} />
             </div>
-            <span class="font-subheading text-sm font-semibold text-white">{cat.label}</span>
+            <span class="font-subheading text-sm font-semibold text-foreground">{cat.label}</span>
             <span class="font-body text-xs text-muted">{cat.count === 1 ? '1 producto' : `${cat.count} productos`}</span>
           </a>
         ))}
@@ -104,9 +104,9 @@ const valueProps = [
   </section>
 
   <!-- CONFIANZA -->
-  <section id="confianza" class="scroll-mt-20 border-t border-white/5 bg-surface/40 py-9 sm:py-14">
+  <section id="confianza" class="scroll-mt-20 border-t border-ui-line/5 bg-surface/40 py-9 sm:py-14">
     <div class="container-app">
-      <h2 class="mb-6 font-heading text-2xl font-extrabold text-white sm:text-3xl">Compra con confianza</h2>
+      <h2 class="mb-6 font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Compra con confianza</h2>
       <div class="grid gap-3 sm:grid-cols-3 sm:gap-5">
         {valueProps.map(({ icon: Icon, title, description }) => (
           <div class="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-col sm:p-5">
@@ -114,7 +114,7 @@ const valueProps = [
               <Icon class="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <h3 class="font-heading text-base font-bold text-white">{title}</h3>
+              <h3 class="font-heading text-base font-bold text-foreground">{title}</h3>
               <p class="mt-1 font-body text-sm text-muted">{description}</p>
             </div>
           </div>
