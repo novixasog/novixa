@@ -11,10 +11,10 @@ const toSupport = (message: string) => `https://wa.me/${supportPhone}?text=${enc
 const supportHref = toSupport('Hola, NOVIXA. Necesito ayuda con soporte técnico. ¿Me pueden orientar?');
 
 const services = [
-  { icon: Laptop, title: 'Computadores', description: 'Lentitud, fallos o mantenimiento.', example: 'Cuéntanos si es portátil o de escritorio y qué sucede al encenderlo o usarlo.', message: 'Hola, NOVIXA. Necesito soporte para un computador. Equipo: ____. Problema: ____.' },
-  { icon: Smartphone, title: 'Celulares', description: 'Configuración y ayuda con aplicaciones.', example: 'Dinos el modelo del celular y qué aplicación o ajuste te está dando problemas.', message: 'Hola, NOVIXA. Necesito ayuda con mi celular. Modelo: ____. Problema: ____.' },
-  { icon: Mail, title: 'Correo electrónico', description: 'Configuración, respaldo y errores de correo.', example: 'Dinos qué servicio usas y si el problema es al entrar, enviar o recibir mensajes.', message: 'Hola, NOVIXA. Necesito ayuda con mi correo. Servicio: ____. Problema: ____.' },
-  { icon: Cloud, title: 'Nube y respaldo', description: 'Organización, sincronización y copias de archivos.', example: 'Dinos qué servicio usas y qué archivos necesitas respaldar o sincronizar.', message: 'Hola, NOVIXA. Necesito ayuda con nube o respaldo. Servicio: ____. Necesito: ____.' },
+  { icon: Laptop, title: 'Soporte y mantenimiento de computadores', description: 'Ayuda si tu portátil o computador de escritorio está lento o presenta fallos.', example: 'Cuéntanos si es portátil o de escritorio y qué sucede al encenderlo o usarlo.', message: 'Hola, NOVIXA. Necesito soporte para un computador. Equipo: ____. Problema: ____.' },
+  { icon: Smartphone, title: 'Asistencia y configuración de celulares', description: 'Ayuda con ajustes del celular y aplicaciones que no funcionan como esperas.', example: 'Dinos el modelo del celular y qué aplicación o ajuste te está dando problemas.', message: 'Hola, NOVIXA. Necesito ayuda con mi celular. Modelo: ____. Problema: ____.' },
+  { icon: Mail, title: 'Soporte de correo electrónico', description: 'Configuración, respaldo y problemas para acceder, enviar o recibir correos.', example: 'Dinos qué servicio usas y si el problema es al entrar, enviar o recibir mensajes.', message: 'Hola, NOVIXA. Necesito ayuda con mi correo. Servicio: ____. Problema: ____.' },
+  { icon: Cloud, title: 'Respaldo de archivos y soporte en la nube', description: 'Organización, sincronización y copias de tus archivos.', example: 'Dinos qué servicio usas y qué archivos necesitas respaldar o sincronizar.', message: 'Hola, NOVIXA. Necesito ayuda con nube o respaldo. Servicio: ____. Necesito: ____.' },
 ];
 
 const steps = [
@@ -25,8 +25,8 @@ const steps = [
 ---
 
 <BaseLayout
-  title="NOVIXA — Servicios de Tecnología y Soporte"
-  description="Soporte para computadores, celulares, correo y nube. Atención en Itagüí y asistencia remota en Colombia, Estados Unidos y España."
+  title="Soporte técnico en Itagüí y remoto | NOVIXA"
+  description="Soporte técnico en Itagüí para computadores, celulares, correo y nube. Consulta por WhatsApp y coordina atención presencial o remota con NOVIXA."
   path="/soporte-tecnico/"
   image={banner}
   supportWhatsappHref={supportHref}
@@ -37,8 +37,8 @@ const steps = [
         <span class="inline-flex rounded-full border border-brand-blue/30 bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
           Soporte técnico
         </span>
-        <h1 class="mt-4 text-3xl font-black leading-tight text-foreground sm:text-5xl">NOVIXA — Servicios de Tecnología y Soporte</h1>
-        <p class="mt-3 font-body text-base text-muted">Soluciones rápidas y confiables para tu día a día y tu negocio.</p>
+        <h1 class="mt-4 text-3xl font-black leading-tight text-foreground sm:text-5xl">Soporte técnico en Itagüí y remoto</h1>
+        <p class="mt-3 font-body text-base text-muted">¿Tu computador está lento o necesitas configurar tu celular, correo o respaldo en la nube? En NOVIXA te ayudamos a encontrar una solución para tu casa o negocio.</p>
         <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <Button href="#servicios-soporte" variant="primary" size="md">Elegir un servicio</Button>
           <Button href={supportHref} variant="cta" size="md" target="_blank" ariaLabel="Escribir a soporte técnico por WhatsApp">
@@ -80,7 +80,7 @@ const steps = [
             </summary>
             <div class="border-t border-border px-4 py-4 sm:px-5">
               <p class="mb-3 text-sm leading-relaxed text-muted">{example}</p>
-              <a href={toSupport(message)} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cta px-3 py-2 text-sm font-semibold text-black hover:bg-cta-hover" aria-label={`Pedir ayuda con ${title.toLowerCase()} por WhatsApp`}>
+              <a href={toSupport(message)} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cta px-3 py-2 text-sm font-semibold text-black hover:bg-cta-hover" aria-label={`Pedir ayuda por WhatsApp: ${title}`}>
                 Pedir ayuda por WhatsApp <ArrowRight class="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
@@ -110,7 +110,7 @@ const steps = [
       <MapPin class="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
       <div>
         <h2 class="text-lg font-bold text-foreground">Atención en Itagüí y remota</h2>
-        <p class="mt-1 text-sm text-muted">Presencial en Itagüí. Asistencia remota en Colombia, Estados Unidos y España.</p>
+        <p class="mt-1 text-sm text-muted">Coordinamos la atención presencial en Itagüí, Antioquia, por WhatsApp. Si estás en otra ciudad de Colombia, Estados Unidos o España, consulta si podemos resolver tu caso de forma remota.</p>
       </div>
     </div>
   </section>
