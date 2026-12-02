@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button.astro';
 import ProductIcon from '@/components/ui/ProductIcon.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import TrustBadges from '@/components/product/TrustBadges.astro';
-import { products, getProductBySlug, getRelatedProducts } from '@/data/products';
+import { products, getRelatedProducts } from '@/data/products';
 import { formatCOP } from '@/lib/utils';
 import { generateBuyWhatsappLink, generateProductWhatsappLink } from '@/lib/whatsapp';
 import { CheckCircle2, MessageCircle, ShieldCheck } from 'lucide-astro';
@@ -21,6 +21,7 @@ export const getStaticPaths = (() => {
 
 const { product } = Astro.props;
 
+const heroImage = product.heroImage ?? product.image ?? product.thumbnail;
 const buyHref = generateBuyWhatsappLink(product);
 const askHref = generateProductWhatsappLink(product);
 const related = getRelatedProducts(product);
@@ -29,7 +30,8 @@ const related = getRelatedProducts(product);
 <BaseLayout
   title={product.name}
   description={product.shortDescription}
-  path={`/productos/${product.slug}`}
+  path={`/productos/${product.slug}/`}
+  image={heroImage}
   product={product}
   whatsappHref={askHref}
 >
@@ -38,7 +40,7 @@ const related = getRelatedProducts(product);
     <nav class="font-body text-xs text-muted" aria-label="Breadcrumb">
       <a href="/" class="hover:text-white">Inicio</a>
       <span class="mx-1.5">/</span>
-      <a href="/#productos" class="hover:text-white">{product.categoryLabel}</a>
+      <a href={`/categorias/${product.category}/`} class="hover:text-white">{product.categoryLabel}</a>
       <span class="mx-1.5">/</span>
       <span class="text-white">{product.name}</span>
     </nav>
@@ -47,9 +49,9 @@ const related = getRelatedProducts(product);
   <!-- FICHA DE PRODUCTO -->
   <section class="container-app grid gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:gap-16">
     <!-- Visual del producto -->
-    <div class="w-full items-center justify-center rounded-2xl bg-brand-gradient-radial bg-sur p-6">
-      {product.image ? (
-        <img src={product.image} alt={product.name} class="w-full h-auto object-contain bg-black/5 rounded-x1" />
+    <div class="order-2 grid w-full place-items-center self-start rounded-2xl bg-brand-gradient-radial bg-surface p-4 lg:order-none">
+      {heroImage ? (
+        <img src={heroImage} alt={product.name} class="h-auto max-h-[38rem] w-full rounded-xl object-contain" />
       ) : (
         <div class="flex h-40 w-40 items-center justify-center rounded-3xl bg-brand-gradient text-white shadow-glow-purple sm:h-56 sm:w-56 animate-float-slow">
           <ProductIcon icon={product.icon} class="w-20 h-20 sm:w-28 sm:h-28" strokeWidth={1.25} />
@@ -58,7 +60,7 @@ const related = getRelatedProducts(product);
     </div>
 
     <!-- Info + CTA -->
-    <div class="flex flex-col gap-5">
+    <div class="order-1 flex flex-col gap-5 lg:order-none">
       <span class="w-fit rounded-full bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
         {product.categoryLabel}
       </span>
@@ -87,7 +89,8 @@ const related = getRelatedProducts(product);
       <div class="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3">
         <ShieldCheck class="w-5 h-5 shrink-0 text-brand-blue" strokeWidth={1.75} />
         <span class="font-subheading text-sm font-semibold text-white">
-          Garantía de {product.warrantyMonths} meses incluida
+          {product.warrantyMonths ? `Garantía de ${product.warrantyMonths} meses` : (product.warrantyLabel ?? 'Garantía incluida')}
+          {product.warrantyMonths && product.warrantyLabel && <span class="block text-xs font-normal text-muted">{product.warrantyLabel}</span>}
         </span>
       </div>
 
@@ -114,7 +117,7 @@ const related = getRelatedProducts(product);
     <section class="border-t border-white/5 py-14 sm:py-20">
       <div class="container-app">
         <h2 class="mb-8 font-heading text-2xl font-extrabold text-white sm:text-3xl">También te puede interesar</h2>
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {related.map((p) => (
             <ProductCard product={p} />
           ))}

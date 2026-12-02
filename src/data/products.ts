@@ -1,74 +1,72 @@
 import type { Product, Category } from '@/lib/types';
 
-// Catálogo de prueba tomado del Documento Maestro de NOVIXA.
-// Reemplaza / amplía este arreglo cuando conectes un CMS o API real.
 export const products: Product[] = [
   {
-    slug: 'audifonos-bluetooth-pro',
-    name: 'ULTRAPODS MAX 5.3',
-    category: 'audifonos',
-    categoryLabel: 'Audífonos',
-    price: 149900,
-    compareAtPrice: 179800,
-    shortDescription: 'Sonido HI-FI con Bluetooth 5.3 y batería de 30 horas.',
-    description:
-      'ULTRAPODS MAX 5.3: El sonido que te conecta. Disfruta de audio inmersivo con tecnología HI-FI, control táctil intuitivo y micrófono HD para llamadas cristalinas. Compatible con iOS y Android, con batería de hasta 30 horas de uso continuo.',
-    features: [
-      'Bluetooth 5.3 - Conexión estable y rápida',
-      'Sonido HI-FI - Graves profundos y claros',
-      'Control táctil - Controla música con toques',
-      'Batería 30H - Hasta 30 horas de autonomía',
-      'Micrófono HD - Llamadas nítidas sin ruidos',
-      'Compatible con iOS y Android',
-    ],
-    image: '/products/ultrapods-max-5-3.png',
-    icon: 'headphones',
+    slug: 'dron-novixa',
+    name: 'Dron NOVIXA con Cámara HD',
+    category: 'drones',
+    categoryLabel: 'Drones',
+    price: 980000,
+    compareAtPrice: 1500000,
+    shortDescription: 'Graba tus aventuras desde el aire y llévalo a donde vayas.',
+    description: 'Redescubre tus paseos, paisajes y proyectos de video desde el aire. El Dron NOVIXA tiene cámara HD y un diseño plegable que facilita guardarlo y transportarlo.',
+    features: ['Cámara HD para videos aéreos', 'Diseño plegable y fácil de transportar', 'Control remoto con pantalla'],
+    icon: 'drone',
+    image: '/products/dron-novixa.webp',
     warrantyMonths: 6,
+    warrantyLabel: 'Por defectos de fabricación',
     inStock: true,
     featured: true,
-  },
-  /*{
-    slug: 'smartwatch-fit-2-0',
-    name: 'Smartwatch Fit 2.0',
-    category: 'smartwatches',
-    categoryLabel: 'Smartwatches',
-    price: 150000,
-    shortDescription: 'Monitor de ritmo cardíaco y resistente al agua.',
-    description:
-      'Tu entrenador de muñeca: monitorea tu ritmo cardíaco, tus rutinas y tu sueño en tiempo real. Resistente al agua para que no tengas que quitártelo ni en la ducha ni en el entrenamiento más intenso.',
-    features: [
-      'Monitor de ritmo cardíaco 24/7',
-      'Resistente al agua (IP68)',
-      'Notificaciones de llamadas y mensajes',
-      'Más de 10 modos deportivos',
-      'Batería de hasta 7 días de uso continuo',
-    ],
-    icon: 'watch',
-    warrantyMonths: 6,
-    inStock: true,
-    featured: true,
+    isNew: true,
   },
   {
-    slug: 'powerbank-magsafe',
-    name: 'Powerbank MagSafe',
-    category: 'accesorios',
-    categoryLabel: 'Accesorios',
-    price: 80000,
-    shortDescription: 'Carga inalámbrica rápida con 10.000 mAh.',
-    description:
-      'Carga tu celular sin cables, se adhiere magnéticamente y cabe en cualquier bolsillo. Con 10.000 mAh de capacidad, te alcanza para más de un día completo fuera de casa.',
-    features: [
-      'Carga inalámbrica magnética rápida',
-      'Capacidad de 10.000 mAh',
-      'Compatible con la mayoría de celulares modernos',
-      'Indicador LED de nivel de batería',
-      'Diseño ultradelgado, cabe en cualquier bolsillo',
-    ],
-    icon: 'battery-charging',
-    warrantyMonths: 3,
+    slug: 'audifonos-enc-hifi',
+    name: 'Audífonos Inalámbricos ENC/Hi-Fi',
+    category: 'audifonos',
+    categoryLabel: 'Audífonos',
+    price: 85000,
+    shortDescription: 'Música nítida y llamadas más claras, sin cables.',
+    description: 'Lleva tu música y tus llamadas a todas partes con estos audífonos ligeros. El sonido Hi-Fi le da claridad a tus playlists y la tecnología ENC ayuda a reducir el ruido de fondo en llamadas. El estuche de carga cabe en el bolsillo.',
+    features: ['Tecnología ENC para reducir el ruido en llamadas', 'Sonido Hi-Fi', 'Controles táctiles', 'Estuche de carga incluido'],
+    icon: 'earbuds',
+    image: '/products/audifonos-enc-hifi.webp',
+    warrantyMonths: 6,
     inStock: true,
     featured: true,
-  },*/
+    isNew: true,
+  },
+  {
+    slug: 'beats-solo-4',
+    name: 'Beats Solo 4 Inalámbricos',
+    category: 'audifonos',
+    categoryLabel: 'Audífonos',
+    price: 150000,
+    shortDescription: 'Tus playlists sin cables, con un diseño plegable para llevar.',
+    description: 'Disfruta tus playlists, podcasts y videos con estos audífonos de diadema. Se conectan por Bluetooth y se pliegan para guardarlos cuando vas de camino. Consulta por WhatsApp la disponibilidad en crema, azul y negro.',
+    features: ['Conexión Bluetooth', 'Diseño plegable y portátil', 'Colores: crema, azul y negro, sujetos a disponibilidad'],
+    icon: 'headphones',
+    image: '/products/beats-solo-4.webp',
+    warrantyMonths: 6,
+    inStock: true,
+    featured: true,
+    isNew: true,
+  },
+  {
+    slug: 'lanzador-hidrogel',
+    name: 'Lanzador Recreativo de Hidrogel',
+    category: 'recreacion',
+    categoryLabel: 'Recreación',
+    price: 140000,
+    shortDescription: 'Un accesorio para juegos recreativos en espacios privados.',
+    description: 'Lanzador recreativo que incluye bolitas de hidrogel. Úsalo únicamente en espacios privados adecuados, con protección ocular y siguiendo las indicaciones del fabricante. No lo uses en la vía pública ni lo apuntes a personas o animales.',
+    features: ['Incluye bolitas de hidrogel', 'Para uso recreativo en espacios privados', 'Usar protección ocular y seguir las instrucciones del fabricante'],
+    icon: 'gamepad',
+    image: '/products/lanzador-hidrogel.webp',
+    warrantyMonths: 6,
+    inStock: true,
+    featured: true,
+    isNew: true,
+  },
   {
     slug: 'pocketprint-mini-impresora',
     name: 'PocketPrint — Mini Impresora Térmica',
@@ -106,8 +104,8 @@ export const products: Product[] = [
 
 export const categories: Category[] = [
   { slug: 'audifonos', label: 'Audífonos', icon: 'earbuds' },
-  { slug: 'smartwatches', label: 'Smartwatches', icon: 'watch' },
-  { slug: 'accesorios', label: 'Accesorios', icon: 'battery-charging' },
+  { slug: 'drones', label: 'Drones', icon: 'drone' },
+  { slug: 'recreacion', label: 'Recreación', icon: 'gamepad' },
   { slug: 'impresoras', label: 'Impresoras', icon: 'printer' },
 ];
 
@@ -119,6 +117,14 @@ export function getFeaturedProducts(): Product[] {
   return products.filter((p) => p.featured);
 }
 
+export function getProductsByCategory(slug: string): Product[] {
+  return products.filter((p) => p.category === slug);
+}
+
 export function getRelatedProducts(current: Product, limit = 3): Product[] {
-  return products.filter((p) => p.slug !== current.slug).slice(0, limit);
+  const otherProducts = products.filter((p) => p.slug !== current.slug);
+  return [
+    ...otherProducts.filter((p) => p.category === current.category),
+    ...otherProducts.filter((p) => p.category !== current.category),
+  ].slice(0, limit);
 }

@@ -10,21 +10,23 @@ interface Props {
 }
 
 const { product } = Astro.props;
+const thumbnail = product.thumbnail ?? product.image;
+const warranty = product.warrantyMonths ? `${product.warrantyMonths} meses` : 'Garantía incluida';
 const whatsappHref = generateProductWhatsappLink(product);
 ---
 
 <article class="group relative flex flex-col rounded-2xl border border-border bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-glow-blue">
-  {product.compareAtPrice && (
-    <span class="absolute right-4 top-4 rounded-full bg-brand-gradient px-3 py-1 text-xs font-subheading font-bold text-white">
-      Oferta
+  {(product.compareAtPrice || product.isNew) && (
+    <span class="absolute right-7 top-7 z-10 rounded-full bg-brand-gradient px-3 py-1 text-xs font-subheading font-bold text-white">
+      {product.compareAtPrice ? 'Oferta' : 'Nuevo'}
     </span>
   )}
 
-  <a href={`/productos/${product.slug}`} class="flex flex-col gap-4" aria-label={`Ver detalles de ${product.name}`}>
+  <a href={`/productos/${product.slug}/`} class="flex flex-col gap-4" aria-label={`Ver detalles de ${product.name}`}>
     <!-- Imagen del producto o icono -->
     <div class="flex aspect-square w-full items-center justify-center rounded-xl bg-brand-gradient-radial bg-background/60 overflow-hidden">
-      {product.image ? (
-        <img src={product.image} alt={product.name} class="w-full h-auto object-contain bg-background" />
+      {thumbnail ? (
+        <img src={thumbnail} alt={product.name} loading="lazy" decoding="async" class="h-full w-full object-cover bg-background" />
       ) : (
         <div class="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow-purple transition-transform duration-300 group-hover:scale-105">
           <ProductIcon icon={product.icon} class="w-12 h-12" strokeWidth={1.5} />
@@ -54,13 +56,13 @@ const whatsappHref = generateProductWhatsappLink(product);
     </div>
     <div class="flex items-center gap-1 text-xs text-muted">
       <ShieldCheck class="w-4 h-4 text-brand-blue" strokeWidth={1.75} />
-      <span>{product.warrantyMonths} meses</span>
+      <span>{warranty}</span>
     </div>
   </div>
 
   <div class="mt-4 grid grid-cols-2 gap-2">
     <a
-      href={`/productos/${product.slug}`}
+      href={`/productos/${product.slug}/`}
       class="flex items-center justify-center rounded-xl bg-brand-gradient px-3 py-2.5 text-sm font-subheading font-semibold text-white transition-transform active:scale-[0.98]"
     >
       Ver detalles

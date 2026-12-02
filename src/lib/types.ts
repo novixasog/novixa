@@ -1,4 +1,4 @@
-export type ProductIcon = 'headphones' | 'watch' | 'battery-charging' | 'smartphone' | 'earbuds' | 'printer';
+export type ProductIcon = 'headphones' | 'watch' | 'battery-charging' | 'smartphone' | 'earbuds' | 'printer' | 'drone' | 'gamepad';
 
 export interface ProductSpec {
   label: string;
@@ -21,6 +21,7 @@ export interface Product {
   includes?: string[];
   icon: ProductIcon;
   /** Imagen principal de la tarjeta/ficha, ruta dentro de /public (ej: "/products/foo.webp") */
+  image?: string;
   thumbnail?: string;
   /** Imagen destacada de la ficha de producto (hero), si difiere del thumbnail */
   heroImage?: string;
