@@ -1,6 +1,6 @@
 ---
 import { ShieldCheck, MessageCircle } from 'lucide-astro';
-import ProductIcon from '@/components/ui/ProductIcon.astro';
+import ProductPhoto from '@/components/product/ProductPhoto.astro';
 import { formatCOP } from '@/lib/utils';
 import { generateProductWhatsappLink } from '@/lib/whatsapp';
 import type { Product } from '@/lib/types';
@@ -10,7 +10,6 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const thumbnail = product.thumbnail ?? product.image;
 const warranty = product.warrantyMonths ? `${product.warrantyMonths} meses` : 'Garantía incluida';
 const whatsappHref = generateProductWhatsappLink(product);
 ---
@@ -23,16 +22,7 @@ const whatsappHref = generateProductWhatsappLink(product);
   )}
 
   <a href={`/productos/${product.slug}/`} class="flex flex-col gap-4" aria-label={`Ver detalles de ${product.name}`}>
-    <!-- Imagen del producto o icono -->
-    <div class="flex aspect-video w-full items-center justify-center rounded-xl bg-brand-gradient-radial bg-background/60 overflow-hidden">
-      {thumbnail ? (
-        <img src={thumbnail} alt={product.name} loading="lazy" decoding="async" class="h-full w-full object-cover bg-background" />
-      ) : (
-        <div class="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow-purple transition-transform duration-300 group-hover:scale-105">
-          <ProductIcon icon={product.icon} class="w-12 h-12" strokeWidth={1.5} />
-        </div>
-      )}
-    </div>
+    <ProductPhoto product={product} />
 
     <div class="flex flex-col gap-1.5">
       <span class="font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
@@ -47,7 +37,7 @@ const whatsappHref = generateProductWhatsappLink(product);
     </div>
   </a>
 
-  <div class="mt-4 flex items-center justify-between">
+  <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
     <div class="flex flex-col">
       <span class="font-heading text-xl font-extrabold text-white">{formatCOP(product.price)}</span>
       {product.compareAtPrice && (
@@ -71,6 +61,8 @@ const whatsappHref = generateProductWhatsappLink(product);
       href={whatsappHref}
       target="_blank"
       rel="noopener noreferrer"
+      data-wa-product={product.slug}
+      data-wa-intent="ask"
       aria-label={`Preguntar por ${product.name} en WhatsApp`}
       class="flex items-center justify-center gap-1.5 rounded-xl bg-cta px-3 py-2.5 text-sm font-subheading font-semibold text-black transition-transform active:scale-[0.98] hover:bg-cta-hover"
     >

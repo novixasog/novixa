@@ -38,12 +38,15 @@ const { title, description, path, image, product, noindex, whatsappHref } = Astr
 
     <SEO title={title} description={description} path={path} image={image} product={product} noindex={noindex} />
   </head>
-  <body data-whatsapp-href={whatsappHref}>
+  <body data-whatsapp-href={whatsappHref} data-wa-product={product?.slug}>
     <Navbar />
     <main>
       <slot />
     </main>
     <Footer />
     <WhatsappFloatButton href={whatsappHref} />
+    <script>
+      import '@/lib/whatsapp-clicks';
+    </script>
   </body>
 </html>
