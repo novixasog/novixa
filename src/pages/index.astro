@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
 import ProductIcon from '@/components/ui/ProductIcon.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
+import SupportPromo from '@/components/home/SupportPromo.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Truck, MessageCircle, ShieldCheck } from 'lucide-astro';
@@ -93,6 +94,9 @@ const valueProps = [
           Pedir por WhatsApp
         </Button>
       </div>
+      <a href="#soporte-destacado" class="w-fit rounded-sm text-sm font-semibold text-brand-blue underline decoration-brand-blue/40 underline-offset-4 hover:decoration-brand-blue">
+        ¿Necesitas ayuda? Conoce Soporte técnico
+      </a>
     </div>
   </section>
 
@@ -110,6 +114,8 @@ const valueProps = [
       </div>
     </div>
   </section>
+
+  <SupportPromo />
 
   <!-- CATEGORÍAS -->
   <section id="categorias" class="scroll-mt-20 border-t border-ui-line/5 py-9 sm:py-14">
