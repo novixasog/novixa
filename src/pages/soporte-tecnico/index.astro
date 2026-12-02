@@ -3,17 +3,24 @@ export const prerender = true;
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
-import { Laptop, Smartphone, Mail, Cloud, MapPin, MessageCircle } from 'lucide-astro';
+import { Laptop, Smartphone, Mail, Cloud, MapPin, MessageCircle, ChevronDown, ArrowRight, ShieldCheck } from 'lucide-astro';
 
 const banner = '/soporte-assets/novixa-soporte-1440.webp';
 const supportPhone = '573334015921';
-const supportHref = `https://wa.me/${supportPhone}?text=${encodeURIComponent('Hola, NOVIXA. Necesito ayuda con soporte técnico. ¿Me pueden orientar?')}`;
+const toSupport = (message: string) => `https://wa.me/${supportPhone}?text=${encodeURIComponent(message)}`;
+const supportHref = toSupport('Hola, NOVIXA. Necesito ayuda con soporte técnico. ¿Me pueden orientar?');
 
 const services = [
-  { icon: Laptop, title: 'Computadores', description: 'Soporte técnico y mantenimiento para tu computador.' },
-  { icon: Smartphone, title: 'Celulares', description: 'Asistencia para configurar tu celular y resolver dudas de uso.' },
-  { icon: Mail, title: 'Correo electrónico', description: 'Configuración, respaldo y ayuda con problemas de correo.' },
-  { icon: Cloud, title: 'Nube y respaldo', description: 'Organización de archivos y soluciones de respaldo en la nube.' },
+  { icon: Laptop, title: 'Computadores', description: 'Lentitud, fallos o mantenimiento.', example: 'Cuéntanos si es portátil o de escritorio y qué sucede al encenderlo o usarlo.', message: 'Hola, NOVIXA. Necesito soporte para un computador. Equipo: ____. Problema: ____.' },
+  { icon: Smartphone, title: 'Celulares', description: 'Configuración y ayuda con aplicaciones.', example: 'Dinos el modelo del celular y qué aplicación o ajuste te está dando problemas.', message: 'Hola, NOVIXA. Necesito ayuda con mi celular. Modelo: ____. Problema: ____.' },
+  { icon: Mail, title: 'Correo electrónico', description: 'Configuración, respaldo y errores de correo.', example: 'Dinos qué servicio usas y si el problema es al entrar, enviar o recibir mensajes.', message: 'Hola, NOVIXA. Necesito ayuda con mi correo. Servicio: ____. Problema: ____.' },
+  { icon: Cloud, title: 'Nube y respaldo', description: 'Organización, sincronización y copias de archivos.', example: 'Dinos qué servicio usas y qué archivos necesitas respaldar o sincronizar.', message: 'Hola, NOVIXA. Necesito ayuda con nube o respaldo. Servicio: ____. Necesito: ____.' },
+];
+
+const steps = [
+  { title: 'Elige un servicio', description: 'Abre la tarjeta que más se parezca a lo que te pasa.' },
+  { title: 'Cuéntanos el problema', description: 'Completa el mensaje en WhatsApp. Incluye el modelo o el servicio y lo que ves en pantalla.' },
+  { title: 'Coordina la atención', description: 'Dinos tu ciudad para revisar si te podemos atender en Itagüí o de forma remota.' },
 ];
 ---
 
@@ -32,13 +39,14 @@ const services = [
         </span>
         <h1 class="mt-4 text-3xl font-black leading-tight text-foreground sm:text-5xl">NOVIXA — Servicios de Tecnología y Soporte</h1>
         <p class="mt-3 font-body text-base text-muted">Soluciones rápidas y confiables para tu día a día y tu negocio.</p>
-        <div class="mt-5 flex flex-col items-center gap-3">
-          <Button href={supportHref} variant="cta" size="lg" target="_blank" ariaLabel="Escribir a soporte técnico por WhatsApp">
-            <MessageCircle class="h-5 w-5 shrink-0" aria-hidden="true" />
-            Escribir a soporte por WhatsApp
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <Button href="#servicios-soporte" variant="primary" size="md">Elegir un servicio</Button>
+          <Button href={supportHref} variant="cta" size="md" target="_blank" ariaLabel="Escribir a soporte técnico por WhatsApp">
+            <MessageCircle class="h-4 w-4 shrink-0" aria-hidden="true" />
+            Hablar con soporte
           </Button>
-          <span class="font-body text-sm text-muted">+57 333 401 5921</span>
         </div>
+        <p class="mt-3 font-body text-sm text-muted">WhatsApp de soporte: +57 333 401 5921</p>
       </div>
       <img
         src={banner}
@@ -54,18 +62,50 @@ const services = [
   </section>
 
   <section class="container-app py-10 sm:py-14" aria-labelledby="servicios-soporte">
-    <h2 id="servicios-soporte" class="text-2xl font-extrabold text-foreground sm:text-3xl">¿En qué podemos ayudarte?</h2>
-    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {services.map(({ icon: Icon, title, description }) => (
-        <li class="rounded-2xl border border-border bg-surface p-5">
-          <span class="inline-flex rounded-xl bg-brand-gradient p-2.5 text-white">
-            <Icon class="h-5 w-5" aria-hidden="true" />
-          </span>
-          <h3 class="mt-3 text-lg font-bold text-foreground">{title}</h3>
-          <p class="mt-1 text-sm leading-relaxed text-muted">{description}</p>
+    <h2 id="servicios-soporte" class="scroll-mt-24 text-2xl font-extrabold text-foreground sm:text-3xl">¿Qué necesitas resolver?</h2>
+    <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted">Abre una tarjeta para ver qué contarnos y enviar un mensaje listo para completar.</p>
+    <ul class="mt-5 grid items-start gap-3 sm:grid-cols-2">
+      {services.map(({ icon: Icon, title, description, example, message }) => (
+        <li>
+          <details class="group overflow-hidden rounded-2xl border border-border bg-surface open:border-brand-blue/60 hover:border-brand-blue/40">
+            <summary class="flex min-h-24 cursor-pointer list-none items-center gap-3 px-4 py-4 focus-visible:-outline-offset-4 sm:px-5">
+              <span class="inline-flex shrink-0 rounded-xl bg-brand-gradient p-2.5 text-white">
+                <Icon class="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-heading text-lg font-bold text-foreground">{title}</span>
+                <span class="block text-sm text-muted">{description}</span>
+              </span>
+              <ChevronDown class="h-5 w-5 shrink-0 text-brand-blue transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div class="border-t border-border px-4 py-4 sm:px-5">
+              <p class="mb-3 text-sm leading-relaxed text-muted">{example}</p>
+              <a href={toSupport(message)} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cta px-3 py-2 text-sm font-semibold text-black hover:bg-cta-hover" aria-label={`Pedir ayuda con ${title.toLowerCase()} por WhatsApp`}>
+                Pedir ayuda por WhatsApp <ArrowRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </details>
         </li>
       ))}
     </ul>
+    <div class="mt-9">
+      <h2 class="text-2xl font-extrabold text-foreground">Así funciona</h2>
+      <ol class="mt-4 grid gap-3 md:grid-cols-3">
+        {steps.map(({ title, description }, index) => (
+          <li class="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-blue/10 font-bold text-brand-blue">{index + 1}</span>
+            <div>
+              <h3 class="font-semibold text-foreground">{title}</h3>
+              <p class="mt-1 text-sm text-muted">{description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-4 flex items-start gap-2 text-sm text-muted">
+        <ShieldCheck class="h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
+        <span>No compartas contraseñas ni códigos de verificación. Si envías una captura, oculta tus datos personales.</span>
+      </p>
+    </div>
     <div class="mt-7 flex items-start gap-3 rounded-2xl border border-border bg-surface p-5">
       <MapPin class="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
       <div>
