@@ -244,7 +244,7 @@ const valueProps = [
   novixa-orbit[data-ready] .orbit-slide {
     grid-area:1 / 1; width:100%; position:relative; pointer-events:none; z-index:0;
     visibility:hidden; opacity:0; transform:scale(.66);
-    transition:transform 680ms cubic-bezier(.22,.7,.25,1),opacity 520ms ease,visibility 0s 680ms;
+    transition:transform 820ms cubic-bezier(.22,.7,.25,1),opacity 620ms ease,visibility 0s 820ms;
   }
   novixa-orbit[data-ready] .orbit-slide[data-position="current"],
   novixa-orbit[data-ready] .orbit-slide[data-position="previous"],
@@ -296,7 +296,7 @@ const valueProps = [
       const setup = () => {
         stop();
         if (!playing || !visible || hovered || document.hidden || this.contains(document.activeElement)) return;
-        this.clock = window.setTimeout(() => { step(1, false); }, 5500);
+        this.clock = window.setTimeout(() => { step(1, false); }, 8000);
       };
       const updatePlay = () => {
         play.textContent = playing ? 'Pausar' : 'Reproducir';
