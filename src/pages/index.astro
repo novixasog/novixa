@@ -100,19 +100,6 @@ const valueProps = [
     </div>
   </section>
 
-  <div class="container-app flex justify-start py-4 sm:justify-center sm:py-5" data-novixa-arcade="standalone">
-    <a
-      href="https://circuito-neon-novixa.cutehyacinth16.chatgpt.site"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Jugar Circuito Neón (abre en otra pestaña)"
-      class="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-border bg-surface px-4 py-2 font-subheading text-sm font-semibold text-foreground transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
-    >
-      <Gamepad2 class="h-4 w-4 shrink-0 text-brand-blue" strokeWidth={2} aria-hidden="true" />
-      Jugar Circuito Neón
-    </a>
-  </div>
-
   <!-- GRID DE PRODUCTOS -->
   <section id="productos" class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
     <div class="container-app">
@@ -187,9 +174,28 @@ const valueProps = [
       </Button>
     </div>
   </section>
+  <section id="arcade" class="container-app py-8 sm:py-12" aria-labelledby="arcade-title" data-novixa-arcade="lower-banner">
+    <div class="arcade-banner relative isolate overflow-hidden rounded-2xl border border-brand-blue/30 px-5 py-6 text-white sm:px-8 sm:py-9">
+      <svg class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-2/3 opacity-30 sm:w-1/2 sm:opacity-80" viewBox="0 0 390 180" fill="none" aria-hidden="true" focusable="false">
+        <path d="M72 140C29 119 53 68 105 71c38 2 67 33 103 20 28-11 23-46 56-58 66-24 132 38 97 88-24 34-87 25-119 9-27-14-53-7-89 7-28 11-54 15-81 3Z" stroke="#263d68" stroke-width="27" />
+        <path d="M72 140C29 119 53 68 105 71c38 2 67 33 103 20 28-11 23-46 56-58 66-24 132 38 97 88-24 34-87 25-119 9-27-14-53-7-89 7-28 11-54 15-81 3Z" stroke="#69e7fd" stroke-width="2" stroke-dasharray="5 8" />
+        <circle cx="298" cy="36" r="6" fill="#f187fb" /><circle cx="165" cy="88" r="5" fill="#82fbff" /><path d="M251 135h24m-24 5h16" stroke="#82fbff" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <p class="mb-2 font-subheading text-xs font-bold uppercase tracking-widest text-[#91edff]">Novixa Arcade</p>
+      <h2 id="arcade-title" class="font-heading text-2xl font-extrabold sm:text-3xl">Circuito Neón</h2>
+      <p class="mt-2 max-w-sm text-sm leading-relaxed text-[#d6e1f7] sm:text-base">Carreras nocturnas con turbo y poderes. Juega con hasta cuatro personas, sin descargar nada.</p>
+      <a
+        href="https://circuito-neon-novixa.cutehyacinth16.chatgpt.site"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Jugar Circuito Neón (abre en otra pestaña)"
+        class="mt-4 inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-[#77e6fc]/60 bg-[#122647] px-4 py-2 font-subheading text-sm font-semibold text-[#e7fcff] transition-colors hover:bg-[#1d3d67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#91edff]"
+      ><Gamepad2 class="h-4 w-4 shrink-0 text-[#91edff]" strokeWidth={2} aria-hidden="true" /> Jugar Circuito Neón</a>
+    </div>
+  </section>
 </BaseLayout>
 
-<style>
+<style>\n  .arcade-banner { background: radial-gradient(ellipse at 85% 30%, #253358, #101931 58%, #0c1328 100%); }
   .nova-grid {
     position: absolute;
     inset: 0;
