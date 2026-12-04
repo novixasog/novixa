@@ -107,11 +107,24 @@ const valueProps = [
         <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Productos destacados</h2>
         <p class="font-body text-sm text-muted">Descubre las novedades y pide tu favorito por WhatsApp.</p>
       </div>
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        {featured.map((product) => (
-          <ProductCard product={product} />
-        ))}
-      </div>
+      <novixa-orbit role="region" aria-label="Carrusel de productos destacados">
+        <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track>
+          {featured.map((product, index) => (
+            <div class="orbit-slide" role="group" aria-label={`${index + 1} de ${featured.length}: ${product.name}`}>
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+        {featured.length > 1 && (
+          <div class="orbit-controls" data-orbit-controls hidden>
+            <button type="button" data-orbit-prev aria-label="Producto anterior">‹</button>
+            <span data-orbit-count aria-hidden="true"></span>
+            <button type="button" data-orbit-next aria-label="Producto siguiente">›</button>
+            <button type="button" data-orbit-play aria-label="Pausar giro automático">Pausar</button>
+            <span class="sr-only" data-orbit-status aria-live="polite"></span>
+          </div>
+        )}
+      </novixa-orbit>
     </div>
   </section>
 
@@ -211,3 +224,136 @@ const valueProps = [
     .nova-grid { opacity: .4; }
   }
 </style>
+
+<style>
+  novixa-orbit { display:block; }
+  .orbit-slide :global(article) { height:100%; }
+  novixa-orbit[data-ready] .orbit-track {
+    --card-width: min(82%, 22rem); --orbit-step: clamp(8.5rem, 30vw, 22rem);
+    display:grid; grid-template-columns:minmax(0,var(--card-width)); justify-content:center;
+    align-items:center; gap:0; isolation:isolate; overflow:hidden; overflow:clip;
+    position:relative; padding-block:1rem 1.25rem; touch-action:pan-y;
+  }
+  novixa-orbit[data-ready] .orbit-track::before {
+    content:""; position:absolute; z-index:-1; width:min(94%,65rem); height:65%;
+    top:16%; left:50%; transform:translateX(-50%) rotate(-9deg); border-radius:50%;
+    border:1px solid rgba(var(--nova-blue, 79 140 255),.36);
+    background:radial-gradient(ellipse, rgba(var(--nova-purple, 130 75 250),.18),transparent 68%);
+    pointer-events:none;
+  }
+  novixa-orbit[data-ready] .orbit-slide {
+    grid-area:1 / 1; width:100%; position:relative; pointer-events:none; z-index:0;
+    visibility:hidden; opacity:0; transform:scale(.66);
+    transition:transform 680ms cubic-bezier(.22,.7,.25,1),opacity 520ms ease,visibility 0s 680ms;
+  }
+  novixa-orbit[data-ready] .orbit-slide[data-position="current"],
+  novixa-orbit[data-ready] .orbit-slide[data-position="previous"],
+  novixa-orbit[data-ready] .orbit-slide[data-position="next"] { visibility:visible; transition-delay:0s; }
+  novixa-orbit[data-ready] .orbit-slide[data-position="current"] { z-index:3; opacity:1; transform:none; pointer-events:auto; }
+  novixa-orbit[data-ready] .orbit-slide[data-position="previous"] { z-index:2; opacity:.62; transform:translate(calc(-1 * var(--orbit-step)), -9%) rotate(-10deg) scale(.77); }
+  novixa-orbit[data-ready] .orbit-slide[data-position="next"] { z-index:2; opacity:.62; transform:translate(var(--orbit-step), 9%) rotate(10deg) scale(.77); }
+  novixa-orbit[data-ready] .orbit-controls:not([hidden]) { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.55rem; color:var(--orbit-foreground,inherit); }
+  .orbit-controls button { min-height:44px; min-width:44px; padding:.35rem .75rem; border-radius:.75rem; border:1px solid rgba(var(--nova-blue, 79 140 255),.5); color:inherit; font-weight:700; }
+  .orbit-controls button:focus-visible { outline:2px solid rgb(var(--nova-blue,79 140 255)); outline-offset:3px; }
+  .orbit-controls button:hover { background:rgba(var(--nova-blue,79 140 255),.15); }
+  .orbit-controls [data-orbit-count] { min-width:3.1rem; text-align:center; font-variant-numeric:tabular-nums; }
+  @media (max-width: 640px) {
+    novixa-orbit[data-ready] .orbit-track { --card-width:min(calc(100% - 1.35rem),22rem); --orbit-step:72%; }
+    novixa-orbit[data-ready] .orbit-slide[data-position="previous"] { transform:translate(calc(-1 * var(--orbit-step)),-4%) rotate(-6deg) scale(.75); }
+    novixa-orbit[data-ready] .orbit-slide[data-position="next"] { transform:translate(var(--orbit-step),4%) rotate(6deg) scale(.75); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    novixa-orbit[data-ready] .orbit-slide { transition:none; }
+  }
+</style>
+
+<script>
+  class NovixaOrbit extends HTMLElement {
+    private events?: AbortController;
+    private clock?: number;
+    private observer?: IntersectionObserver;
+
+    connectedCallback() {
+      if (this.events) return;
+      const slides = Array.from(this.querySelectorAll<HTMLElement>('.orbit-slide'));
+      const track = this.querySelector<HTMLElement>('[data-orbit-track]');
+      const controls = this.querySelector<HTMLElement>('[data-orbit-controls]');
+      const play = this.querySelector<HTMLButtonElement>('[data-orbit-play]');
+      const count = this.querySelector<HTMLElement>('[data-orbit-count]');
+      const announcement = this.querySelector<HTMLElement>('[data-orbit-status]');
+      if (slides.length < 2 || !track || !controls || !play || !count || !announcement) return;
+
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0;
+      let playing = !reduced.matches;
+      let visible = false;
+      let hovered = false;
+      let x = 0;
+      let y = 0;
+      const stop = () => window.clearTimeout(this.clock);
+      const setup = () => {
+        stop();
+        if (!playing || !visible || hovered || document.hidden || this.contains(document.activeElement)) return;
+        this.clock = window.setTimeout(() => { step(1, false); }, 5500);
+      };
+      const updatePlay = () => {
+        play.textContent = playing ? 'Pausar' : 'Reproducir';
+        play.setAttribute('aria-label', playing ? 'Pausar giro automático' : 'Reproducir giro automático');
+      };
+      const show = (manual: boolean) => {
+        const previous = (index - 1 + slides.length) % slides.length;
+        const next = (index + 1) % slides.length;
+        slides.forEach((slide, i) => {
+          slide.dataset.position = i === index ? 'current' : i === next ? 'next' : i === previous ? 'previous' : 'hidden';
+          slide.inert = i !== index;
+          slide.setAttribute('aria-hidden', String(i !== index));
+        });
+        count.textContent = (index + 1) + ' / ' + slides.length;
+        if (manual) announcement.textContent = slides[index].getAttribute('aria-label') ?? '';
+      };
+      const step = (delta: number, manual: boolean) => {
+        if (manual) { playing = false; updatePlay(); }
+        index = (index + delta + slides.length) % slides.length;
+        show(manual);
+        setup();
+      };
+      this.querySelector('[data-orbit-prev]')?.addEventListener('click', () => step(-1,true), {signal});
+      this.querySelector('[data-orbit-next]')?.addEventListener('click', () => step(1,true), {signal});
+      play.addEventListener('click', () => {
+        playing = !playing; updatePlay();
+        if (playing) play.blur();
+        setup();
+      }, {signal});
+      track.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        x = e.touches[0].clientX; y = e.touches[0].clientY;
+      }, {signal, passive:true});
+      track.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1 || e.touches.length) return;
+        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+        if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.4 * Math.abs(dy)) step(dx < 0 ? 1 : -1,true);
+      }, {signal, passive:true});
+      this.addEventListener('mouseenter', () => { hovered = true; stop(); }, {signal});
+      this.addEventListener('mouseleave', () => { hovered = false; setup(); }, {signal});
+      this.addEventListener('focusin', stop, {signal});
+      this.addEventListener('focusout', () => queueMicrotask(setup), {signal});
+      document.addEventListener('visibilitychange', setup, {signal});
+      reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; updatePlay(); } setup(); }, {signal});
+      this.observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setup(); }, {threshold:.25});
+      this.observer.observe(this);
+      show(false); updatePlay();
+      this.dataset.ready = '';
+      controls.hidden = false;
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.clock);
+      this.events?.abort();
+      this.events = undefined;
+      this.observer?.disconnect();
+    }
+  }
+  if (!customElements.get('novixa-orbit')) customElements.define('novixa-orbit', NovixaOrbit);
+</script>
