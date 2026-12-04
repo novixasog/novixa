@@ -8,7 +8,7 @@ import ProductCard from '@/components/product/ProductCard.astro';
 import SupportPromo from '@/components/home/SupportPromo.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
-import { Truck, MessageCircle, ShieldCheck } from 'lucide-astro';
+import { Truck, MessageCircle, ShieldCheck, Gamepad2 } from 'lucide-astro';
 
 const featured = getFeaturedProducts();
 const whatsappHref = generateGeneralWhatsappLink();
@@ -94,9 +94,21 @@ const valueProps = [
           Pedir por WhatsApp
         </Button>
       </div>
-      <a href="#soporte-destacado" class="w-fit rounded-sm text-sm font-semibold text-brand-blue underline decoration-brand-blue/40 underline-offset-4 hover:decoration-brand-blue">
-        ¿Necesitas ayuda? Conoce Soporte técnico
-      </a>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a
+          href="https://circuito-neon-novixa.cutehyacinth16.chatgpt.site"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Jugar Circuito Neón (abre en otra pestaña)"
+          class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand-purple/50 bg-surface px-3.5 py-2 font-subheading text-sm font-semibold text-foreground transition-colors hover:border-brand-purple hover:bg-brand-purple/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
+        >
+          <Gamepad2 class="h-4 w-4 shrink-0 text-brand-blue" strokeWidth={2} aria-hidden="true" />
+          Jugar Circuito Neón
+        </a>
+        <a href="#soporte-destacado" class="w-fit rounded-sm text-sm font-semibold text-brand-blue underline decoration-brand-blue/40 underline-offset-4 hover:decoration-brand-blue">
+          ¿Necesitas ayuda? Conoce Soporte técnico
+        </a>
+      </div>
     </div>
   </section>
 
