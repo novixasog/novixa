@@ -1,0 +1,63 @@
+---
+import {allowedPanelOrigin,panelAccount,validLoginPost,readLoginForm,credentialsMatch,mintSession,validSession,ttl} from '@/lib/panel-auth.mjs';
+export const prerender=false;
+const url=Astro.url;
+const path='/panel/pedidos/';
+const cookie='__Host-novixa_owner';
+const options={secure:true,httpOnly:true,sameSite:'strict' as const,path:'/',maxAge:ttl};
+const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+if(!allowedPanelOrigin(url))return new Response('Panel no disponible.',{status:404,headers:{...headers,'X-Astro-Reroute':'no'}});
+for(const [k,v] of Object.entries(headers))Astro.response.headers.set(k,v);
+const env=(Astro.locals as App.Locals & {runtime?:{env?:Record<string,string>}}).runtime?.env??{};
+const account=panelAccount(env);
+const active=await validSession(account,Astro.cookies.get(cookie)?.value);
+const bounce=()=>new Response(null,{status:303,headers:{...headers,Location:path,'Set-Cookie':Astro.cookies.headers().next().value??''}});
+let failed=false;
+if(Astro.request.method==='POST'){
+ if(!account||!validLoginPost(Astro.request,url))return new Response('Acceso no disponible.',{status:403,headers});
+ const data=await readLoginForm(Astro.request);
+ if(data?.get('action')==='logout'&&active){
+  Astro.cookies.set(cookie,'',{...options,maxAge:0}); return bounce();
+ }
+ if(data?.get('action')==='login'&&await credentialsMatch(account,data.get('email'),data.get('password'))){
+  Astro.cookies.set(cookie,await mintSession(account),options);return bounce();
+ }
+ // Same message for all login failures; no user enumeration or credential logging.
+ await new Promise(resolve=>setTimeout(resolve,250));
+ failed=true;
+ Astro.response.status=401;
+}
+---
+<!doctype html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <meta name="robots" content="noindex,nofollow"/>
+ <title>Panel privado de pedidos | NOVIXA</title>
+ <style is:inline>
+  :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#090c13;color:#eff7fc}body{margin:0}
+  header{padding:1rem 5vw;border-bottom:1px solid #2b3c52}a{color:#acf0f6;text-underline-offset:.22em}
+  main{padding:4rem 1rem;margin:auto;max-width:32rem}.card{padding:clamp(1.2rem,5vw,2rem);border:1px solid #304551;border-radius:1.35rem;background:#11212e}
+  h1{margin:.6rem 0;line-height:1.08;font-size:clamp(1.75rem,5vw,2.65rem);letter-spacing:-.035em}
+  .eyebrow{color:#9be7da;font-weight:750;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem}
+  p{line-height:1.55;color:#d0e0ed}label{display:block;margin:1rem 0;font-weight:650}
+  input,button{box-sizing:border-box;width:100%;border-radius:.6rem;padding:.75rem;font:inherit}input{display:block;margin-top:.4rem;border:1px solid #6c8799;background:#090f17;color:#fff}
+  button{border:0;background:#98f4df;color:#062d22;font-weight:800;cursor:pointer}.error{color:#ffddc0}.note{font-size:.9rem}
+ </style>
+</head>
+<body>
+ <header><a href="/" aria-label="Volver a NOVIXA">NOVIXA</a></header>
+ <main><section class="card">
+  <span class="eyebrow">Área privada · Administración</span><h1>Panel de pedidos</h1>
+  {active?<><p>Sesión iniciada. No hay pedidos disponibles: la recepción de compras todavía no está habilitada.</p><form method="post"><input type="hidden" name="action" value="logout"/><button>Cerrar sesión</button></form></>
+   :account?<><p>Entra con el correo autorizado y la contraseña de tu panel.</p>
+    {failed&&<p class="error" role="alert">El correo o la contraseña no son correctos.</p>}
+    <form method="post"><input type="hidden" name="action" value="login"/>
+     <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="username"/></label>
+     <label>Contraseña<input name="password" type="password" required maxlength="128" autocomplete="current-password"/></label>
+     <button>Iniciar sesión</button>
+    </form></>:<p>El acceso está pendiente de configurar. No hay datos de compradores en este panel.</p>}
+  <p class="note"><a href="/">Volver a la tienda</a></p>
+ </section></main>
+</body></html>
