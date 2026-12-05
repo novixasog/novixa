@@ -96,6 +96,7 @@ const related = getRelatedProducts(product);
         </div>
       </div>
       <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {['pocketprint-mini-impresora','audifonos-enc-hifi'].includes(product.slug)&&<a data-cart-pilot hidden href={`/pago/pedido-prueba/?producto=${product.slug}`} class="rounded-xl bg-emerald-200 px-4 py-3 text-center font-bold text-emerald-950">Agregar al carrito de prueba</a>}
         <a href={buyHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-cta px-4 py-3 text-center font-subheading font-semibold text-black transition-colors hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Comprar ${product.name} por WhatsApp`} data-wa-product={product.slug} data-wa-intent="buy">
           <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
           {isPocketPrint ? 'Pedir mi PocketPrint por WhatsApp' : 'Pedir por WhatsApp'}
@@ -165,3 +166,7 @@ const related = getRelatedProducts(product);
     </section>
   )}
 </BaseLayout>
+
+<script>
+ if(location.origin==='https://bold-pruebas-aisladas.novixa.pages.dev')document.querySelectorAll<HTMLElement>('[data-cart-pilot]').forEach(a=>{a.hidden=false;});
+</script>

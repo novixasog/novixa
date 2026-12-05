@@ -1,0 +1,267 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { products } from '@/data/products';
+import pilotSchema from '../../../migrations/0002_pedidos_piloto.sql?raw';
+import { boldEnv,isBoldTest,hasPreviewAccess } from '@/lib/bold/env';
+import { checkoutSignature } from '@/lib/bold/core.mjs';
+import { hasCartOwner,cartOwnerSession } from '@/lib/bold/pedido-env';
+import { stock,money,tracking,validId,validGuide,hash,token,sanitizedCart,sanitizedDelivery,quotePrice,paymentConfirmed,shippingMessage } from '@/lib/bold/pedido.mjs';
+export const prerender=false;
+type Item={sku:string;name:string;price:number;quantity:number};
+type Order={id:string;access_hash:string;items:string;subtotal:number;shipping:number|null;state:string;name:string;email:string;phone:string;department:string;city:string;barrio:string;address:string;detail:string;guide:string|null;payment_ref:string|null;bold_transaction:string|null;checked_at:number;created_at:number};
+const env=boldEnv(Astro.locals);
+const configured=isBoldTest(env,Astro.url);
+const verified=configured&&await hasPreviewAccess(env,Astro.request);
+const catalog=products.filter(p=>Object.hasOwn(stock,p.slug)&&p.inStock);
+const path='/pago/pedido-prueba/';
+const panel=Astro.url.searchParams.get('panel')==='1';
+const owner=verified&&panel&&await hasCartOwner(env,Astro.request);
+const selected=Astro.url.searchParams.get('producto');
+const ref=Astro.url.searchParams.get('pedido')??'';
+const db=env.NOVIXA_ORDERS;
+const prefix=(id:string)=>'novixa_cart_'+id.slice(3);
+const cookie={httpOnly:true,secure:true,sameSite:'lax' as const,path,maxAge:1800};
+const go=(id:string,admin=false)=>path+'?'+(admin?'panel=1&':'')+'pedido='+encodeURIComponent(id);
+const labels:Record<string,string>={quote:'Pendiente de cotizar',quoted:'Listo para pagar',paying:'Pendiente de verificación',paid:'Pago verificado',shipped:'Guía registrada'};
+let error='';
+let order:Order|null=null;
+let widget:{id:string,total:number,integrity:string,redirect:string,identity:string}|null=null;
+let orders:Order[]=[];
+let formData:FormData|null=null;
+let dbReady=false;
+Astro.response.headers.set('Cache-Control','private, no-store');
+Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
+Astro.response.headers.set('Referrer-Policy','no-referrer');
+Astro.response.headers.set('X-Frame-Options','DENY');
+if(!configured)Astro.response.status=404;
+if(verified&&db){
+ try{ dbReady=Boolean(await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='novixa_cart_orders'").first()); }catch{}
+ try{
+  if(dbReady&&validId(ref)){
+   if(owner){
+    order=await db.prepare('SELECT * FROM novixa_cart_orders WHERE id=? AND created_at>=unixepoch()-86400').bind(ref).first<Order>();
+   }else if(!panel){
+    const claim=Astro.cookies.get(prefix(ref))?.value;
+    if(claim&&/^[a-f0-9]{64}$/.test(claim)){
+     order=await db.prepare('SELECT * FROM novixa_cart_orders WHERE id=? AND access_hash=? AND created_at>=unixepoch()-86400').bind(ref,await hash(claim)).first<Order>();
+    }
+   }
+  }
+  if(Astro.request.method==='POST'){
+   const h=Astro.request.headers;
+   const n=Number(h.get('content-length')||0);
+   if(h.get('origin')!==Astro.url.origin||!/^application\/x-www-form-urlencoded(?:;|$)/.test(h.get('content-type')??'')||n<1||n>8192)return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+   formData=await Astro.request.formData();
+   const action=formData.get('action');
+   if(action==='entrar'&&panel&&!owner){
+    const pass=formData.get('password');
+    const value=typeof pass==='string'?await cartOwnerSession(env,pass):null;
+    if(value){Astro.cookies.set('novixa_cart_owner',value,cookie);return Astro.redirect(path+'?panel=1',303);}
+    error='No se pudo abrir el panel privado.';
+   }else if(action==='salir'&&owner){
+    Astro.cookies.delete('novixa_cart_owner',{path});return Astro.redirect(path+'?panel=1',303);
+   }else if(action==='iniciar-piloto'&&owner&&!dbReady){
+    for(const statement of pilotSchema.split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(statement).run();
+    return Astro.redirect(path+'?panel=1',303);
+   }else if(action==='crear'&&!panel&&!ref&&dbReady){
+    const cart=sanitizedCart(formData,catalog);
+    const delivery=sanitizedDelivery(formData);
+    if(!cart)error='Elige al menos un producto y revisa las cantidades.';
+    else if(!delivery)error='Completa la dirección y usa solo los datos ficticios indicados.';
+    else{
+     const id='NC-'+crypto.randomUUID().replaceAll('-','');
+     const claim=token();
+     await db.prepare('DELETE FROM novixa_cart_orders WHERE created_at<unixepoch()-86400').run();
+     await db.prepare("INSERT INTO novixa_cart_orders(id,access_hash,items,subtotal,state,name,phone,email,department,city,barrio,address,detail) VALUES (?,?,?,?,'quote',?,?,?,?,?,?,?,?)").bind(id,await hash(claim),JSON.stringify(cart.items),cart.subtotal,delivery.name,delivery.phone,delivery.email,delivery.department,delivery.city,delivery.barrio,delivery.address,delivery.detail).run();
+     Astro.cookies.set(prefix(id),claim,{...cookie,maxAge:86400});
+     return Astro.redirect(go(id),303);
+    }
+   }else if(order){
+    if(action==='cotizar'&&owner){
+     const price=quotePrice(formData.get('shipping'));
+     if(price===null)error='Ingresa un valor de envío válido en pesos.';
+     else{
+      const result=await db.prepare("UPDATE novixa_cart_orders SET shipping=?, state='quoted' WHERE id=? AND state IN ('quote','quoted')").bind(price,ref).run();
+      if(result.meta.changes)return Astro.redirect(go(ref,true),303);
+      error='El envío no se puede cambiar después de generar el botón de pago.';
+     }
+    }else if(action==='bold'&&!panel&&order.shipping!==null&&['quoted','paying'].includes(order.state)){
+     const nextRef=order.payment_ref??'NX-'+crypto.randomUUID().replaceAll('-','');
+     if(order.state==='quoted'){
+      const result=await db.prepare("UPDATE novixa_cart_orders SET state='paying',payment_ref=? WHERE id=? AND state='quoted' AND payment_ref IS NULL AND shipping=?").bind(nextRef,ref,order.shipping).run();
+      if(!result.meta.changes)return Astro.redirect(go(ref),303);
+     }
+     const total=order.subtotal+order.shipping;
+     widget={id:nextRef,total,identity:env.BOLD_IDENTITY_KEY!,integrity:await checkoutSignature(nextRef,total,env.BOLD_SECRET_KEY!),redirect:new URL(go(ref),Astro.url.origin).href};
+    }else if(action==='verificar'&&order.state==='paying'&&order.payment_ref&&order.shipping!==null){
+     const lock=await db.prepare("UPDATE novixa_cart_orders SET checked_at=unixepoch() WHERE id=? AND state='paying' AND checked_at<=unixepoch()-12").bind(ref).run();
+     if(lock.meta.changes){
+      const endpoint='https://payments.api.bold.co/v2/payment-voucher/'+encodeURIComponent(order.payment_ref);
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),6000);
+      let v;
+      try{
+       const reply=await fetch(endpoint,{headers:{Authorization:'x-api-key '+env.BOLD_IDENTITY_KEY!},redirect:'manual',signal:controller.signal});
+       v=reply.ok?await reply.json():null;
+      }catch{v=null;}finally{clearTimeout(timer);}
+      if(paymentConfirmed(v,order.payment_ref,order.subtotal+order.shipping)){
+       await db.prepare("UPDATE novixa_cart_orders SET state='paid',bold_transaction=? WHERE id=? AND state='paying' AND payment_ref=?").bind(v.transaction_id,ref,order.payment_ref).run();
+       return Astro.redirect(go(ref,owner),303);
+      }
+     }
+     error='Todavía no hay un pago verificado para este pedido. Si acabas de pagar, consulta de nuevo en unos minutos.';
+    }else if(action==='guia'&&owner){
+     const value=formData.get('guide');
+     if(validGuide(value)){
+      const result=await db.prepare("UPDATE novixa_cart_orders SET state='shipped',guide=? WHERE id=? AND state IN ('paid','shipped')").bind(value,ref).run();
+      if(result.meta.changes)return Astro.redirect(go(ref,true),303);
+      error='La guía se habilita solo después de verificar el pago.';
+     }else error='Escribe los 12 dígitos de la guía de prueba.';
+    }
+   }
+  }
+  if(owner&&!ref&&dbReady){
+   const result=await db.prepare('SELECT id,items,state,subtotal,shipping,city,created_at FROM novixa_cart_orders WHERE created_at>=unixepoch()-86400 ORDER BY created_at DESC LIMIT 50').all<Order>();
+   orders=result.results;
+  }
+ }catch{error='No se pudo completar esta acción en la prueba. Intenta de nuevo.';}
+}
+const rows:Item[]=order?JSON.parse(order.items):[];
+const orderText=order?.guide?shippingMessage(order.id,order.guide):'';
+const customerFields=[
+ {id:'name',name:'Nombre y apellido',type:'text',hint:'Comprador Demo',max:90},
+ {id:'phone',name:'Celular / WhatsApp',type:'tel',hint:'3000000000',max:20},
+ {id:'email',name:'Correo (opcional)',type:'email',hint:'cliente@example.com',max:100},
+ {id:'department',name:'Departamento',type:'text',hint:'Antioquia',max:60},
+ {id:'city',name:'Ciudad o municipio',type:'text',hint:'Itagüí',max:60},
+ {id:'barrio',name:'Barrio',type:'text',hint:'Barrio de prueba',max:80},
+ {id:'address',name:'Dirección completa',type:'text',hint:'Calle 1 # 1-01 (ejemplo)',max:140},
+ {id:'detail',name:'Apartamento, casa o referencia (opcional)',type:'text',hint:'Apto 101, torre 2',max:120},
+];
+const fg=(k:string)=>String(formData?.get(k)??'');
+---
+<BaseLayout title={panel?'Panel privado de pedidos | NOVIXA':'Comprar en NOVIXA | Piloto'} description="Carrito privado de prueba NOVIXA">
+ <main class="checkout">
+  {verified?<>
+
+   <div class="bar"><span>VISTA PRIVADA · SOLO DATOS FICTICIOS</span><a href={panel?path:path+'?panel=1'}>{panel?'Ir al carrito':'Panel de pedidos'}</a></div>
+   <h1>{panel?'Pedidos de NOVIXA':order?'Tu pedido de NOVIXA':'Compra en NOVIXA'}</h1>
+   <p class="intro">{panel?'Revisa las compras, cotiza el envío y registra la guía.':order?'Confirma el total antes de pagar y consulta la guía aquí.':'Elige los productos, indica cuántos quieres y completa tu dirección de entrega.'}</p>
+   {error&&<p class="alert" role="alert">{error}</p>}
+   {panel&&!owner?
+    <form class="card card-small" method="post"><h2>Acceso privado del comercio</h2>
+     <input type="hidden" name="action" value="entrar"/><label>Clave del panel<input name="password" type="password" required minlength="32" maxlength="100" autocomplete="current-password"/></label><button class="primary">Entrar al panel</button>
+    </form>
+   :panel&&owner&&!dbReady?
+    <form class="card card-small" method="post"><input type="hidden" name="action" value="iniciar-piloto"/><h2>Preparar base aislada</h2><p>Solo crea la tabla de pedidos de prueba. No activa cobros ni toca los pedidos reales.</p><button class="primary">Preparar pedidos de prueba</button></form>
+   :panel&&!ref?
+    <>
+     <form method="post" class="signout"><input type="hidden" name="action" value="salir"/><button>Salir del panel</button></form>
+     <section class="card"><h2>Pedidos recientes</h2>
+      {orders.length?orders.map(o=><a class="orderrow" href={go(o.id,true)}><strong>#{o.id.slice(-8).toUpperCase()}</strong><span>{o.city} · {labels[o.state]}</span><b>{money(o.subtotal+(o.shipping??0))}</b></a>):<p>Todavía no hay pedidos de prueba.</p>}
+     </section>
+    </>
+   :order?
+    <section class="panels">
+     <article class="card">
+      <div class="split"><h2>Pedido #{order.id.slice(-8).toUpperCase()}</h2><span class="status">{labels[order.state]}</span></div>
+      {rows.map(i=><p class="line"><span>{i.quantity} × {i.name}</span><b>{money(i.price*i.quantity)}</b></p>)}
+      <p class="line"><span>Subtotal productos</span><b>{money(order.subtotal)}</b></p>
+      <p class="line"><span>Envío ENVÍA {order.shipping!==null?'(simulado)':''}</span><b>{order.shipping===null?'Por cotizar':money(order.shipping)}</b></p>
+      <p class="line total"><span>Total a pagar</span><b>{order.shipping===null?'Pendiente':money(order.subtotal+order.shipping)}</b></p>
+      {owner&&['quote','quoted'].includes(order.state)?<form method="post"><input type="hidden" name="action" value="cotizar"/><label>Valor de envío simulado (COP)<input type="number" name="shipping" min="0" max="300000" value={order.shipping??undefined} required/></label><button class="primary">Guardar cotización</button></form>:null}
+      {!owner&&order.state==='quote'&&<p>Cuando NOVIXA cotice tu envío, verás el total y se habilitará el botón de pago. <a href={go(order.id)}>Actualizar pedido</a></p>}
+      {!owner&&order.state==='quoted'&&!widget&&<form method="post"><input type="hidden" name="action" value="bold"/><button class="primary">Preparar pago de {money(order.subtotal+(order.shipping??0))}</button></form>}
+      {widget&&<><p>Bold en modo de prueba. No use dinero ni tarjetas reales.</p><div id="bold-widget" data-order={JSON.stringify(widget)}></div></>}
+      {order.state==='paying'&&<form method="post"><input type="hidden" name="action" value="verificar"/><button class="primary">Verificar pago con Bold</button></form>}
+      {!owner&&order.state==='paying'&&!widget&&<form method="post"><input type="hidden" name="action" value="bold"/><button>Volver a abrir el botón de prueba</button></form>}
+      {owner&&<p><a href={path+'?panel=1'}>← Todos los pedidos</a></p>}
+     </article>
+     <article class="card">
+      <h2>{owner?'Datos de entrega':'Envío y seguimiento'}</h2>
+      {owner?<><dl>
+       <dt>Comprador</dt><dd>{order.name}</dd><dt>Celular</dt><dd>{order.phone}</dd>
+       <dt>Correo</dt><dd>{order.email||'No indicado'}</dd><dt>Municipio y departamento</dt><dd>{order.city}, {order.department}</dd>
+       <dt>Barrio</dt><dd>{order.barrio}</dd><dt>Dirección</dt><dd>{order.address} {order.detail}</dd>
+      </dl><p><a href="https://envia.co/cotizar/" target="_blank" rel="noopener noreferrer">Cotizador oficial de ENVÍA ↗</a></p></>:<p>Destino: {order.city}, {order.department}.</p>}
+      {owner&&['paid','shipped'].includes(order.state)&&<form method="post"><input type="hidden" name="action" value="guia"/><label>Guía ENVÍA de prueba (12 dígitos)<input name="guide" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" value={order.guide??''} required/></label><button class="primary">Guardar guía</button></form>}
+      {order.guide?<><p class="guide"><strong>Guía registrada:</strong> {order.guide}</p><p><a href={tracking} target="_blank" rel="noopener noreferrer">Rastrear en ENVÍA ↗</a></p>
+       {owner&&<><label>Borrador para WhatsApp o correo<textarea id="guide-text" rows="4" readonly>{orderText}</textarea></label><div class="actions"><button type="button" data-copy-guide="whatsapp">Copiar para WhatsApp</button><button type="button" data-copy-guide="email">Copiar para correo</button></div><p id="copy-status" role="status">La prueba no envía mensajes ni genera guías reales.</p></>}
+      </>:<p>El seguimiento aparecerá después de verificar el pago y registrar la guía.</p>}
+     </article>
+    </section>
+   :ref?
+    <section class="card card-small"><h2>Pedido no disponible</h2><p>Abre el pedido desde el navegador donde lo creaste o entra al panel si eres el comercio.</p><a href={path}>Volver al carrito</a></section>
+   :
+    <form method="post" class="panels" id="cart-form">
+     <input type="hidden" name="action" value="crear"/>
+     <section class="card"><h2>1. Elige tus productos</h2>
+      {catalog.map(p=>
+       <article class="product">
+        <img src={p.thumbnail??p.image} alt={p.name} width="96" height="96"/>
+        <div><h3>{p.name}</h3><p>{money(p.price)} por unidad</p>
+         <label>Cantidad<input class="quantity" aria-label={'Cantidad: '+p.name} type="number" min="0" max={stock[p.slug]} name={p.slug} data-unit={p.price} value={fg(p.slug)||(selected===p.slug?'1':'0')} required/></label>
+        </div>
+       </article>
+      )}
+      <p class="line total"><span>Subtotal productos</span><output id="subtotal">$0 COP</output></p>
+      <p>El envío se cotiza con tu destino antes de pagar.</p>
+      <a class="primary" href="#entrega">Finalizar compra →</a>
+     </section>
+     <section class="card" id="entrega"><h2>2. Completa la entrega</h2>
+      <p class="demo-note">Ejemplo: Comprador Demo, celular 3000000000 y correo cliente@example.com. Usa una dirección inventada.</p>
+      <div class="address">{customerFields.map(f=><label class={['address','detail'].includes(f.id)?'wide':''}>{f.name}<input name={f.id} type={f.type} value={fg(f.id)} required={!['email','detail'].includes(f.id)} maxlength={f.max} placeholder={f.hint} autocomplete="off"/></label>)}</div>
+      <button class="primary" disabled={!dbReady}>Guardar pedido y cotizar envío</button>
+      {!dbReady&&<p>La vista aún no guarda pedidos. Falta iniciar la base aislada de pruebas.</p>}
+      <small>NOVIXA puede ver la entrega en su panel privado. Tus datos de dirección no se incluyen en el botón de Bold.</small>
+     </section>
+    </form>
+   }
+  </>:<section class="card card-small"><h1>Compra de prueba de NOVIXA</h1><p>El carrito todavía no está activo en la tienda real.</p>{configured&&<a href="/pago/bold-prueba/">Abrir el acceso privado</a>}</section>}
+ </main>
+</BaseLayout>
+<script>
+ const qty=[...document.querySelectorAll<HTMLInputElement>('.quantity')];
+ const subtotal=document.querySelector<HTMLOutputElement>('#subtotal');
+ const recalc=()=>{if(subtotal){subtotal.value='$'+new Intl.NumberFormat('es-CO').format(qty.reduce((s,i)=>s+(i.validity.valid&&Number.isFinite(i.valueAsNumber)?i.valueAsNumber*Number(i.dataset.unit):0),0))+' COP';}};
+ if(qty.length){
+  const chosen=new URL(location.href).searchParams.get('producto');
+  // Keep only product counts, never address, email or phone, on the device.
+  try{
+   const remembered=JSON.parse(sessionStorage.getItem('novixa-demo-cart')||'{}');
+   for(const i of qty){const n=remembered[i.name];if(i.value==='0'&&Number.isInteger(n)&&n>=0&&n<=Number(i.max))i.value=String(n);}
+   if(chosen){const i=qty.find(i=>i.name===chosen);if(i&&i.value==='0')i.value='1';}
+  }catch{}
+  const save=()=>{recalc();try{sessionStorage.setItem('novixa-demo-cart',JSON.stringify(Object.fromEntries(qty.map(i=>[i.name,i.validity.valid?Number(i.value):0]))));}catch{}};
+  for(const i of qty)i.addEventListener('input',save);
+  save();
+ }
+ const g=document.querySelector<HTMLTextAreaElement>('#guide-text');
+ document.querySelectorAll<HTMLButtonElement>('[data-copy-guide]').forEach(button=>button.addEventListener('click',async()=>{if(!g)return;const status=document.querySelector('#copy-status');const text=button.dataset.copyGuide==='email'?'Asunto: Seguimiento de tu pedido NOVIXA\n\n'+g.value:g.value;try{await navigator.clipboard.writeText(text);if(status)status.textContent='Copiado. Todavía no se envió ningún mensaje.';}catch{g.select();if(status)status.textContent='Seleccionado. Puedes copiar el texto manualmente.';}}));
+ const box=document.querySelector<HTMLElement>('#bold-widget');
+ if(box&&box.dataset.order){
+  const o=JSON.parse(box.dataset.order);
+  const s=document.createElement('script');
+  s.src='https://checkout.bold.co/library/boldPaymentButton.js';
+  Object.assign(s.dataset,{boldButton:'dark-L',orderId:o.id,amount:String(o.total),currency:'COP',apiKey:o.identity,integritySignature:o.integrity,redirectionUrl:o.redirect,description:'NOVIXA pedido de prueba'});
+  s.onerror=()=>{box.textContent='Bold no cargó. Vuelve a abrir el botón.';};
+  box.append(s);
+ }
+</script>
+<style>
+ .checkout{max-width:1120px;margin:auto;padding:clamp(24px,5vw,74px) 18px 72px;color:#f5fbff;font-family:system-ui,sans-serif}
+ .bar{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:16px}
+ .bar span,.status{background:#133731;color:#9ff5d8;border-radius:99px;padding:8px 12px;font-size:.74rem;font-weight:800;letter-spacing:.04em}
+ .checkout h1{color:var(--checkout-heading,var(--text-primary,#f5fbff));font-size:clamp(2.1rem,6vw,4.3rem);line-height:1.05;letter-spacing:-.055em;font-weight:850}
+ .intro{font-size:1.05rem;max-width:58ch;margin:12px 0 26px;color:var(--checkout-heading,var(--text-primary,#d2e1e9))}
+ .panels{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px}.card{min-width:0;background:#0d1b26;border:1px solid #284355;border-radius:18px;padding:clamp(16px,3vw,28px);color:#e9f4fa}
+ .card-small{max-width:520px}.card h2{font-size:1.28rem;font-weight:760;margin:0 0 12px}.card h3{font-weight:750}.card p{margin:10px 0}.product{display:grid;grid-template-columns:94px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid #294151}.product img{object-fit:cover;border-radius:12px;aspect-ratio:1;background:#142b37}.product p{margin:4px 0}
+ .address{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.wide{grid-column:1/-1}.checkout label{display:block;font-size:.91rem;font-weight:600;margin:5px 0 9px}
+ .checkout input,.checkout textarea{display:block;width:100%;border:1px solid #477081;border-radius:9px;background:#06151e;color:#e9ffff;padding:9px;margin-top:4px}.checkout input.quantity{width:6em}.checkout input::placeholder{color:#a8bcc7}
+ .line,.split,.orderrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.line b,.line output{white-space:nowrap}.line.total{border-top:1px solid #436170;padding-top:12px;font-weight:800;font-size:1.12rem}
+ .checkout a,.checkout button{color:#7eecc8;text-decoration:underline;text-underline-offset:.2em}.checkout .primary{display:inline-block;padding:10px 14px;margin:8px 0;background:#83efd3;color:#06231d;font-weight:800;border-radius:9px;text-decoration:none}
+ .actions{display:flex;gap:16px;flex-wrap:wrap}.checkout button:disabled{opacity:.55;cursor:not-allowed}
+ .checkout small{display:block;color:#b0c6d0}.demo-note{color:#c3e2ef}.alert{background:#52351b;color:#ffe6a9;padding:13px;border-radius:9px;margin-bottom:12px}.orderrow{padding:12px 0;border-bottom:1px solid #365265;flex-wrap:wrap}
+ .card dt{color:#adccd8;margin-top:10px;font-size:.82rem}.card dd{overflow-wrap:anywhere}.signout{margin-bottom:14px}
+ @media(max-width:720px){.panels{grid-template-columns:minmax(0,1fr)}.address{grid-template-columns:1fr}.wide{grid-column:auto}.product{grid-template-columns:76px 1fr}.split{flex-wrap:wrap}}
+</style>

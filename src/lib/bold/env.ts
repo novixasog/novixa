@@ -1,6 +1,7 @@
 type Prepared = {
  bind(...values:unknown[]): Prepared;
  first<T=Record<string,unknown>>():Promise<T|null>;
+ all<T=Record<string,unknown>>():Promise<{results:T[]}>;
  run():Promise<{meta:{changes:number}}>;
 };
 type Email = {send(message:{to:string;from:string;subject:string;text:string}):Promise<unknown>};
@@ -8,6 +9,7 @@ export type BoldEnv={
  BOLD_MODE?:string;
  BOLD_TEST_ORIGIN?:string;
  NOVIXA_PREVIEW_PASSWORD?:string;
+ NOVIXA_CART_OWNER_PASSWORD?:string;
  NOVIXA_ORDER_MAILER?:{fetch(request:Request):Promise<Response>};
  BOLD_IDENTITY_KEY?:string;
  BOLD_SECRET_KEY?:string;
