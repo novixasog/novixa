@@ -19,7 +19,12 @@ export const getStaticPaths = (() => {
 
 const { product } = Astro.props;
 const heroImage = product.heroImage ?? product.image ?? product.thumbnail;
-const buyHref = generateBuyWhatsappLink(product);
+const isPocketPrint = product.slug === 'pocketprint-mini-impresora';
+const buyHref = isPocketPrint
+  ? generateWhatsappLink(
+      `Hola NOVIXA, quiero pedir la PocketPrint (${formatCOP(product.price)}). Mi ciudad o municipio es [escribe tu ciudad]. ¿Me confirman disponibilidad, costo y tiempo de envío y si puedo pagar contra entrega?`
+    )
+  : generateBuyWhatsappLink(product);
 const askHref = generateProductWhatsappLink(product);
 const shippingHref = generateWhatsappLink(
   `Hola NOVIXA, me interesa ${product.name} (${formatCOP(product.price)}). Mi ciudad o municipio es [escribe tu ciudad]. ¿Me confirman el costo y el tiempo estimado de envío?`
@@ -61,6 +66,9 @@ const related = getRelatedProducts(product);
           <span class="font-body text-lg text-muted line-through">{formatCOP(product.compareAtPrice)}</span>
         )}
       </div>
+      {isPocketPrint && (
+        <p class="font-body text-sm text-muted">Incluye un rollo de papel térmico, cable USB y manual. Imprime sin tinta desde Android o iPhone.</p>
+      )}
     </div>
 
     <div class="min-w-0 self-start lg:col-start-1 lg:row-span-2 lg:row-start-1">
@@ -81,20 +89,20 @@ const related = getRelatedProducts(product);
           <div>
             <p class="font-subheading text-sm font-semibold text-foreground">Envío y pago</p>
             <p class="font-body text-sm text-muted">Indícanos tu ciudad o municipio para confirmar el costo y el tiempo de entrega. Pago contra entrega disponible.</p>
-            <a href={shippingHref} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block rounded-sm font-subheading text-sm font-semibold text-brand-blue underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" data-wa-product={product.slug} data-wa-intent="ask">
+            {!isPocketPrint && <a href={shippingHref} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block rounded-sm font-subheading text-sm font-semibold text-brand-blue underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" data-wa-product={product.slug} data-wa-intent="ask">
               Consultar envío por WhatsApp
-            </a>
+            </a>}
           </div>
         </div>
       </div>
       <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <a href={buyHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-cta px-4 py-3 text-center font-subheading font-semibold text-black transition-colors hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Comprar ${product.name} por WhatsApp`} data-wa-product={product.slug} data-wa-intent="buy">
           <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-          Pedir por WhatsApp
+          {isPocketPrint ? 'Pedir mi PocketPrint por WhatsApp' : 'Pedir por WhatsApp'}
         </a>
-        <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-foreground transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
+        {!isPocketPrint && <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-foreground transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
           Preguntar
-        </a>
+        </a>}
       </div>
     </div>
 
