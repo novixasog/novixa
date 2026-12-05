@@ -14,3 +14,19 @@ PUBLIC_SITE_URL = "https://novixa.lat"
 [[analytics_engine_datasets]]
 binding = "NOVIXA_CLICKS"
 dataset = "novixa_whatsapp_clicks"
+
+# Solo la ruta de checkout de esta rama usa la base de prueba.
+[env.preview.vars]
+PUBLIC_WHATSAPP_NUMBER = "573054675738"
+PUBLIC_SITE_URL = "https://novixa.lat"
+BOLD_MODE = "test"
+BOLD_TEST_ORIGIN = "https://bold-pruebas-aisladas.novixa.pages.dev"
+
+[[env.preview.analytics_engine_datasets]]
+binding = "NOVIXA_CLICKS"
+dataset = "novixa_whatsapp_clicks"
+
+[[env.preview.d1_databases]]
+binding = "NOVIXA_ORDERS"
+database_name = "novixa-bold-pruebas"
+database_id = "c71af21b-439e-44e9-ab7a-c5fe7ca8f016"
