@@ -34,18 +34,19 @@ try{
  for(const sql of (await readFile('migrations/0001_ventas_novixa.sql','utf8')).split(';').map(x=>x.trim()).filter(Boolean))await db.prepare(sql).run();
  const admin=await fetch('/panel/pedidos/',{fields:{action:'login',email,password:owner}});check(admin,303);const credential=cookie(admin);assert.ok(credential);
  let res;
- res=await fetch(path+'?producto=pocketprint-mini-impresora');check(res,200);const cart=await res.text();assert.match(cart,/PocketPrint/);assert.match(cart,/pocketprint-thumb.webp/);assert.match(cart,/Finalizar compra/);assert.match(cart,/Comprar por transferencia/);assert.match(cart,/novixa-lockup-2026.svg/);
+ assert.deepEqual(await (await fetch('/api/checkout/disponibilidad/')).json(),{ready:true});
+ res=await fetch(path+'?producto=pocketprint-mini-impresora');check(res,200);const cart=await res.text();assert.match(cart,/PocketPrint/);assert.match(cart,/pocketprint-thumb.webp/);assert.match(cart,/Finalizar compra/);assert.match(cart,/Comprar por transferencia/);for(const price of [/90\.000/,/105\.000/,/85\.000/,/99\.000/])assert.match(cart,price);assert.match(cart,/novixa-lockup-2026.svg/);
  res=await fetch(path,{fields:{action:'crear','audifonos-enc-hifi':'2','pocketprint-mini-impresora':'1',subtotal:'1',name:'Comprador QA',phone:'3000000000',email:'demo@example.com',department:'Antioquia',city:'Itagüí',barrio:'Barrio Demo',address:'Calle de Prueba 1',detail:'Apto 101'}});
  const err= res.status!==303 ? (await res.clone().text()).match(/role="alert"[^>]*>[^<]*/)?.[0] : '';
  assert.equal(res.status,303,err);const customer=cookie(res);assert.ok(customer);const orderPath=loc(res);
- res=await fetch(orderPath,{headers:{cookie:customer}});check(res,200);const waiting=await res.text();assert.match(waiting,/269\.000/);assert.match(waiting,/Pendiente de cotizar/);assert.doesNotMatch(waiting,/Calle de Prueba 1|demo@example.com|Guardar guía/);
+ res=await fetch(orderPath,{headers:{cookie:customer}});check(res,200);const waiting=await res.text();assert.match(waiting,/285\.000/);assert.match(waiting,/Pendiente de cotizar/);assert.doesNotMatch(waiting,/Calle de Prueba 1|demo@example.com|Guardar guía/);
  res=await fetch(orderPath);assert.match(await res.text(),/Pedido no disponible/);
 
  const adminOrder=orderPath.replace('?','?panel=1&');
  res=await fetch(adminOrder,{headers:{cookie:customer}});assert.doesNotMatch(await res.text(),/Calle de Prueba 1/);
  res=await fetch(adminOrder,{headers:{cookie:credential}});const details=await res.text();assert.match(details,/Calle de Prueba 1/);assert.match(details,/Barrio Demo/);
  res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'cotizar',shipping:'12000'}});check(res,303);
- res=await fetch(orderPath,{fields:{action:'bold',amount:'1000'},headers:{cookie:customer}});check(res,200);const payment=await res.text();assert.match(payment,/281\.000/);assert.match(payment,/total(?:&quot;|&#34;):281000/);assert.doesNotMatch(payment,/mock-secret-only/);
+ res=await fetch(orderPath,{fields:{action:'bold',amount:'1000'},headers:{cookie:customer}});check(res,200);const payment=await res.text();assert.match(payment,/297\.000/);assert.match(payment,/total(?:&quot;|&#34;):297000/);assert.doesNotMatch(payment,/mock-secret-only/);
  let {id,payment_ref}=await db.prepare('SELECT id,payment_ref FROM novixa_live_orders').first();
  assert.match(payment_ref,/^NX-/);
  res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'cotizar',shipping:'20000'}});assert.match(await res.text(),/no se puede cambiar/);
@@ -57,11 +58,11 @@ try{
   const raw=JSON.stringify({type:'SALE_APPROVED',data:{merchant_id:'fixture-merchant',amount:{currency:'COP',total:amount},metadata:{reference:payment_ref},payment_id:'MOCK123'}});
   return mf.dispatchFetch(origin+web,{method:'POST',body:raw,headers:{'content-type':'application/json','x-bold-signature':createHmac('sha256',key).update(Buffer.from(raw).toString('base64')).digest('hex')}});
  };
- check(await notify(281000,'wrong-signature'),401);
- check(await notify(269000),200);
+ check(await notify(297000,'wrong-signature'),401);
+ check(await notify(285000),200);
  assert.equal((await db.prepare('SELECT state FROM novixa_live_orders').first()).state,'paying');
- check(await notify(281000),200);
- check(await notify(281000),200);
+ check(await notify(297000),200);
+ check(await notify(297000),200);
  assert.equal((await db.prepare('SELECT state FROM novixa_live_orders').first()).state,'paid');
  res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'guia',guide:'000000000000'}});check(res,303);
  res=await fetch(adminOrder,{headers:{cookie:credential}});assert.match(await res.text(),/Copiar para WhatsApp/);
