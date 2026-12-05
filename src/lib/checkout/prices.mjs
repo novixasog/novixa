@@ -3,8 +3,8 @@
 export const onlinePrices=Object.freeze({
  'audifonos-enc-hifi':90000,
  'pocketprint-mini-impresora':105000,
- 'dron-novixa':980000,
- 'beats-solo-4':150000,
+ 'dron-novixa':1025000,
+ 'beats-solo-4':158000,
 });
 export function onlinePrice(sku){
  return Object.hasOwn(onlinePrices,sku)?onlinePrices[sku]:null;
