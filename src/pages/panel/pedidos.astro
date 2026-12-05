@@ -6,7 +6,7 @@ const url=Astro.url;
 const path='/panel/pedidos/';
 const cookie='__Host-novixa_owner';
 const options={secure:true,httpOnly:true,sameSite:'strict' as const,path:'/',maxAge:ttl};
-const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 if(!allowedPanelOrigin(url))return new Response('Panel no disponible.',{status:404,headers:{...headers,'X-Astro-Reroute':'no'}});
 for(const [k,v] of Object.entries(headers))Astro.response.headers.set(k,v);
 const env=(Astro.locals as App.Locals & {runtime?:{env?:Record<string,string>}}).runtime?.env??{};
