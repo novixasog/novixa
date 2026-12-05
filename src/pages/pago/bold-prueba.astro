@@ -1,18 +1,27 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { boldEnv,isBoldTest,hasPreviewAccess } from '@/lib/bold/env';
+import { boldEnv,isBoldTest,hasPreviewAccess,previewSession } from '@/lib/bold/env';
 import { products } from '@/data/products';
 import { SKU,cities } from '@/lib/bold/core.mjs';
 export const prerender=false;
 const env=boldEnv(Astro.locals);
 const configured=isBoldTest(env,Astro.url);
+let incorrect=false;
+if(configured&&Astro.request.method==='POST'){
+ const len=Number(Astro.request.headers.get('content-length')||0);
+ if(Astro.request.headers.get('origin')!==Astro.url.origin||len<1||len>400)return new Response(null,{status:403});
+ const field=(await Astro.request.formData()).get('codigo');
+ const cookie=typeof field==='string'&&env.NOVIXA_PREVIEW_PASSWORD?await previewSession(field,env.NOVIXA_PREVIEW_PASSWORD):null;
+ if(cookie){
+  Astro.cookies.set('novixa_bold_test',cookie,{path:'/',secure:true,httpOnly:true,sameSite:'strict',maxAge:1800});
+  return Astro.redirect(Astro.url.pathname,303);
+ }
+ incorrect=true;
+}
 const enabled=configured&&await hasPreviewAccess(env,Astro.request);
 Astro.response.headers.set('Cache-Control','no-store');
 Astro.response.headers.set('X-Robots-Tag','noindex');
-if(!enabled){
- Astro.response.status=configured?401:404;
- if(configured)Astro.response.headers.set('WWW-Authenticate','Basic realm="NOVIXA vista privada", charset="UTF-8"');
-}
+if(!configured)Astro.response.status=404;
 const catalog=products.filter(p=>SKU.includes(p.slug));
 ---
 <BaseLayout title="Prueba segura de pago | NOVIXA" description="Prueba de integración de pagos">
@@ -28,6 +37,13 @@ const catalog=products.filter(p=>SKU.includes(p.slug));
   </form>
   <p id="bold-status" role="status" class="mt-4"></p>
   <div id="bold-widget" class="mt-4"></div>
+ </section> : configured ? <section class="max-w-xl">
+  <h1 class="font-heading text-3xl font-bold">Acceso a la prueba de NOVIXA</h1>
+  <form method="post" class="mt-4 grid gap-4">
+    <label>Código de la vista privada <input class="border p-2" type="password" name="codigo" required maxlength="100" /></label>
+    {incorrect&&<p role="status">Código incorrecto.</p>}
+    <button class="rounded-xl border p-3" type="submit">Abrir la prueba</button>
+  </form>
  </section> : <p>El pago en línea todavía no está disponible.</p>}
  </main>
 </BaseLayout>
