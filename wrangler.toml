@@ -17,6 +17,8 @@ dataset = "novixa_whatsapp_clicks"
 
 # La base de clientes es exclusiva del dominio oficial; no enlazarla a previews.
 [env.production.vars]
+# Habilitar el carrito solo en producción; los controles y secretos se validan en ejecución.
+NOVIXA_CHECKOUT_LIVE = "yes"
 PUBLIC_WHATSAPP_NUMBER = "573054675738"
 PUBLIC_SITE_URL = "https://novixa.lat"
 
