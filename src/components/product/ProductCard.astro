@@ -44,9 +44,9 @@ const checkoutPrice = product.inStock && stock[product.slug] > 0 ? onlinePrice(p
     <div class="flex flex-col">
       <span data-product-base-price class="font-heading text-xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
       {checkoutPrice!==null&&<div hidden data-product-online>
-        <div class="font-heading text-xl font-extrabold text-foreground">{formatCOP(checkoutPrice)}</div>
-        <div class="font-body text-xs text-muted">Por compra en línea</div>
-        <div class="font-body text-xs text-muted">{formatCOP(product.price)} por transferencia</div>
+        <div class="font-heading text-xl font-extrabold text-foreground">{formatCOP(product.price)}</div>
+        <div class="font-body text-xs text-muted">Por transferencia</div>
+        <div class="font-body text-xs text-muted">{formatCOP(checkoutPrice)} por compra en línea</div>
       </div>}
       {product.compareAtPrice && (
         <span class="font-body text-xs text-muted line-through">{formatCOP(product.compareAtPrice)}</span>

@@ -66,9 +66,9 @@ const related = getRelatedProducts(product);
       <div class="flex flex-wrap items-baseline gap-3">
         <span data-novixa-base-price class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
         {online!==null&&<div hidden data-novixa-price-disclosure>
-          <div class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(online)}</div>
-          <div class="font-body text-sm text-muted">Por compra en línea</div>
-          <div class="font-body text-sm text-muted">{formatCOP(product.price)} por transferencia en WhatsApp</div>
+          <div class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(product.price)}</div>
+          <div class="font-body text-sm text-muted">Por transferencia en WhatsApp</div>
+          <div class="font-body text-sm text-muted">{formatCOP(online)} por compra en línea</div>
           <div class="font-body text-sm text-muted">Envío aparte, visible antes de pagar.</div>
         </div>}
         {product.compareAtPrice && (
