@@ -6,7 +6,7 @@ export const prerender=false;
 const out=(status=200)=>new Response(null,{status,headers:noCache});
 export const POST:APIRoute=async ({request,locals,url})=>{
  const env=boldEnv(locals),db=env.NOVIXA_ORDERS;
- if(!isBoldTest(env,url)||!db)return out(503);
+ if(!isBoldTest(env,url)||!db||!env.BOLD_MERCHANT_ID||typeof env.BOLD_WEBHOOK_SECRET!=='string')return out(503);
  try{
   const reader=request.body?.getReader();
   if(!reader)return out(400);

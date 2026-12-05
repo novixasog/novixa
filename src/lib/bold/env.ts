@@ -19,7 +19,7 @@ export type BoldEnv={
  NOVIXA_ORDER_EMAIL_TO?:string;
 };
 export const boldEnv=(locals:App.Locals)=>(locals as App.Locals & {runtime?:{env?:BoldEnv}}).runtime?.env??{};
-export const isBoldTest=(env:BoldEnv,url:URL)=>env.BOLD_MODE==='test'&&url.origin===env.BOLD_TEST_ORIGIN&&url.protocol==='https:'&&url.hostname.endsWith('.pages.dev')&&Boolean(env.NOVIXA_ORDERS&&env.BOLD_IDENTITY_KEY&&env.BOLD_SECRET_KEY&&env.BOLD_MERCHANT_ID&&typeof env.BOLD_WEBHOOK_SECRET==='string');
+export const isBoldTest=(env:BoldEnv,url:URL)=>env.BOLD_MODE==='test'&&url.origin===env.BOLD_TEST_ORIGIN&&url.protocol==='https:'&&url.hostname.endsWith('.pages.dev')&&Boolean(env.NOVIXA_ORDERS&&env.BOLD_IDENTITY_KEY&&env.BOLD_SECRET_KEY);
 export async function hasPreviewAccess(env:BoldEnv,request:Request){
  const supplied=request.headers.get('authorization')??'';
  if(!env.NOVIXA_PREVIEW_PASSWORD||env.NOVIXA_PREVIEW_PASSWORD.length<24||!supplied.startsWith('Basic ')||supplied.length>500)return false;
