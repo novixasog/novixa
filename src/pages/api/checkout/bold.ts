@@ -6,7 +6,7 @@ export const prerender=false;
 const out=(status=200)=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 export const POST:APIRoute=async ({request,locals,url})=>{
  const env=checkoutEnv(locals);
- if(!launchReady(env,url))return out(503);
+ if(!launchReady(env,url)||!env.NOVIXA_BOLD_LIVE_MERCHANT)return out(503);
  try{
   const body=await readBounded(request,32768);
   if(!body)return out(413);

@@ -11,7 +11,7 @@ let voucher;
 const mf=new Miniflare({
  modules:true,modulesRoot:resolve('dist/_worker.js'),scriptPath:resolve('dist/_worker.js/index.js'),
  compatibilityDate:'2024-09-25',compatibilityFlags:['nodejs_compat'],
- bindings:{NOVIXA_CHECKOUT_LIVE:'yes',NOVIXA_PANEL_EMAIL:email,NOVIXA_PANEL_PASSWORD:owner,NOVIXA_BOLD_LIVE_IDENTITY:'mock-identity-only',NOVIXA_BOLD_LIVE_SECRET:secret,NOVIXA_BOLD_LIVE_MERCHANT:'fixture-merchant'},
+ bindings:{NOVIXA_CHECKOUT_LIVE:'yes',NOVIXA_CHECKOUT_POLICY_VERSION:'2026-12-05',NOVIXA_CHECKOUT_PRIVACY_PATH:'/legal/privacidad/',NOVIXA_CHECKOUT_TERMS_PATH:'/legal/condiciones/',NOVIXA_PANEL_EMAIL:email,NOVIXA_PANEL_PASSWORD:owner,NOVIXA_BOLD_LIVE_IDENTITY:'mock-identity-only',NOVIXA_BOLD_LIVE_SECRET:secret},
  d1Databases:{NOVIXA_LIVE_ORDERS:'b2e7fc1c-201b-4d03-82f7-fa4256559435'},
  serviceBindings:{ASSETS:()=>new Response('asset', {status:404})},
  outboundService:(request)=>{return new URL(request.url).hostname==='payments.api.bold.co'?new Response(JSON.stringify(voucher??{}),{headers:{'content-type':'application/json'}}):new Response('unavailable',{status:502});}
@@ -31,14 +31,14 @@ const cookie=r=>r.headers.get('set-cookie')?.split(';')[0];
 const check=(r,want)=>assert.equal(r.status,want);
 try{
  const db=await mf.getD1Database('NOVIXA_LIVE_ORDERS');
- for(const sql of (await readFile('migrations/0001_ventas_novixa.sql','utf8')).split(';').map(x=>x.trim()).filter(Boolean))await db.prepare(sql).run();
+ for(const file of ['migrations/0001_ventas_novixa.sql','migrations/0002_checkout_consent.sql'])for(const sql of (await readFile(file,'utf8')).split(';').map(x=>x.trim()).filter(Boolean))await db.prepare(sql).run();
  const admin=await fetch('/panel/pedidos/',{fields:{action:'login',email,password:owner}});check(admin,303);const credential=cookie(admin);assert.ok(credential);
  let res;
  assert.deepEqual(await (await fetch('/api/checkout/disponibilidad/')).json(),{ready:true});
  res=await fetch(path+'?producto=pocketprint-mini-impresora');check(res,200);const cart=await res.text();assert.match(cart,/PocketPrint/);assert.match(cart,/pocketprint-thumb.webp/);assert.match(cart,/Finalizar compra/);assert.match(cart,/Comprar por transferencia/);for(const price of [/90\.000/,/105\.000/,/85\.000/,/99\.000/])assert.match(cart,price);assert.match(cart,/novixa-lockup-2026.svg/);
- res=await fetch(path,{fields:{action:'crear','audifonos-enc-hifi':'2','pocketprint-mini-impresora':'1',subtotal:'1',name:'Comprador QA',phone:'3000000000',email:'demo@example.com',department:'Antioquia',city:'Itagüí',barrio:'Barrio Demo',address:'Calle de Prueba 1',detail:'Apto 101'}});
+ res=await fetch(path,{fields:{action:'crear',privacy_consent:'2026-12-05','audifonos-enc-hifi':'2','pocketprint-mini-impresora':'1',subtotal:'1',name:'Comprador QA',phone:'3000000000',email:'demo@example.com',department:'Antioquia',city:'Itagüí',barrio:'Barrio Demo',address:'Calle de Prueba 1',detail:'Apto 101'}});
  const err= res.status!==303 ? (await res.clone().text()).match(/role="alert"[^>]*>[^<]*/)?.[0] : '';
- assert.equal(res.status,303,err);const customer=cookie(res);assert.ok(customer);const orderPath=loc(res);
+ assert.equal(res.status,303,err);assert.equal((await db.prepare('SELECT policy_version FROM novixa_live_order_consent').first()).policy_version,'2026-12-05');const customer=cookie(res);assert.ok(customer);const orderPath=loc(res);
  res=await fetch(orderPath,{headers:{cookie:customer}});check(res,200);const waiting=await res.text();assert.match(waiting,/285\.000/);assert.match(waiting,/Pendiente de cotizar/);assert.doesNotMatch(waiting,/Calle de Prueba 1|demo@example.com|Guardar guía/);
  res=await fetch(orderPath);assert.match(await res.text(),/Pedido no disponible/);
 
@@ -59,15 +59,18 @@ try{
   const raw=JSON.stringify({type:'SALE_APPROVED',data:{merchant_id:'fixture-merchant',amount:{currency:'COP',total:amount},metadata:{reference:payment_ref},payment_id:'MOCK123'}});
   return mf.dispatchFetch(origin+web,{method:'POST',body:raw,headers:{'content-type':'application/json','x-bold-signature':createHmac('sha256',key).update(Buffer.from(raw).toString('base64')).digest('hex')}});
  };
- check(await notify(297000,'wrong-signature'),401);
- check(await notify(285000),200);
+ check(await notify(297000),503);
  assert.equal((await db.prepare('SELECT state FROM novixa_live_orders').first()).state,'paying');
- check(await notify(297000),200);
- check(await notify(297000),200);
+ await db.prepare('UPDATE novixa_live_orders SET checked_at=0 WHERE id=?').bind(id).run();
+ voucher={...voucher,total:297000};
+ res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'verificar'}});
+ check(res,303);
  assert.equal((await db.prepare('SELECT state FROM novixa_live_orders').first()).state,'paid');
+ res=await fetch(adminOrder,{headers:{cookie:credential}});
+ assert.match(await res.text(),/Preparar correo de confirmación al comprador/);
  res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'guia',guide:'000000000000'}});check(res,303);
  res=await fetch(adminOrder,{headers:{cookie:credential}});assert.match(await res.text(),/Copiar para WhatsApp/);
  res=await fetch(orderPath,{headers:{cookie:customer}});const tracking=await res.text();assert.match(tracking,/000000000000/);assert.match(tracking,/https:\/\/envia.co\/rastreo\//);
  res=await mf.dispatchFetch('https://not-production.pages.dev'+path,{redirect:'manual'});assert.equal(res.status,503);assert.doesNotMatch(await res.text(),/Nombre y apellido/);
- console.log('OK: entrada de catálogo, pedido, privacidad, cotización, cobro, monto exacto, verificación y guía; Bold simulado localmente.');
+ console.log('OK: consentimiento, datos privados, cotización, cobro simulado y verificación iniciada por titular sin webhook.');
 }finally{await mf.dispose();}
