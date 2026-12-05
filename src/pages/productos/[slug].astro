@@ -100,6 +100,7 @@ const related = getRelatedProducts(product);
           <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
           {isPocketPrint ? 'Pedir mi PocketPrint por WhatsApp' : 'Pedir por WhatsApp'}
         </a>
+        {['pocketprint-mini-impresora','audifonos-enc-hifi'].includes(product.slug)&&<a hidden data-novixa-store-checkout href={'/comprar/?producto='+encodeURIComponent(product.slug)} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Comprar en línea</a>}
         {!isPocketPrint && <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-foreground transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
           Preguntar
         </a>}
@@ -165,3 +166,11 @@ const related = getRelatedProducts(product);
     </section>
   )}
 </BaseLayout>
+
+<script>
+ const button=document.querySelector<HTMLAnchorElement>('[data-novixa-store-checkout]');
+ if(button)fetch('/api/checkout/disponibilidad/',{cache:'no-store'})
+   .then(r=>r.ok?r.json():null)
+   .then(data=>{if(data?.ready===true){button.hidden=false;button.classList.add('inline-flex');}})
+   .catch(()=>{});
+</script>
