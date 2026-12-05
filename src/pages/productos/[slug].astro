@@ -64,12 +64,17 @@ const related = getRelatedProducts(product);
       <h1 class="font-heading text-3xl font-black leading-tight text-foreground sm:text-4xl">{product.name}</h1>
       <p class="font-body text-base text-muted">{product.shortDescription}</p>
       <div class="flex flex-wrap items-baseline gap-3">
-        <span class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
+        <span data-novixa-base-price class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
+        {online!==null&&<div hidden data-novixa-price-disclosure>
+          <div class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(online)}</div>
+          <div class="font-body text-sm text-muted">Por compra en línea</div>
+          <div class="font-body text-sm text-muted">{formatCOP(product.price)} por transferencia en WhatsApp</div>
+          <div class="font-body text-sm text-muted">Envío aparte, visible antes de pagar.</div>
+        </div>}
         {product.compareAtPrice && (
           <span class="font-body text-lg text-muted line-through">{formatCOP(product.compareAtPrice)}</span>
         )}
       </div>
-      {online!==null&&<p hidden data-novixa-price-disclosure class="font-body text-sm text-muted"><strong>{formatCOP(product.price)}</strong> por transferencia en WhatsApp · <strong>{formatCOP(online)}</strong> con pago en línea. Envío aparte, visible antes de pagar.</p>}
       {isPocketPrint && (
         <p class="font-body text-sm text-muted">Incluye un rollo de papel térmico, cable USB y manual. Imprime sin tinta desde Android o iPhone.</p>
       )}
@@ -176,6 +181,6 @@ const related = getRelatedProducts(product);
  const button=document.querySelector<HTMLAnchorElement>('[data-novixa-store-checkout]');
  if(button)fetch('/api/checkout/disponibilidad/',{cache:'no-store'})
    .then(r=>r.ok?r.json():null)
-   .then(data=>{if(data?.ready===true){button.hidden=false;button.classList.add('inline-flex');const prices=document.querySelector<HTMLElement>('[data-novixa-price-disclosure]');if(prices)prices.hidden=false;}})
+   .then(data=>{if(data?.ready===true){button.hidden=false;button.classList.add('inline-flex');const prices=document.querySelector<HTMLElement>('[data-novixa-price-disclosure]');const basePrice=document.querySelector<HTMLElement>('[data-novixa-base-price]');if(prices&&basePrice){prices.hidden=false;basePrice.hidden=true;}}})
    .catch(()=>{});
 </script>
