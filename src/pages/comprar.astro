@@ -5,10 +5,10 @@ import {generateWhatsappLink} from '@/lib/whatsapp';
 import {checkoutEnv, launchReady, readForm, ownerActive} from '@/lib/checkout/config';
 import {onlinePrice} from '@/lib/checkout/prices.mjs';
 import {checkoutSignature} from '@/lib/checkout/core.mjs';
-import {stock,money,tracking,validId,validGuide,hash,token,sanitizedCart,sanitizedDelivery,quotePrice,paymentConfirmed,shippingMessage} from '@/lib/checkout/order.mjs';
+import {stock,money,tracking,validId,validGuide,hash,token,sanitizedCart,sanitizedDelivery,quotePrice,quoteDays,paymentConfirmed,shippingMessage} from '@/lib/checkout/order.mjs';
 export const prerender=false;
-type Item={sku:string;name:string;price:number;quantity:number};
-type Order={id:string;access_hash:string;items:string;subtotal:number;shipping:number|null;state:string;name:string;email:string;phone:string;department:string;city:string;barrio:string;address:string;detail:string;guide:string|null;payment_ref:string|null;bold_transaction:string|null;checked_at:number;created_at:number};
+type Item={sku:string;name:string;price:number;transferPrice:number;quantity:number};
+type Order={id:string;access_hash:string;items:string;subtotal:number;shipping:number|null;delivery_days:number|null;state:string;name:string;email:string;phone:string;department:string;city:string;barrio:string;address:string;detail:string;guide:string|null;payment_ref:string|null;bold_transaction:string|null;checked_at:number;created_at:number};
 const env=checkoutEnv(Astro.locals);
 const verified=launchReady(env,Astro.url);
 const catalog=products.filter(p=>Object.hasOwn(stock,p.slug)&&p.inStock&&onlinePrice(p.slug)!==null).map(p=>({...p,transferPrice:p.price,price:onlinePrice(p.slug)!}));
@@ -68,10 +68,10 @@ if(verified&&db){
     }
    }else if(order){
     if(action==='cotizar'&&owner){
-     const price=quotePrice(formData.get('shipping'));
-     if(price===null)error='Ingresa un valor de envío válido en pesos.';
+     const price=quotePrice(formData.get('shipping')), days=quoteDays(formData.get('delivery_days'));
+     if(price===null||days===null)error='Ingresa un valor de envío en pesos y un plazo válido en días hábiles.';
      else{
-      const result=await db.prepare("UPDATE novixa_live_orders SET shipping=?, state='quoted' WHERE id=? AND state IN ('quote','quoted')").bind(price,ref).run();
+      const result=await db.prepare("UPDATE novixa_live_orders SET shipping=?, delivery_days=?, state='quoted' WHERE id=? AND state IN ('quote','quoted')").bind(price,days,ref).run();
       if(result.meta.changes)return Astro.redirect(go(ref,true),303);
       error='El envío no se puede cambiar después de generar el botón de pago.';
      }
@@ -117,6 +117,9 @@ if(verified&&db){
  }catch{error='No se pudo completar esta acción por ahora. Intenta de nuevo.';}
 }
 const rows:Item[]=order?JSON.parse(order.items):[];
+const transferSubtotal=rows.every(i=>Number.isSafeInteger(i.transferPrice)&&i.transferPrice>0)?rows.reduce((s,i)=>s+i.quantity*i.transferPrice,0):null;
+const transferTotal=order?.shipping!=null&&transferSubtotal!==null?transferSubtotal+order.shipping:null;
+const transferOrder=order?generateWhatsappLink('Hola NOVIXA, quiero coordinar por transferencia el pedido '+order.id.slice(-8).toUpperCase()+' con '+rows.map(i=>i.quantity+' × '+i.name).join(', ')+'.'):transferUrl;
 const orderText=order?.guide?shippingMessage(order.id,order.guide):'';
 const customerFields=[
  {id:'name',name:'Nombre y apellido',type:'text',hint:'Nombre y apellido',max:90},
@@ -155,9 +158,11 @@ const fg=(k:string)=>String(formData?.get(k)??'');
       <p class="line"><span>Subtotal productos en línea</span><b>{money(order.subtotal)}</b></p>
       <p class="line"><span>Envío ENVÍA</span><b>{order.shipping===null?'Por cotizar':money(order.shipping)}</b></p>
       <p class="line total"><span>Total a pagar</span><b>{order.shipping===null?'Pendiente':money(order.subtotal+order.shipping)}</b></p>
-      {owner&&['quote','quoted'].includes(order.state)?<form method="post"><input type="hidden" name="action" value="cotizar"/><p>Confirma disponibilidad, tarifa y plazo de entrega antes de guardar.</p><label>Valor de envío confirmado (COP)<input type="number" name="shipping" min="0" max="300000" value={order.shipping??undefined} required/></label><button class="primary">Confirmar disponibilidad y guardar envío</button></form>:null}
+      {order.delivery_days&&<p class="line"><span>Entrega estimada desde el pago</span><b>{order.delivery_days} {order.delivery_days===1?'día hábil':'días hábiles'}</b></p>}
+      {owner&&['quote','quoted'].includes(order.state)?<form method="post"><input type="hidden" name="action" value="cotizar"/><p>Confirma disponibilidad, tarifa y plazo de entrega antes de guardar.</p><label>Valor de envío confirmado (COP)<input type="number" name="shipping" min="0" max="300000" value={order.shipping??undefined} required/></label><label>Entrega estimada en días hábiles<input type="number" name="delivery_days" min="1" max="60" value={order.delivery_days??undefined} required/></label><button class="primary">Confirmar disponibilidad y guardar envío</button></form>:null}
       {!owner&&order.state==='quote'&&<p>Cuando NOVIXA cotice tu envío, verás el total y se habilitará el botón de pago. <a href={go(order.id)}>Actualizar pedido</a></p>}
       {!owner&&order.state==='quoted'&&!widget&&<form method="post"><input type="hidden" name="action" value="bold"/><button class="primary">Preparar pago de {money(order.subtotal+(order.shipping??0))}</button></form>}
+      {!owner&&order.state==='quoted'&&transferTotal!==null&&<aside class="transfer"><strong>¿Prefieres transferencia por WhatsApp?</strong><p>{money(transferTotal)} total con el envío cotizado. NOVIXA no agrega un cargo por pagar por transferencia.</p><a href={transferOrder} target="_blank" rel="noopener noreferrer">Coordinar por WhatsApp</a></aside>}
       {widget&&<><p>Bold en modo . No use dinero ni tarjetas reales.</p><div id="bold-widget" data-order={JSON.stringify(widget)}></div></>}
       {order.state==='paying'&&<form method="post"><input type="hidden" name="action" value="verificar"/><button class="primary">Verificar pago con Bold</button></form>}
       {!owner&&order.state==='paying'&&!widget&&<form method="post"><input type="hidden" name="action" value="bold"/><button>Volver a abrir el botón de pago</button></form>}

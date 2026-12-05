@@ -12,7 +12,8 @@ export function sanitizedCart(f,catalog){
   if(typeof raw!=='string'||!/^\d{1,2}$/.test(raw))return null;
   const quantity=Number(raw), max=stock[p.slug];
   if(quantity>max||!Number.isSafeInteger(p.price)||p.price<=0)return null;
-  if(quantity)items.push({sku:p.slug,name:p.name,price:p.price,quantity});
+  if(!Number.isSafeInteger(p.transferPrice)||p.transferPrice<=0||p.transferPrice>p.price)return null;
+  if(quantity)items.push({sku:p.slug,name:p.name,price:p.price,transferPrice:p.transferPrice,quantity});
  }
  return items.length?{items,subtotal:items.reduce((s,p)=>s+p.price*p.quantity,0)}:null;
 }
@@ -31,6 +32,7 @@ export function sanitizedDelivery(f){
  return {name,phone,email,department,city,barrio,address,detail};
 }
 export const quotePrice=(s)=>typeof s==='string'&&/^\d{1,6}$/.test(s)&&Number(s)<=300000?Number(s):null;
+export const quoteDays=(s)=>typeof s==='string'&&/^[1-9]\d?$/.test(s)&&Number(s)<=60?Number(s):null;
 export const validGuide=(s)=>typeof s==='string'&&/^\d{12}$/.test(s);
 export function paymentConfirmed(v,ref,amount){
  return v&&v.reference_id===ref&&v.payment_status==='APPROVED'&&Number.isSafeInteger(v.total)&&v.total===amount&&

@@ -45,11 +45,12 @@ try{
  const adminOrder=orderPath.replace('?','?panel=1&');
  res=await fetch(adminOrder,{headers:{cookie:customer}});assert.doesNotMatch(await res.text(),/Calle de Prueba 1/);
  res=await fetch(adminOrder,{headers:{cookie:credential}});const details=await res.text();assert.match(details,/Calle de Prueba 1/);assert.match(details,/Barrio Demo/);
- res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'cotizar',shipping:'12000'}});check(res,303);
+ res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'cotizar',shipping:'12000',delivery_days:'3'}});check(res,303);
+ res=await fetch(orderPath,{headers:{cookie:customer}});const quote=await res.text();assert.match(quote,/297\.000/);assert.match(quote,/281\.000/);assert.match(quote,/3 días hábiles/);
  res=await fetch(orderPath,{fields:{action:'bold',amount:'1000'},headers:{cookie:customer}});check(res,200);const payment=await res.text();assert.match(payment,/297\.000/);assert.match(payment,/total(?:&quot;|&#34;):297000/);assert.doesNotMatch(payment,/mock-secret-only/);
  let {id,payment_ref}=await db.prepare('SELECT id,payment_ref FROM novixa_live_orders').first();
  assert.match(payment_ref,/^NX-/);
- res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'cotizar',shipping:'20000'}});assert.match(await res.text(),/no se puede cambiar/);
+ res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'cotizar',shipping:'20000',delivery_days:'3'}});assert.match(await res.text(),/no se puede cambiar/);
  res=await fetch(adminOrder,{headers:{cookie:credential},fields:{action:'guia',guide:'000000000000'}});assert.match(await res.text(),/solo después de verificar el pago/);
  voucher={reference_id:payment_ref,payment_status:'APPROVED',total:123,transaction_id:'MOCK123'};
  res=await fetch(orderPath,{headers:{cookie:customer},fields:{action:'verificar'}});assert.match(await res.text(),/Todavía no hay un pago verificado/);
