@@ -1,6 +1,7 @@
 const encoder=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 export const SKU=['pocketprint-mini-impresora','audifonos-enc-hifi'];
+export const demoShipping=(sku)=>sku==='pocketprint-mini-impresora'?21000:13000;
 export const cities=['Itagüí','Medellín'];
 export const orderPattern=/^NX-[a-f0-9]{32}$/i;
 export const amountFor=(product,shipping)=>Number.isSafeInteger(product)&&product>0&&Number.isSafeInteger(shipping)&&shipping>=0?product+shipping:null;
