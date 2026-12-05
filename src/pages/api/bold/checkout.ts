@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { products } from '@/data/products';
-import { amountFor, cities, checkoutSignature, SKU } from '@/lib/bold/core.mjs';
+import { amountFor, cities, checkoutSignature, demoShipping, SKU } from '@/lib/bold/core.mjs';
 import { boldEnv, isBoldTest, hasPreviewAccess, noCache } from '@/lib/bold/env';
 
 export const prerender=false;
@@ -23,7 +23,7 @@ export const POST:APIRoute=async ({request,locals,url})=>{
  if(!SKU.includes(sku)||!cities.includes(city))return reply({error:'Selecciona un producto y municipio del piloto.'},400);
  const product=products.find(p=>p.slug===sku);
  if(!product)return reply({error:'Producto no disponible.'},404);
- const shipping=13000; // FIJO FICTICIO DE PRUEBA, no es una tarifa de ENVÍA.
+ const shipping=demoShipping(sku); // FIJO FICTICIO DE PRUEBA, no es una tarifa de ENVÍA.
  const amount=amountFor(product.price,shipping);
  if(amount===null)return reply({error:'No se pudo calcular el total.'},503);
  const id='NX-'+crypto.randomUUID().replaceAll('-','');
