@@ -3,6 +3,7 @@ import SEO from '@/components/seo/SEO.astro';
 import Navbar from '@/components/layout/Navbar.astro';
 import Footer from '@/components/layout/Footer.astro';
 import WhatsappFloatButton from '@/components/layout/WhatsappFloatButton.astro';
+import StoreCart from '@/components/layout/StoreCart.astro';
 import type { Product } from '@/lib/types';
 import '@/styles/global.css';
 
@@ -58,6 +59,7 @@ const { title, description, path, image, product, noindex, whatsappHref, support
       <slot />
     </main>
     <Footer supportWhatsappHref={supportWhatsappHref} />
+    {path==='/'||Astro.url.pathname.startsWith('/productos/')||Astro.url.pathname.startsWith('/categorias/') ? <StoreCart /> : null}
     <WhatsappFloatButton href={supportWhatsappHref ?? whatsappHref} label={supportWhatsappHref ? 'Chatear con soporte técnico por WhatsApp' : undefined} />
     <script>
       import '@/lib/whatsapp-clicks';

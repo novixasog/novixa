@@ -8,7 +8,7 @@ import ProductCard from '@/components/product/ProductCard.astro';
 import SupportPromo from '@/components/home/SupportPromo.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
-import { Truck, MessageCircle, ShieldCheck, Gamepad2, ShoppingCart } from 'lucide-astro';
+import { Truck, MessageCircle, ShieldCheck, Gamepad2 } from 'lucide-astro';
 
 const featured = getFeaturedProducts();
 const whatsappHref = generateGeneralWhatsappLink();
@@ -88,11 +88,7 @@ const valueProps = [
       </p>
 
       <div class="flex w-full flex-wrap gap-2 sm:w-auto sm:gap-3">
-        <Button href="/comprar/" variant="primary" size="md" class="w-full justify-center sm:w-auto sm:px-6" ariaLabel="Ver carrito de NOVIXA">
-          <ShoppingCart class="h-4 w-4 shrink-0" aria-hidden="true" />
-          Ver carrito
-        </Button>
-        <Button href="#productos" variant="secondary" size="md" class="flex-1 whitespace-nowrap px-2.5 text-xs min-[360px]:px-3 min-[360px]:text-sm sm:flex-none sm:px-6 sm:text-base">Ver productos</Button>
+        <Button href="#productos" variant="primary" size="md" class="flex-1 whitespace-nowrap px-2.5 text-xs min-[360px]:px-3 min-[360px]:text-sm sm:flex-none sm:px-6 sm:text-base">Ver productos</Button>
         <Button href={whatsappHref} variant="cta" size="md" target="_blank" class="whitespace-nowrap px-2.5 text-xs min-[360px]:px-3 min-[360px]:text-sm sm:px-6 sm:text-base" ariaLabel="Pedir por WhatsApp a NOVIXA">
           <MessageCircle class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2} aria-hidden="true" />
           Pedir por WhatsApp
@@ -109,7 +105,7 @@ const valueProps = [
     <div class="container-app">
       <div class="mb-5 flex flex-col gap-1 sm:mb-7">
         <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Productos destacados</h2>
-        <p class="font-body text-sm text-muted">Descubre las novedades y pide tu favorito por WhatsApp.</p>
+        <p class="font-body text-sm text-muted">Elige un producto. Si tiene el botón «Comprar en línea», puedes pedirlo directamente.</p>
       </div>
       <novixa-orbit role="region" aria-label="Carrusel de productos destacados">
         <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track>

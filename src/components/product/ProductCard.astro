@@ -1,7 +1,9 @@
 ---
-import { ShieldCheck, MessageCircle } from 'lucide-astro';
+import { ShieldCheck, MessageCircle, ShoppingCart } from 'lucide-astro';
 import ProductPhoto from '@/components/product/ProductPhoto.astro';
 import { formatCOP } from '@/lib/utils';
+import {onlinePrice} from '@/lib/checkout/prices.mjs';
+import {stock} from '@/lib/checkout/order.mjs';
 import { generateProductWhatsappLink } from '@/lib/whatsapp';
 import type { Product } from '@/lib/types';
 
@@ -12,6 +14,7 @@ interface Props {
 const { product } = Astro.props;
 const warranty = product.warrantyMonths ? `${product.warrantyMonths} meses` : 'Garantía incluida';
 const whatsappHref = generateProductWhatsappLink(product);
+const checkoutPrice = product.inStock && stock[product.slug] > 0 ? onlinePrice(product.slug) : null;
 ---
 
 <article class="group relative flex flex-col rounded-2xl border border-border bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-glow-blue">
@@ -40,6 +43,7 @@ const whatsappHref = generateProductWhatsappLink(product);
   <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
     <div class="flex flex-col">
       <span class="font-heading text-xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
+      {checkoutPrice!==null&&<span hidden data-product-online class="font-body text-xs text-muted">Por transferencia · {formatCOP(checkoutPrice)} en línea</span>}
       {product.compareAtPrice && (
         <span class="font-body text-xs text-muted line-through">{formatCOP(product.compareAtPrice)}</span>
       )}
@@ -51,6 +55,16 @@ const whatsappHref = generateProductWhatsappLink(product);
   </div>
 
   <div class="mt-4 grid grid-cols-2 gap-2">
+    {checkoutPrice!==null&&(
+      <a hidden data-card-checkout href={`/comprar/?producto=${encodeURIComponent(product.slug)}`} class="col-span-2 min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-gradient px-3 py-2.5 text-center text-sm font-subheading font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">
+        Comprar en línea
+      </a>
+    )}
+    {checkoutPrice!==null&&(
+      <button hidden type="button" data-add-novixa-cart={product.slug} aria-label={`Agregar al carrito: ${product.name}`} class="col-span-2 min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-blue/60 px-3 py-2 text-sm font-subheading font-semibold text-foreground transition-colors hover:bg-brand-blue/10">
+        <ShoppingCart class="h-4 w-4 shrink-0" aria-hidden="true" /> Agregar al carrito
+      </button>
+    )}
     <a
       href={`/productos/${product.slug}/`}
       class="flex items-center justify-center rounded-xl bg-brand-gradient px-3 py-2.5 text-sm font-subheading font-semibold text-white transition-transform active:scale-[0.98]"
@@ -71,3 +85,18 @@ const whatsappHref = generateProductWhatsappLink(product);
     </a>
   </div>
 </article>
+
+<script>
+  const checkoutButtons = document.querySelectorAll<HTMLAnchorElement>('[data-card-checkout]');
+  if(checkoutButtons.length)fetch('/api/checkout/disponibilidad/',{cache:'no-store'})
+    .then(r=>r.ok?r.json():null)
+    .then(data=>{
+      if(data?.ready!==true)return;
+      for(const link of checkoutButtons){
+        link.hidden=false;
+        link.classList.add('flex');
+        const prices=link.closest('article')?.querySelector<HTMLElement>('[data-product-online]');
+        if(prices)prices.hidden=false;
+      }
+    }).catch(()=>{});
+</script>

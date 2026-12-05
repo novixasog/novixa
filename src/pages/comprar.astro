@@ -19,7 +19,26 @@ const owner=verified&&panel&&await ownerActive(env,Astro.cookies.get('__Host-nov
 if(panel&&!owner)return new Response(null,{status:303,headers:{Location:'/panel/pedidos/','Cache-Control':'private, no-store'}});
 const transferUrl=generateWhatsappLink('Hola NOVIXA, quiero consultar una compra por transferencia bancaria.');
 const selected=Astro.url.searchParams.get('producto');
+const cartSelection=Astro.url.searchParams.get('carrito');
+const selectedProduct=selected===null?undefined:catalog.find(p=>p.slug===selected);
+const selectedQuantities=new Map<string,number>();
+let badCart=false;
+if(cartSelection!==null){
+ if(cartSelection.length>512||selected!==null)badCart=true;
+ else {
+  for(const entry of cartSelection.split(',')){
+   const m=entry.match(/^([a-z0-9-]{1,80}):([1-9][0-9]?)$/);
+   const sku=m?.[1]??'', n=Number(m?.[2]);
+   if(!catalog.some(p=>p.slug===sku)||selectedQuantities.has(sku)||n>stock[sku]){badCart=true;break;}
+   selectedQuantities.set(sku,n);
+  }
+ }
+}
+const purchaseCatalog=selectedProduct?[selectedProduct]:cartSelection!==null?catalog.filter(p=>selectedQuantities.has(p.slug)):catalog;
+const isScoped=selectedProduct!==undefined||cartSelection!==null;
+const selectionPath=selectedProduct?path+'?producto='+encodeURIComponent(selectedProduct.slug):cartSelection!==null?path+'?carrito='+encodeURIComponent(cartSelection):path;
 const ref=Astro.url.searchParams.get('pedido')??'';
+const badSelection=!panel&&!ref&&((selected!==null&&!selectedProduct)||badCart);
 const db=env.NOVIXA_LIVE_ORDERS;
 const prefix=(id:string)=>'__Secure-novixa_order_'+id.slice(3);
 const cookie={httpOnly:true,secure:true,sameSite:'lax' as const,path,maxAge:1800};
@@ -36,6 +55,7 @@ Astro.response.headers.set('X-Robots-Tag','noindex, nofollow');
 Astro.response.headers.set('Referrer-Policy','same-origin');
 Astro.response.headers.set('X-Frame-Options','DENY');
 if(!verified)Astro.response.status=503;
+else if(badSelection)Astro.response.status=404;
 if(panel)Astro.response.headers.set('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 if(verified&&db){
@@ -55,10 +75,11 @@ if(verified&&db){
    formData=await readForm(Astro.request,Astro.url);
    if(!formData)return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
    const action=formData.get('action');
-   if(action==='crear'&&!panel&&!ref&&dbReady){
-    const cart=sanitizedCart(formData,catalog);
+   if(action==='crear'&&!panel&&!ref&&dbReady&&!badSelection){
+    const additionalItem=isScoped&&catalog.some(p=>!purchaseCatalog.some(item=>item.slug===p.slug)&&formData!.has(p.slug));
+    const cart=additionalItem?null:sanitizedCart(formData,purchaseCatalog);
     const delivery=sanitizedDelivery(formData);
-    if(!cart)error='Elige al menos un producto y revisa las cantidades.';
+    if(!cart)error=selectedProduct?'Revisa la cantidad del producto seleccionado.':'Elige al menos un producto y revisa las cantidades.';
     else if(!delivery)error='Completa una dirección, un celular y un correo válidos.';
     else if(!policy||formData.get('privacy_consent')!==policy.version)error='Lee las condiciones y autoriza el uso de tus datos para este pedido.';
     else{
@@ -141,6 +162,11 @@ const customerFields=[
  {id:'detail',name:'Apartamento, casa o referencia (opcional)',type:'text',hint:'Apto 101, torre 2',max:120},
 ];
 const fg=(k:string)=>String(formData?.get(k)??'');
+const quantityFor=(sku:string)=>fg(sku)||(selectedProduct?.slug===sku?'1':String(selectedQuantities.get(sku)??0));
+const startingSubtotal=purchaseCatalog.reduce((sum,p)=>{
+ const raw=quantityFor(p.slug),n=Number(raw);
+ return /^\d{1,2}$/.test(raw)&&n<=stock[p.slug]?sum+n*p.price:sum;
+},0);
 ---
 <BaseLayout title={panel?'Panel privado de pedidos | NOVIXA':'De NOVIXA a tu puerta | Compra segura'} description="Compra en NOVIXA. Confirma el envío y el total antes de pagar con Bold.">
  <main class="checkout">
@@ -148,7 +174,7 @@ const fg=(k:string)=>String(formData?.get(k)??'');
 
    <div class="bar"><img src="/novixa-lockup-2026.svg" alt="NOVIXA" width="140" height="38"/><span>{panel?"ÁREA PRIVADA":"01 / ELIGE · 02 / ENVÍO · 03 / PAGO SEGURO"}</span><a href={panel?path:'/panel/pedidos/'}>{panel?'Ir al carrito':'Panel de pedidos'}</a></div>
    <h1>{panel?'Pedidos de NOVIXA':order?'Tu pedido de NOVIXA':'De NOVIXA a tu puerta.'}</h1>
-   <p class="intro">{panel?'Revisa las compras, cotiza el envío y registra la guía.':order?'Confirma el total antes de pagar y consulta la guía aquí.':'Elige los productos, indica cuántos quieres y completa tu dirección de entrega.'}</p>
+   <p class="intro">{panel?'Revisa las compras, cotiza el envío y registra la guía.':order?'Confirma el total antes de pagar y consulta la guía aquí.':selectedProduct?'Revisa tu producto, indica cuántos quieres y completa tu dirección de entrega.':'Elige los productos, indica cuántos quieres y completa tu dirección de entrega.'}</p>
    {error&&<p class="alert" role="alert">{error}</p>}
    {panel&&!dbReady?
     <section class="card"><h2>Pedidos no disponibles</h2><p>Falta conectar la base privada de la tienda.</p></section>
@@ -193,20 +219,22 @@ const fg=(k:string)=>String(formData?.get(k)??'');
     </section>
    :ref?
     <section class="card card-small"><h2>Pedido no disponible</h2><p>Abre el pedido desde el navegador donde lo creaste o entra al panel si eres el comercio.</p><a href={path}>Volver al carrito</a></section>
+   :badSelection?
+    <section class="card card-small"><h2>Selección no disponible</h2><p>Vuelve al catálogo y elige los productos que quieras comprar.</p><a href="/#productos">Ver productos</a></section>
    :
-    <form method="post" class="panels" id="cart-form">
+    <form method="post" action={selectionPath} class="panels" id="cart-form" data-scoped-cart={isScoped?'true':undefined}>
      <input type="hidden" name="action" value="crear"/>
-     <section class="card"><h2>1. Elige tus productos</h2>
-      {catalog.map(p=>
+     <section class="card"><h2>{selectedProduct?'1. Tu producto':isScoped?'1. Los productos de tu carrito':'1. Elige tus productos'}</h2>
+      {purchaseCatalog.map(p=>
        <article class="product">
         <img src={p.thumbnail??p.image} alt={p.name} width="96" height="96"/>
         <div><h3>{p.name}</h3><p><strong>{money(p.price)}</strong> por unidad en línea</p><p class="transfer-price">{money(p.transferPrice)} por unidad por transferencia</p>
-         <label>Cantidad<input class="quantity" aria-label={'Cantidad: '+p.name} type="number" min="0" max={stock[p.slug]} name={p.slug} data-unit={p.price} value={fg(p.slug)||(selected===p.slug?'1':'0')} required/></label>
+         <label>Cantidad<input class="quantity" aria-label={'Cantidad: '+p.name} type="number" min={selectedProduct?1:0} max={stock[p.slug]} name={p.slug} data-unit={p.price} value={quantityFor(p.slug)} required/></label>
         </div>
        </article>
       )}
-      <p class="line total"><span>Subtotal productos</span><output id="subtotal">$0 COP</output></p>
-      <p>Te mostramos el envío y el total antes de pagar.</p><aside class="transfer"><strong>¿Prefieres transferencia?</strong><p>Coordina tu pedido por WhatsApp. Aplica el precio de transferencia de cada producto y no hay cargo adicional de NOVIXA por ese medio. El envío se cotiza aparte.</p><a href={transferUrl} target="_blank" rel="noopener noreferrer">Comprar por transferencia ↗</a></aside>
+      <p class="line total"><span>Subtotal productos</span><output id="subtotal">{money(startingSubtotal)}</output></p>
+      <p>Te mostramos el envío y el total antes de pagar.</p><aside class="transfer"><strong>¿Prefieres transferencia?</strong><p>Coordina tu pedido por WhatsApp. Aplica el precio de transferencia de cada producto y no hay cargo adicional de NOVIXA por ese medio. El envío se cotiza aparte.</p><a href={selectedProduct?generateWhatsappLink('Hola NOVIXA, quiero comprar por transferencia: '+selectedProduct.name):transferUrl} target="_blank" rel="noopener noreferrer">Comprar por transferencia ↗</a></aside>
       <a class="primary" href="#entrega">Finalizar compra →</a>
      </section>
      <section class="card" id="entrega"><h2>2. Completa la entrega</h2>
@@ -229,16 +257,20 @@ const fg=(k:string)=>String(formData?.get(k)??'');
  const subtotal=document.querySelector<HTMLOutputElement>('#subtotal');
  const recalc=()=>{if(subtotal){subtotal.value='$'+new Intl.NumberFormat('es-CO').format(qty.reduce((s,i)=>s+(i.validity.valid&&Number.isFinite(i.valueAsNumber)?i.valueAsNumber*Number(i.dataset.unit):0),0))+' COP';}};
  if(qty.length){
-  const chosen=new URL(location.href).searchParams.get('producto');
-  // Keep only product counts, never address, email or phone, on the device.
-  try{
-   const remembered=JSON.parse(sessionStorage.getItem('novixa-shop-cart')||'{}');
-   for(const i of qty){const n=remembered[i.name];if(i.value==='0'&&Number.isInteger(n)&&n>=0&&n<=Number(i.max))i.value=String(n);}
-   if(chosen){const i=qty.find(i=>i.name===chosen);if(i&&i.value==='0')i.value='1';}
-  }catch{}
-  const save=()=>{recalc();try{sessionStorage.setItem('novixa-shop-cart',JSON.stringify(Object.fromEntries(qty.map(i=>[i.name,i.validity.valid?Number(i.value):0]))));}catch{}};
-  for(const i of qty)i.addEventListener('input',save);
-  save();
+  // A buyer entering from a product never imports or changes the general cart.
+  if(document.querySelector('#cart-form[data-scoped-cart]')){
+   for(const i of qty)i.addEventListener('input',recalc);
+   recalc();
+  }else{
+   // Keep only quantities, never delivery or contact details.
+   try{
+    const remembered=JSON.parse(sessionStorage.getItem('novixa-shop-cart')||'{}');
+    for(const i of qty){const n=remembered[i.name];if(i.value==='0'&&Number.isInteger(n)&&n>=0&&n<=Number(i.max))i.value=String(n);}
+   }catch{}
+   const save=()=>{recalc();try{sessionStorage.setItem('novixa-shop-cart',JSON.stringify(Object.fromEntries(qty.map(i=>[i.name,i.validity.valid?Number(i.value):0]))));}catch{}};
+   for(const i of qty)i.addEventListener('input',save);
+   save();
+  }
  }
  const g=document.querySelector<HTMLTextAreaElement>('#guide-text');
  document.querySelectorAll<HTMLButtonElement>('[data-copy-guide]').forEach(button=>button.addEventListener('click',async()=>{if(!g)return;const status=document.querySelector('#copy-status');const text=button.dataset.copyGuide==='email'?'Asunto: Seguimiento de tu pedido NOVIXA\n\n'+g.value:g.value;try{await navigator.clipboard.writeText(text);if(status)status.textContent='Copiado. Todavía no se envió ningún mensaje.';}catch{g.select();if(status)status.textContent='Seleccionado. Puedes copiar el texto manualmente.';}}));

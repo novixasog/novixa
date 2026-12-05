@@ -7,6 +7,7 @@ import ProductCard from '@/components/product/ProductCard.astro';
 import ProductPhoto from '@/components/product/ProductPhoto.astro';
 import { products, getRelatedProducts } from '@/data/products';
 import { onlinePrice } from '@/lib/checkout/prices.mjs';
+import { stock } from '@/lib/checkout/order.mjs';
 import { formatCOP } from '@/lib/utils';
 import { generateBuyWhatsappLink, generateProductWhatsappLink, generateWhatsappLink } from '@/lib/whatsapp';
 import { CheckCircle2, ChevronDown, MessageCircle, Package, ShieldCheck, Truck } from 'lucide-astro';
@@ -103,7 +104,8 @@ const related = getRelatedProducts(product);
           <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
           {isPocketPrint ? 'Pedir mi PocketPrint por WhatsApp' : 'Pedir por WhatsApp'}
         </a>
-        {['pocketprint-mini-impresora','audifonos-enc-hifi'].includes(product.slug)&&<a hidden data-novixa-store-checkout href={'/comprar/?producto='+encodeURIComponent(product.slug)} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Comprar en línea</a>}
+        {product.inStock&&stock[product.slug]>0&&online!==null&&<a hidden data-novixa-store-checkout href={'/comprar/?producto='+encodeURIComponent(product.slug)} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Comprar en línea</a>}
+        {product.inStock&&stock[product.slug]>0&&online!==null&&<button type="button" hidden data-add-novixa-cart={product.slug} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue/60 px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Agregar al carrito</button>}
         {!isPocketPrint && <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-foreground transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
           Preguntar
         </a>}

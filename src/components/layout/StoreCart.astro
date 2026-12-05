@@ -1,0 +1,118 @@
+---
+import { ShoppingCart } from 'lucide-astro';
+import { products } from '@/data/products';
+import { onlinePrice } from '@/lib/checkout/prices.mjs';
+import { stock } from '@/lib/checkout/order.mjs';
+
+const catalog=products.flatMap(p=>{
+ const price=onlinePrice(p.slug),max=stock[p.slug];
+ return p.inStock&&price!==null&&max>0?[{sku:p.slug,name:p.name,price,max}]:[];
+});
+---
+
+<details id="novixa-store-cart" hidden data-catalog={JSON.stringify(catalog)}>
+ <summary aria-label="Abrir carrito de NOVIXA" aria-controls="novixa-cart-items">
+  <ShoppingCart class="h-6 w-6" aria-hidden="true" />
+  <span class="cart-count" hidden aria-hidden="true">0</span>
+ </summary>
+ <div class="cart-drawer" id="novixa-cart-items">
+  <div class="cart-top"><h2>Tu carrito</h2><button type="button" data-close-cart aria-label="Cerrar carrito">×</button></div>
+  <p data-cart-empty>Todavía no has agregado productos.</p>
+  <ul data-cart-items></ul>
+  <p class="cart-total" hidden data-cart-total><strong>Subtotal</strong><output></output></p>
+  <p data-cart-shipping hidden>El envío se cotiza antes de pagar.</p>
+  <a data-cart-buy hidden href="/comprar/" target="_blank" rel="noopener">Comprar lo seleccionado ↗</a>
+ </div>
+</details>
+<p id="novixa-cart-feedback" role="status" class="sr-only"></p>
+<div id="novixa-cart-toast" aria-hidden="true" hidden></div>
+
+<script>
+ const root=document.querySelector<HTMLDetailsElement>('#novixa-store-cart');
+ type Item={sku:string;name:string;price:number;max:number};
+ if(root){
+  const catalog=new Map((JSON.parse(root.dataset.catalog??'[]') as Item[]).map(p=>[p.sku,p]));
+  const key='novixa-selected-cart-v1';
+  const count=root.querySelector<HTMLElement>('.cart-count')!;
+  const list=root.querySelector<HTMLUListElement>('[data-cart-items]')!;
+  const total=root.querySelector<HTMLElement>('[data-cart-total]')!;
+  const buy=root.querySelector<HTMLAnchorElement>('[data-cart-buy]')!;
+  const empty=root.querySelector<HTMLElement>('[data-cart-empty]')!;
+  const shipping=root.querySelector<HTMLElement>('[data-cart-shipping]')!;
+  const close=root.querySelector<HTMLButtonElement>('[data-close-cart]')!;
+  const feedback=document.querySelector<HTMLElement>('#novixa-cart-feedback')!;
+  const toast=document.querySelector<HTMLElement>('#novixa-cart-toast')!;
+  const format=(n:number)=>'$'+new Intl.NumberFormat('es-CO').format(n)+' COP';
+  let cart:Record<string,number>=Object.create(null);
+  let timer=0;
+  const read=()=>{
+   try{
+    const obj=JSON.parse(localStorage.getItem(key)??'{}');
+    const next:Record<string,number>=Object.create(null);
+    for(const [sku,p] of catalog){
+     const n=obj?.[sku];
+     if(Number.isInteger(n)&&n>0)next[sku]=Math.min(p.max,n);
+    }
+    cart=next;
+   }catch{}
+  };
+  const render=()=>{
+   let sum=0,n=0;
+   const lines:string[]=[];
+   list.replaceChildren();
+   for(const [sku,qty] of Object.entries(cart)){
+    const p=catalog.get(sku);
+    if(!p||qty<1)continue;
+    n+=qty;sum+=qty*p.price;lines.push(sku+':'+qty);
+    const li=document.createElement('li');
+    const info=document.createElement('span');
+    info.textContent=qty+' × '+p.name+' · '+format(qty*p.price);
+    const rm=document.createElement('button');rm.type='button';rm.textContent='Quitar';
+    rm.setAttribute('aria-label','Quitar '+p.name);
+    rm.addEventListener('click',()=>{delete cart[sku];save();root.querySelector('summary')?.focus();});
+    li.append(info,rm);list.append(li);
+   }
+   count.textContent=String(n);count.hidden=n===0;
+   root.querySelector('summary')?.setAttribute('aria-label',n?'Abrir carrito, '+n+(n===1?' unidad':' unidades'):'Abrir carrito de NOVIXA');
+   buy.hidden=total.hidden=shipping.hidden=n===0;empty.hidden=n!==0;
+   total.querySelector('output')!.textContent=format(sum);
+   buy.href=n?'/comprar/?'+new URLSearchParams({carrito:lines.join(',')}).toString():'/comprar/';
+  };
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(cart));}catch{}render();};
+  close.addEventListener('click',()=>{root.open=false;root.querySelector('summary')?.focus();});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.open)close.click();});
+  window.addEventListener('storage',e=>{if(e.key===key){read();render();}});
+  fetch('/api/checkout/disponibilidad/',{cache:'no-store'})
+    .then(r=>r.ok?r.json():null)
+    .then(data=>{
+     if(data?.ready!==true)return;
+     read();render();root.hidden=false;
+     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-add-novixa-cart]')){
+      const p=catalog.get(button.dataset.addNovixaCart??'');
+      if(!p)continue;
+      button.hidden=false;button.classList.add('inline-flex');
+      button.addEventListener('click',()=>{
+       const qty=cart[p.sku]??0;
+       const msg=qty<p.max?'Agregado: '+p.name:'Ya tienes el máximo de unidades para este pedido.';
+       if(qty<p.max){cart[p.sku]=qty+1;save();}
+       feedback.textContent=msg;toast.textContent=msg;toast.hidden=false;
+       window.clearTimeout(timer);timer=window.setTimeout(()=>{toast.hidden=true;},3000);
+      });
+     }
+    }).catch(()=>{});
+ }
+</script>
+
+<style>
+ #novixa-store-cart{position:fixed;right:1.25rem;bottom:5.35rem;z-index:51;color:#f1fbff}
+ summary{display:grid;place-items:center;position:relative;width:3.25rem;height:3.25rem;border-radius:50%;background:#16435c;border:1px solid #72e6cf;color:#b3ffef;cursor:pointer;list-style:none;box-shadow:0 6px 22px #090d1890}
+ summary::-webkit-details-marker{display:none}
+ .cart-count{position:absolute;right:-.2rem;top:-.3rem;min-width:1.3rem;padding:0 .25rem;border-radius:2rem;background:#a0ffe5;color:#062124;text-align:center;font-weight:800;font-size:.78rem}
+ .cart-drawer{position:absolute;right:0;bottom:3.8rem;width:min(21rem,calc(100vw - 2.5rem));max-height:min(55vh,32rem);overflow:auto;border:1px solid #43748a;border-radius:1rem;background:#102131;padding:1rem;box-shadow:0 10px 28px #050b12a0;font-size:.88rem}
+ .cart-top,.cart-total{display:flex;align-items:center;justify-content:space-between;gap:.75rem}.cart-top h2{font-size:1.1rem;font-weight:800}
+ .cart-drawer p,.cart-drawer ul{margin:.5rem 0}.cart-drawer li{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.48rem 0;border-bottom:1px solid #3e6376}
+ .cart-drawer button{padding:.35rem .45rem;color:#a0ffe5;background:none;border:1px solid #4f7687;border-radius:.45rem}
+ .cart-drawer a{display:block;background:#93f9df;color:#08232a;font-weight:800;text-align:center;padding:.7rem .6rem;border-radius:.65rem;margin-top:.75rem}
+ #novixa-store-cart [hidden]{display:none} #novixa-cart-toast:not([hidden]){position:fixed;bottom:9rem;right:1.25rem;z-index:52;max-width:calc(100vw - 2.5rem);border-radius:.6rem;background:#143c43;color:white;padding:.65rem .8rem;font-size:.88rem}
+ @media(min-width:640px){#novixa-store-cart{right:1.5rem;bottom:5.6rem}}
+</style>

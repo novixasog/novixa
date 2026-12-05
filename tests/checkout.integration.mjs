@@ -36,8 +36,23 @@ try{
  let res;
  assert.deepEqual(await (await fetch('/api/checkout/disponibilidad/')).json(),{ready:true,legal:true});
  const legal=await fetch('/legal/vendedor/');check(legal,200);assert.match(await legal.text(),/Dirección para notificaciones judiciales/);
- res=await fetch(path+'?producto=pocketprint-mini-impresora');check(res,200);const cart=await res.text();assert.match(cart,/PocketPrint/);assert.match(cart,/pocketprint-thumb.webp/);assert.match(cart,/Finalizar compra/);assert.match(cart,/Comprar por transferencia/);for(const price of [/90\.000/,/105\.000/,/85\.000/,/99\.000/])assert.match(cart,price);assert.match(cart,/novixa-lockup-2026.svg/);
- res=await fetch(path,{fields:{action:'crear',privacy_consent:'2026-12-05','audifonos-enc-hifi':'2','pocketprint-mini-impresora':'1',subtotal:'1',name:'Comprador QA',phone:'3000000000',email:'demo@example.com',department:'Antioquia',city:'Itagüí',barrio:'Barrio Demo',address:'Calle de Prueba 1',detail:'Apto 101'}});
+ const byPhone=path+'?producto=audifonos-enc-hifi';
+ const byPrinter=path+'?producto=pocketprint-mini-impresora';
+ for(const [url,sku,other,price] of [[byPhone,'audifonos-enc-hifi','pocketprint-mini-impresora',/90\.000/],[byPrinter,'pocketprint-mini-impresora','audifonos-enc-hifi',/105\.000/]]){
+  const page=await fetch(url);check(page,200);const html=await page.text();
+  assert.match(html,new RegExp('name="'+sku+'"[^>]*value="1"'));
+  assert.doesNotMatch(html,new RegExp('name="'+other+'"'));
+  assert.match(html,price);assert.match(html,/Finalizar compra/);
+ }
+ const combo=path+'?carrito='+encodeURIComponent('audifonos-enc-hifi:2,pocketprint-mini-impresora:1');
+ res=await fetch(combo);check(res,200);const cart=await res.text();
+ assert.match(cart,/name="audifonos-enc-hifi"[^>]*value="2"/);assert.match(cart,/name="pocketprint-mini-impresora"[^>]*value="1"/);
+ assert.match(cart,/285\.000/);assert.match(cart,/Comprar por transferencia/);assert.match(cart,/novixa-lockup-2026.svg/);
+ for(const q of ['?producto=no-vendido','?carrito=audifonos-enc-hifi:99','?producto=audifonos-enc-hifi&carrito=audifonos-enc-hifi:1'])check(await fetch(path+q),404);
+ const fields={action:'crear',privacy_consent:'2026-12-05','audifonos-enc-hifi':'2','pocketprint-mini-impresora':'1',subtotal:'1',name:'Comprador QA',phone:'3000000000',email:'demo@example.com',department:'Antioquia',city:'Itagüí',barrio:'Barrio Demo',address:'Calle de Prueba 1',detail:'Apto 101'};
+ const mixed=await fetch(byPhone,{fields});check(mixed,200);assert.match(await mixed.text(),/Revisa la cantidad del producto seleccionado/);
+ assert.equal((await db.prepare('SELECT COUNT(*) AS total FROM novixa_live_orders').first()).total,0);
+ res=await fetch(combo,{fields});
  const err= res.status!==303 ? (await res.clone().text()).match(/role="alert"[^>]*>[^<]*/)?.[0] : '';
  assert.equal(res.status,303,err);assert.equal((await db.prepare('SELECT policy_version FROM novixa_live_order_consent').first()).policy_version,'2026-12-05');const customer=cookie(res);assert.ok(customer);const orderPath=loc(res);
  res=await fetch(orderPath,{headers:{cookie:customer}});check(res,200);const waiting=await res.text();assert.match(waiting,/285\.000/);assert.match(waiting,/Pendiente de cotizar/);assert.doesNotMatch(waiting,/Calle de Prueba 1|demo@example.com|Guardar guía/);
