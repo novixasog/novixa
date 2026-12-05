@@ -1,5 +1,5 @@
 // Límite por solicitud; el comercio confirma disponibilidad antes de cotizar.
-export const stock = {'audifonos-enc-hifi':5,'pocketprint-mini-impresora':5};
+export const stock = {'audifonos-enc-hifi':5,'pocketprint-mini-impresora':5,'dron-novixa':1,'beats-solo-4':1};
 export const money = (v) => '$'+new Intl.NumberFormat('es-CO').format(v)+' COP';
 export const tracking = 'https://envia.co/rastreo/';
 export const validId = (s)=>typeof s==='string'&&/^NC-[a-f0-9]{32}$/.test(s);

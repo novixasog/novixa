@@ -44,6 +44,16 @@ try{
   assert.doesNotMatch(html,new RegExp('name="'+other+'"'));
   assert.match(html,price);assert.match(html,/Finalizar compra/);
  }
+ for(const [sku,price] of [['dron-novixa',/980\.000/],['beats-solo-4',/150\.000/]]){
+  const one=await fetch(path+'?producto='+sku);check(one,200);
+  const html=await one.text();
+  assert.match(html,new RegExp('max="1" name="'+sku+'"'));
+  assert.match(html,price);
+  assert.doesNotMatch(html,/name="audifonos-enc-hifi"/);
+ }
+ check(await fetch(path+'?producto=lanzador-hidrogel'),404);
+ const all=path+'?carrito='+encodeURIComponent('audifonos-enc-hifi:1,pocketprint-mini-impresora:1,dron-novixa:1,beats-solo-4:1');
+ const allPage=await fetch(all);check(allPage,200);assert.match(await allPage.text(),/1\.325\.000/);
  const combo=path+'?carrito='+encodeURIComponent('audifonos-enc-hifi:2,pocketprint-mini-impresora:1');
  res=await fetch(combo);check(res,200);const cart=await res.text();
  assert.match(cart,/name="audifonos-enc-hifi"[^>]*value="2"/);assert.match(cart,/name="pocketprint-mini-impresora"[^>]*value="1"/);
