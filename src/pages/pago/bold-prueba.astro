@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { boldEnv,isBoldTest,hasPreviewAccess,previewSession } from '@/lib/bold/env';
 import { products } from '@/data/products';
-import { SKU,cities } from '@/lib/bold/core.mjs';
+import { SKU,cities,demoShipping } from '@/lib/bold/core.mjs';
 export const prerender=false;
 const env=boldEnv(Astro.locals);
 const configured=isBoldTest(env,Astro.url);
@@ -30,9 +30,9 @@ const catalog=products.filter(p=>SKU.includes(p.slug));
   <p class="font-semibold">DEMO · NO USAR DINERO REAL</p>
   <h1 class="mt-2 font-heading text-3xl font-bold">Pago de prueba con Bold</h1>
   <form id="bold-test" class="mt-4 grid gap-4">
-   <label>Producto <select name="sku" required>{catalog.map(p=><option value={p.slug}>{p.name} · {p.price.toLocaleString('es-CO')} COP</option>)}</select></label>
+   <label>Producto <select name="sku" required>{catalog.map(p=><option value={p.slug} data-demo-shipping={demoShipping(p.slug)}>{p.name} · {p.price.toLocaleString('es-CO')} COP</option>)}</select></label>
    <label>Municipio <select name="city" required>{cities.map(city=><option>{city}</option>)}</select></label>
-   <p>Envío simulado: $13.000 COP. No es una tarifa de ENVÍA.</p>
+   <p>Envío simulado: <span id="demo-shipping"></span>. No es una tarifa de ENVÍA.</p>
    <button class="rounded-xl border p-3" type="submit">Preparar pedido de prueba</button>
   </form>
   <p id="bold-status" role="status" class="mt-4"></p>
@@ -52,6 +52,10 @@ const catalog=products.filter(p=>SKU.includes(p.slug));
  if(form){
   const status=document.querySelector<HTMLElement>('#bold-status')!;
   const widget=document.querySelector<HTMLElement>('#bold-widget')!;
+  const picker=form.querySelector<HTMLSelectElement>('[name="sku"]')!;
+  const shippingLabel=document.querySelector<HTMLElement>('#demo-shipping')!;
+  const showShipping=()=>{shippingLabel.textContent='$'+new Intl.NumberFormat('es-CO').format(Number(picker.selectedOptions[0].dataset.demoShipping))+' COP';};
+  picker.addEventListener('change',showShipping); showShipping();
   form.addEventListener('submit',async(event)=>{
    event.preventDefault();const submit=form.querySelector<HTMLButtonElement>('button')!;submit.disabled=true;
    widget.replaceChildren();status.textContent='Preparando pedido de prueba…';
