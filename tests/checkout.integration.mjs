@@ -11,7 +11,7 @@ let voucher;
 const mf=new Miniflare({
  modules:true,modulesRoot:resolve('dist/_worker.js'),scriptPath:resolve('dist/_worker.js/index.js'),
  compatibilityDate:'2024-09-25',compatibilityFlags:['nodejs_compat'],
- bindings:{NOVIXA_CHECKOUT_LIVE:'yes',NOVIXA_CHECKOUT_POLICY_VERSION:'2026-12-05',NOVIXA_CHECKOUT_PRIVACY_PATH:'/legal/privacidad/',NOVIXA_CHECKOUT_TERMS_PATH:'/legal/condiciones/',NOVIXA_PANEL_EMAIL:email,NOVIXA_PANEL_PASSWORD:owner,NOVIXA_BOLD_LIVE_IDENTITY:'mock-identity-only',NOVIXA_BOLD_LIVE_SECRET:secret},
+ bindings:{NOVIXA_CHECKOUT_LIVE:'yes',NOVIXA_LEGAL_SELLER:JSON.stringify({name:'Comercio de prueba',nit:'100000-1',address:'Calle de pruebas 100, Colombia',email:'owner@example.com',phone:'+57 3000000000'}),NOVIXA_CHECKOUT_POLICY_VERSION:'2026-12-05',NOVIXA_CHECKOUT_PRIVACY_PATH:'/legal/privacidad/',NOVIXA_CHECKOUT_TERMS_PATH:'/legal/condiciones/',NOVIXA_PANEL_EMAIL:email,NOVIXA_PANEL_PASSWORD:owner,NOVIXA_BOLD_LIVE_IDENTITY:'mock-identity-only',NOVIXA_BOLD_LIVE_SECRET:secret},
  d1Databases:{NOVIXA_LIVE_ORDERS:'b2e7fc1c-201b-4d03-82f7-fa4256559435'},
  serviceBindings:{ASSETS:()=>new Response('asset', {status:404})},
  outboundService:(request)=>{return new URL(request.url).hostname==='payments.api.bold.co'?new Response(JSON.stringify(voucher??{}),{headers:{'content-type':'application/json'}}):new Response('unavailable',{status:502});}
@@ -34,7 +34,8 @@ try{
  for(const file of ['migrations/0001_ventas_novixa.sql','migrations/0002_checkout_consent.sql'])for(const sql of (await readFile(file,'utf8')).split(';').map(x=>x.trim()).filter(Boolean))await db.prepare(sql).run();
  const admin=await fetch('/panel/pedidos/',{fields:{action:'login',email,password:owner}});check(admin,303);const credential=cookie(admin);assert.ok(credential);
  let res;
- assert.deepEqual(await (await fetch('/api/checkout/disponibilidad/')).json(),{ready:true});
+ assert.deepEqual(await (await fetch('/api/checkout/disponibilidad/')).json(),{ready:true,legal:true});
+ const legal=await fetch('/legal/vendedor/');check(legal,200);assert.match(await legal.text(),/Dirección para notificaciones judiciales/);
  res=await fetch(path+'?producto=pocketprint-mini-impresora');check(res,200);const cart=await res.text();assert.match(cart,/PocketPrint/);assert.match(cart,/pocketprint-thumb.webp/);assert.match(cart,/Finalizar compra/);assert.match(cart,/Comprar por transferencia/);for(const price of [/90\.000/,/105\.000/,/85\.000/,/99\.000/])assert.match(cart,price);assert.match(cart,/novixa-lockup-2026.svg/);
  res=await fetch(path,{fields:{action:'crear',privacy_consent:'2026-12-05','audifonos-enc-hifi':'2','pocketprint-mini-impresora':'1',subtotal:'1',name:'Comprador QA',phone:'3000000000',email:'demo@example.com',department:'Antioquia',city:'Itagüí',barrio:'Barrio Demo',address:'Calle de Prueba 1',detail:'Apto 101'}});
  const err= res.status!==303 ? (await res.clone().text()).match(/role="alert"[^>]*>[^<]*/)?.[0] : '';

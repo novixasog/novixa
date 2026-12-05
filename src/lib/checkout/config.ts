@@ -1,4 +1,5 @@
 import {allowedPanelOrigin,panelAccount,validSession} from '@/lib/panel-auth.mjs';
+import {publicSeller} from './seller.mjs';
 type Statement={
  bind(...args:unknown[]):Statement;
  first<T=Record<string,unknown>>():Promise<T|null>;
@@ -7,6 +8,7 @@ type Statement={
 };
 type LiveEnv={
  NOVIXA_CHECKOUT_LIVE?:string;
+ NOVIXA_LEGAL_SELLER?:string;
  NOVIXA_CHECKOUT_POLICY_VERSION?:string;
  NOVIXA_CHECKOUT_PRIVACY_PATH?:string;
  NOVIXA_CHECKOUT_TERMS_PATH?:string;
@@ -25,7 +27,7 @@ export function checkoutPolicy(env:LiveEnv){
  {version,privacy:privacy!,terms:terms!}:null;
 }
 export const launchReady=(env:LiveEnv,url:URL)=>Boolean(allowedPanelOrigin(url)&&env.NOVIXA_CHECKOUT_LIVE==='yes'&&env.NOVIXA_LIVE_ORDERS&&
- env.NOVIXA_BOLD_LIVE_IDENTITY&&env.NOVIXA_BOLD_LIVE_SECRET&&env.NOVIXA_BOLD_LIVE_SECRET.length>=16&&panelAccount(env)&&checkoutPolicy(env));
+ env.NOVIXA_BOLD_LIVE_IDENTITY&&env.NOVIXA_BOLD_LIVE_SECRET&&env.NOVIXA_BOLD_LIVE_SECRET.length>=16&&panelAccount(env)&&checkoutPolicy(env)&&publicSeller(env.NOVIXA_LEGAL_SELLER));
 export async function orderSchemaReady(env:LiveEnv){
  if(!env.NOVIXA_LIVE_ORDERS)return false;
  try{

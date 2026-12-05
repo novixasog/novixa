@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {checkoutEnv,checkoutPolicy} from '@/lib/checkout/config';
+import {publicSeller} from '@/lib/checkout/seller.mjs';
+import {allowedPanelOrigin} from '@/lib/panel-auth.mjs';
+export const prerender=false;
+const mode=Astro.params.documento;
+const env=checkoutEnv(Astro.locals), party=publicSeller(env.NOVIXA_LEGAL_SELLER), policy=checkoutPolicy(env);
+if(!allowedPanelOrigin(Astro.url)||!party||!policy||!['vendedor','condiciones','privacidad'].includes(mode??'')){
+ return new Response('Información aún no disponible.',{status:404,headers:{'Cache-Control':'no-store','X-Astro-Reroute':'no'}});
+}
+Astro.response.headers.set('Cache-Control','no-store');
+const title=mode==='vendedor'?'Datos del vendedor':mode==='privacidad'?'Política de tratamiento de datos':'Condiciones de compra';
+const sic='https://www.sic.gov.co/';
+---
+<BaseLayout title={title} description="Información para compradores de NOVIXA">
+ <main class="container-app legal">
+ <p class="label">NOVIXA · INFORMACIÓN PARA COMPRADORES</p>
+ <h1>{title}</h1>
+ <p class="version">Versión: {policy.version}</p>
+ <nav aria-label="Información de compra"><a href="/legal/vendedor/">Datos del vendedor</a><a href={policy.terms}>Condiciones de compra</a><a href={policy.privacy}>Tratamiento de datos</a></nav>
+ <section>
+  <h2>{mode==='privacidad'?'Responsable del tratamiento':'Identificación y contacto'}</h2>
+  <dl><dt>Vendedor</dt><dd>{party.name}</dd><dt>NIT</dt><dd>{party.nit}</dd><dt>Dirección para notificaciones judiciales</dt><dd>{party.address}</dd><dt>Correo</dt><dd><a href={'mailto:'+party.email}>{party.email}</a></dd><dt>Teléfono</dt><dd>{party.phone}</dd></dl>
+  <p>La dirección indicada es para notificaciones. No es un punto de retiro ni de atención al público.</p>
+ </section>
+ {mode==='privacidad'&&<section>
+  <h2>Qué datos usamos y para qué</h2>
+  <p>Usamos el nombre, celular, correo y dirección que nos entregas para cotizar, confirmar y entregar tu pedido, atender garantías y reclamos y cumplir las obligaciones aplicables. No solicitamos datos sensibles ni números de tarjeta en NOVIXA. Este formulario no te suscribe a publicidad.</p>
+  <h2>Quién interviene y cuánto guardamos</h2>
+  <p>Bold procesa el pago en su propia página. La empresa de transporte recibe los datos necesarios para la entrega. Nuestro proveedor de alojamiento guarda el registro privado del pedido para operarlo. Conservamos la información durante el tiempo necesario para esas finalidades y los plazos legales aplicables.</p>
+  <h2>Tus derechos</h2>
+  <p>Puedes conocer, actualizar o rectificar tus datos, pedir prueba de tu autorización, saber cómo se usan y, cuando proceda, pedir su supresión o revocar la autorización. Escribe al correo indicado arriba con tu solicitud. También puedes acudir a la Superintendencia de Industria y Comercio conforme al procedimiento aplicable.</p>
+ </section>}
+ {mode==='condiciones'&&<section>
+  <h2>Productos, envío y total</h2>
+  <p>Las fichas muestran los productos y precios en pesos colombianos. NOVIXA confirma la disponibilidad y cotiza el envío según el destino antes de abrir el pago. Solicitar una cotización no genera un cobro. Antes de pagar puedes revisar productos, cantidades, precios, envío, total y tiempo estimado.</p>
+  <h2>Pago y confirmación</h2>
+  <p>El pago en línea usa el Botón Bold por el total mostrado. Si prefieres transferencia, coordínala por el WhatsApp oficial con NOVIXA. Confirmamos el pago antes de despachar y te indicamos el seguimiento cuando esté disponible.</p>
+  <h2>Garantías, retracto y reclamos</h2>
+  <p>Escríbenos al correo indicado arriba con el número del pedido para solicitudes de garantía, retracto, reversión del pago o reclamos. No necesitas ir a la dirección de notificaciones. Si aplica el derecho de retracto, puedes ejercerlo dentro de cinco días hábiles desde la entrega. La devolución se realizará dentro del plazo aplicable y según las condiciones y excepciones legales. Estos canales no limitan tus derechos como consumidor.</p>
+ </section>}
+ <p><a href={sic} target="_blank" rel="noopener noreferrer">Superintendencia de Industria y Comercio · Protección al consumidor</a></p>
+ </main>
+</BaseLayout>
+<style>
+ .legal{max-width:850px;padding-top:2.8rem;padding-bottom:4rem}
+ .label,.version{font-size:.9rem;color:hsl(var(--muted-foreground))}
+ h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;font-weight:850;margin:.6rem 0}
+ h2{margin:1.4rem 0 .65rem;font-size:1.22rem;font-weight:800}
+ section{border-top:1px solid hsl(var(--border));margin:1.5rem 0;padding-top:.6rem}
+ p,dd{line-height:1.6}p{margin:.65rem 0}
+ nav{display:flex;flex-wrap:wrap;gap:.7rem 1.4rem;margin:1rem 0}
+ dt{font-weight:700;margin:.5rem 0 .15rem}dd{overflow-wrap:anywhere}
+ a{text-decoration:underline;text-underline-offset:.2em}
+</style>

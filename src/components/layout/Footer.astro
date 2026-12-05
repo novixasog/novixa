@@ -77,3 +77,10 @@ const whatsappHref = supportWhatsappHref ?? generateGeneralWhatsappLink();
     </div>
   </div>
 </footer>
+
+<div data-novixa-legal hidden class="container-app py-3 text-center font-body text-xs text-muted"><a class="underline underline-offset-4" href="/legal/vendedor/">Datos del vendedor y condiciones de compra</a></div>
+<script>
+ const legal=document.querySelector<HTMLElement>('[data-novixa-legal]');
+ if(legal)fetch('/api/checkout/disponibilidad/',{cache:'no-store'})
+  .then(r=>r.ok?r.json():null).then(value=>{if(value?.legal===true)legal.hidden=false;}).catch(()=>{});
+</script>
