@@ -1,0 +1,8 @@
+name = "novixa-bold-prueba-mailer"
+main = "worker.mjs"
+compatibility_date = "2026-12-05"
+workers_dev = false
+preview_urls = false
+
+[[send_email]]
+name = "NOVIXA_MAIL"

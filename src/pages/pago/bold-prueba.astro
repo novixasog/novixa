@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { boldEnv,isBoldTest,hasPreviewAccess } from '@/lib/bold/env';
+import { products } from '@/data/products';
+import { SKU,cities } from '@/lib/bold/core.mjs';
+export const prerender=false;
+const env=boldEnv(Astro.locals);
+const configured=isBoldTest(env,Astro.url);
+const enabled=configured&&await hasPreviewAccess(env,Astro.request);
+Astro.response.headers.set('Cache-Control','no-store');
+Astro.response.headers.set('X-Robots-Tag','noindex');
+if(!enabled){
+ Astro.response.status=configured?401:404;
+ if(configured)Astro.response.headers.set('WWW-Authenticate','Basic realm="NOVIXA vista privada", charset="UTF-8"');
+}
+const catalog=products.filter(p=>SKU.includes(p.slug));
+---
+<BaseLayout title="Prueba segura de pago | NOVIXA" description="Prueba de integración de pagos">
+ <main class="container-app py-12">
+ {enabled ? <section class="max-w-xl">
+  <p class="font-semibold">DEMO · NO USAR DINERO REAL</p>
+  <h1 class="mt-2 font-heading text-3xl font-bold">Pago de prueba con Bold</h1>
+  <form id="bold-test" class="mt-4 grid gap-4">
+   <label>Producto <select name="sku" required>{catalog.map(p=><option value={p.slug}>{p.name} · {p.price.toLocaleString('es-CO')} COP</option>)}</select></label>
+   <label>Municipio <select name="city" required>{cities.map(city=><option>{city}</option>)}</select></label>
+   <p>Envío simulado: $13.000 COP. No es una tarifa de ENVÍA.</p>
+   <button class="rounded-xl border p-3" type="submit">Preparar pedido de prueba</button>
+  </form>
+  <p id="bold-status" role="status" class="mt-4"></p>
+  <div id="bold-widget" class="mt-4"></div>
+ </section> : <p>El pago en línea todavía no está disponible.</p>}
+ </main>
+</BaseLayout>
+<script>
+ const form=document.querySelector<HTMLFormElement>('#bold-test');
+ if(form){
+  const status=document.querySelector<HTMLElement>('#bold-status')!;
+  const widget=document.querySelector<HTMLElement>('#bold-widget')!;
+  form.addEventListener('submit',async(event)=>{
+   event.preventDefault();const submit=form.querySelector<HTMLButtonElement>('button')!;submit.disabled=true;
+   widget.replaceChildren();status.textContent='Preparando pedido de prueba…';
+   try{
+    const response=await fetch('/api/bold/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+    const order=await response.json();if(!response.ok)throw new Error(order.error);
+    status.textContent='Total simulado: '+new Intl.NumberFormat('es-CO').format(order.amount)+' COP. Referencia '+order.id;
+    const script=document.createElement('script');
+    script.src='https://checkout.bold.co/library/boldPaymentButton.js';
+    Object.assign(script.dataset,{boldButton:'dark-L',orderId:order.id,amount:String(order.amount),currency:order.currency,apiKey:order.identity,integritySignature:order.integrity,redirectionUrl:order.redirect,description:'NOVIXA prueba'});
+    script.onerror=()=>{status.textContent='No se pudo cargar el botón de prueba de Bold.';};
+    widget.append(script);
+   }catch(error){status.textContent=error instanceof Error?error.message:'No se pudo preparar el pedido.';}
+   finally{submit.disabled=false;}
+  });
+ }
+</script>

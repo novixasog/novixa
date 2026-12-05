@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+Astro.response.headers.set('X-Robots-Tag','noindex');
+---
+<BaseLayout title="Verificación del pago | NOVIXA" description="Estado de verificación del pago">
+ <main class="container-app py-12">
+  <h1 class="font-heading text-3xl font-bold">Estamos verificando el pago</h1>
+  <p class="mt-4">Volver de Bold no significa que el pago esté aprobado. NOVIXA verifica el resultado antes de confirmar el pedido.</p>
+  <a class="mt-5 inline-block underline" href="/">Volver a NOVIXA</a>
+ </main>
+</BaseLayout>
