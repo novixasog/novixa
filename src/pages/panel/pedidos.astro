@@ -1,5 +1,6 @@
 ---
 import {allowedPanelOrigin,panelAccount,validLoginPost,readLoginForm,credentialsMatch,mintSession,validSession,ttl} from '@/lib/panel-auth.mjs';
+import {checkoutEnv,launchReady} from '@/lib/checkout/config';
 export const prerender=false;
 const url=Astro.url;
 const path='/panel/pedidos/';
@@ -10,8 +11,14 @@ if(!allowedPanelOrigin(url))return new Response('Panel no disponible.',{status:4
 for(const [k,v] of Object.entries(headers))Astro.response.headers.set(k,v);
 const env=(Astro.locals as App.Locals & {runtime?:{env?:Record<string,string>}}).runtime?.env??{};
 const account=panelAccount(env);
+const checkout=checkoutEnv(Astro.locals);
+const checkoutEnabled=launchReady(checkout,url);
 const active=await validSession(account,Astro.cookies.get(cookie)?.value);
 const bounce=()=>new Response(null,{status:303,headers:{...headers,Location:path,'Set-Cookie':Astro.cookies.headers().next().value??''}});
+let privateStoreReady=false;
+if(active&&checkout.NOVIXA_LIVE_ORDERS){
+ try{privateStoreReady=Boolean(await checkout.NOVIXA_LIVE_ORDERS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='novixa_live_orders'").first());}catch{}
+}
 let failed=false;
 if(Astro.request.method==='POST'){
  if(!account||!validLoginPost(Astro.request,url))return new Response('Acceso no disponible.',{status:403,headers});
@@ -50,7 +57,7 @@ if(Astro.request.method==='POST'){
  <header><a href="/" aria-label="Volver a NOVIXA">NOVIXA</a></header>
  <main><section class="card">
   <span class="eyebrow">Área privada · Administración</span><h1>Panel de pedidos</h1>
-  {active?<><p>Sesión iniciada. No hay pedidos disponibles: la recepción de compras todavía no está habilitada.</p><form method="post"><input type="hidden" name="action" value="logout"/><button>Cerrar sesión</button></form></>
+  {active?<>{checkoutEnabled?<p><a href="/comprar/?panel=1">Ver compras, datos de entrega y pagos</a></p>:<p>Sesión iniciada. La recepción de compras todavía no está habilitada.</p>}{privateStoreReady&&<p>Base privada de pedidos conectada.</p>}<form method="post"><input type="hidden" name="action" value="logout"/><button>Cerrar sesión</button></form></>
    :account?<><p>Entra con el correo autorizado y la contraseña de tu panel.</p>
     {failed&&<p class="error" role="alert">El correo o la contraseña no son correctos.</p>}
     <form method="post"><input type="hidden" name="action" value="login"/>

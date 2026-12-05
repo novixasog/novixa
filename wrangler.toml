@@ -14,3 +14,17 @@ PUBLIC_SITE_URL = "https://novixa.lat"
 [[analytics_engine_datasets]]
 binding = "NOVIXA_CLICKS"
 dataset = "novixa_whatsapp_clicks"
+
+# La base de clientes es exclusiva del dominio oficial; no enlazarla a previews.
+[env.production.vars]
+PUBLIC_WHATSAPP_NUMBER = "573054675738"
+PUBLIC_SITE_URL = "https://novixa.lat"
+
+[[env.production.analytics_engine_datasets]]
+binding = "NOVIXA_CLICKS"
+dataset = "novixa_whatsapp_clicks"
+
+[[env.production.d1_databases]]
+binding = "NOVIXA_LIVE_ORDERS"
+database_name = "novixa-pedidos-produccion"
+database_id = "85f4aad3-ce77-4514-be85-4dabb8d15389"
