@@ -172,7 +172,7 @@ const fg=(k:string)=>String(formData?.get(k)??'');
       {!owner&&order.state==='quote'&&<p>Cuando NOVIXA cotice tu envío, verás el total y se habilitará el botón de pago. <a href={go(order.id)}>Actualizar pedido</a></p>}
       {!owner&&order.state==='quoted'&&!widget&&<form method="post"><input type="hidden" name="action" value="bold"/><button class="primary">Preparar pago de {money(order.subtotal+(order.shipping??0))}</button></form>}
       {!owner&&order.state==='quoted'&&transferTotal!==null&&<aside class="transfer"><strong>¿Prefieres transferencia por WhatsApp?</strong><p>{money(transferTotal)} total con el envío cotizado. NOVIXA no agrega un cargo por pagar por transferencia.</p><a href={transferOrder} target="_blank" rel="noopener noreferrer">Coordinar por WhatsApp</a></aside>}
-      {widget&&<><p>Bold en modo . No use dinero ni tarjetas reales.</p><div id="bold-widget" data-order={JSON.stringify(widget)}></div></>}
+      {widget&&<><p>Vas a pagar en la página segura de Bold. Revisa el total antes de confirmar.</p><div id="bold-widget" data-order={JSON.stringify(widget)}></div></>}
       {order.state==='paying'&&<form method="post"><input type="hidden" name="action" value="verificar"/><button class="primary">Verificar pago con Bold</button></form>}
       {!owner&&order.state==='paying'&&!widget&&<form method="post"><input type="hidden" name="action" value="bold"/><button>Volver a abrir el botón de pago</button></form>}
       {orderEmail&&<p><a href={orderEmail}>Preparar correo de confirmación al comprador</a></p>}
