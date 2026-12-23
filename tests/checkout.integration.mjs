@@ -35,6 +35,8 @@ try{
  const admin=await fetch('/panel/pedidos/',{fields:{action:'login',email,password:owner}});check(admin,303);const credential=cookie(admin);assert.ok(credential);
  let res;
  assert.deepEqual(await (await fetch('/api/checkout/disponibilidad/')).json(),{ready:true,legal:true});
+ const image=await fetch('/_image');check(image,404);assert.equal(image.headers.get('cache-control'),'no-store');
+ const outsider=await fetch('/comprar/?panel=1');check(outsider,303);assert.equal(outsider.headers.get('x-content-type-options'),'nosniff');assert.equal(outsider.headers.get('x-frame-options'),'DENY');
  const legal=await fetch('/legal/vendedor/');check(legal,200);assert.match(await legal.text(),/Dirección para notificaciones judiciales/);
  const byPhone=path+'?producto=audifonos-enc-hifi';
  const byPrinter=path+'?producto=pocketprint-mini-impresora';
@@ -53,7 +55,7 @@ try{
  }
  check(await fetch(path+'?producto=lanzador-hidrogel'),404);
  const all=path+'?carrito='+encodeURIComponent('audifonos-enc-hifi:1,pocketprint-mini-impresora:1,dron-novixa:1,beats-solo-4:1');
- const allPage=await fetch(all);check(allPage,200);assert.match(await allPage.text(),/1\.325\.000/);
+ const allPage=await fetch(all);check(allPage,200);assert.match(await allPage.text(),/1\.378\.000/);
  const combo=path+'?carrito='+encodeURIComponent('audifonos-enc-hifi:2,pocketprint-mini-impresora:1');
  res=await fetch(combo);check(res,200);const cart=await res.text();
  assert.match(cart,/name="audifonos-enc-hifi"[^>]*value="2"/);assert.match(cart,/name="pocketprint-mini-impresora"[^>]*value="1"/);

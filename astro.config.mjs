@@ -7,7 +7,7 @@ export default defineConfig({
   site: 'https://novixa.lat', // Origen público de los enlaces canónicos y de las vistas previas
   output: 'server', // SSR en Cloudflare Pages; cada página decide si prerenderiza
   adapter: cloudflare({
-    imageService: 'compile',
+    imageService: 'passthrough',
     platformProxy: {
       enabled: true,
     },

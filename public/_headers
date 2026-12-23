@@ -1,0 +1,6 @@
+# Static pages. Keep checkout functionality intact; apply full CSP only after testing.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
