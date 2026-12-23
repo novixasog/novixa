@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button.astro';
 import ProductIcon from '@/components/ui/ProductIcon.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import SupportPromo from '@/components/home/SupportPromo.astro';
+import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift } from 'lucide-astro';
@@ -116,6 +117,7 @@ const valueProps = [
       <div class="mb-5 flex flex-col gap-1 sm:mb-7">
         <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Productos destacados</h2>
         <p class="font-body text-sm text-muted">Elige un producto. Si tiene el botón «Comprar en línea», puedes pedirlo directamente.</p>
+        <a href="#novedades-bajo-pedido" class="w-fit text-sm font-semibold text-brand-blue underline underline-offset-4">Explora nuestras novedades innovadoras bajo pedido</a>
       </div>
       <novixa-orbit role="region" aria-label="Carrusel de productos destacados">
         <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track>
@@ -137,6 +139,8 @@ const valueProps = [
       </novixa-orbit>
     </div>
   </section>
+
+  <NovedadesCards />
 
   <SupportPromo />
 

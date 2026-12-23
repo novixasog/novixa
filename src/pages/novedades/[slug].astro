@@ -1,0 +1,36 @@
+---
+export const prerender = true;
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { novedadesProductos } from '@/data/novedades';
+import type { NovedadProducto } from '@/data/novedades';
+import { formatCOP } from '@/lib/utils';
+import { generateWhatsappLink } from '@/lib/whatsapp';
+import { MessageCircle, Package, CheckCircle2, Truck } from 'lucide-astro';
+export const getStaticPaths = () => novedadesProductos.map((p) => ({params:{slug:p.slug},props:{p}}));
+const {p} = Astro.props as {p:NovedadProducto};
+const wa = generateWhatsappLink(`Hola NOVIXA, me interesa ${p.name} (${formatCOP(p.price)}). ¿Me confirman disponibilidad, garantía y envío a mi ciudad?`);
+---
+<BaseLayout title={p.name} description={p.description} path={`/novedades/${p.slug}/`} image={p.image} whatsappHref={wa}>
+  <div class="container-app pt-6 text-sm text-muted"><a href="/">Inicio</a> <span aria-hidden="true">/</span> <a href="/novedades/">Novedades bajo pedido</a></div>
+  <section class="container-app grid gap-6 py-7 sm:py-10 lg:grid-cols-2 lg:gap-12" data-novedad-detail={p.slug}>
+    <figure class="overflow-hidden rounded-2xl border border-border bg-surface">
+      <div class="bg-white"><img src={p.image} alt={p.name} width="1200" height="1000" class="aspect-[6/5] w-full object-contain" style={p.slug !== "pantalla-selfie" ? "clip-path: inset(5% 0 0 0)" : undefined}/></div>
+      <figcaption class="p-3 text-xs text-muted">Imagen de referencia · Confirma características antes de pedir.</figcaption>
+    </figure>
+    <div class="flex flex-col items-start gap-4">
+      <span class="rounded-full border border-brand-blue/30 bg-brand-blue/10 px-3 py-1 text-xs font-semibold uppercase text-brand-blue">{p.category} · Bajo pedido</span>
+      <h1 class="font-heading text-3xl font-black leading-tight sm:text-4xl">{p.name}</h1>
+      <p class="text-sm font-semibold text-muted">Precio propuesto · Confirma por WhatsApp</p>
+      <p class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(p.price)}</p>
+      <p class="text-base leading-relaxed text-muted">{p.description}</p>
+      <ul class="space-y-2 text-sm text-foreground">{p.features.map(f=><li class="flex items-start gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true"/>{f}</li>)}</ul>
+      <div class="w-full rounded-xl border border-border bg-surface p-4 text-sm">
+        <p class="flex items-center gap-2 font-bold"><Package class="h-5 w-5 text-brand-blue" aria-hidden="true"/> Bajo pedido · consulta disponibilidad y garantía</p>
+        <p class="mt-2 text-sm text-muted">Garantía anunciada: 3 meses por defectos de fabricación. Confirma condiciones antes de comprar. No cubre daños por uso inadecuado.</p>
+        <p class="mt-2 flex items-start gap-2 text-muted"><Truck class="h-5 w-5 shrink-0" aria-hidden="true"/> Entrega estimada: 2–4 días hábiles tras la confirmación del pedido, según destino y disponibilidad. Envío aparte. Confirma costo, plazo y garantía por WhatsApp antes de realizar un pedido.</p>
+      </div>
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cta px-4 py-3 text-center font-semibold text-black"><MessageCircle class="h-5 w-5 shrink-0" aria-hidden="true"/>Consultar disponibilidad por WhatsApp</a>
+      <a href="/novedades/" class="text-sm font-semibold text-brand-blue underline">Ver las cuatro novedades</a>
+    </div>
+  </section>
+</BaseLayout>

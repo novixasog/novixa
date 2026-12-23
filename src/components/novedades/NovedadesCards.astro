@@ -1,0 +1,54 @@
+---
+import { MessageCircle, ArrowRight, Package, PlugZap } from 'lucide-astro';
+import { novedadesProductos } from '@/data/novedades';
+import { formatCOP } from '@/lib/utils';
+import { generateWhatsappLink } from '@/lib/whatsapp';
+---
+<section id="novedades-bajo-pedido" class="scroll-mt-20 border-y border-ui-line/5 bg-surface/40 py-9 sm:py-12">
+  <div class="container-app">
+    <div class="mb-6 flex flex-col gap-2">
+      <span class="w-fit rounded-full border border-brand-blue/30 bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-bold uppercase tracking-wide text-brand-blue">Novedades · Bajo pedido</span>
+      <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Novedades innovadoras</h2>
+      <p class="max-w-3xl text-sm leading-relaxed text-muted">Cuatro productos para explorar. Consulta disponibilidad y condiciones antes de comprar.</p>
+      <p class="text-xs font-semibold text-muted">Entrega estimada: 2–4 días hábiles tras la confirmación del pedido, según destino y disponibilidad. Envío aparte. Confirma por WhatsApp.</p>
+      <p class="text-xs text-muted">Garantía anunciada: 3 meses por defectos de fabricación. Confirma condiciones antes de comprar.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {novedadesProductos.map((p) => {
+        const href = generateWhatsappLink(`Hola NOVIXA, me interesa ${p.name} (${formatCOP(p.price)}). ¿Me confirman disponibilidad, garantía y envío a mi ciudad?`);
+        return (
+          <article data-novedad-card={p.slug} class="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+            <a href={`/novedades/${p.slug}/`} class="block bg-white" aria-label={`Ver ficha de ${p.name}`}>
+              <img src={p.image} alt={p.name} width="1200" height="1000" loading="lazy" class="aspect-[6/5] w-full object-contain" style={p.slug !== "pantalla-selfie" ? "clip-path: inset(5% 0 0 0)" : undefined} />
+            </a>
+            <div class="flex flex-1 flex-col gap-3 p-4">
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-brand-blue"><Package class="h-4 w-4" aria-hidden="true"/> Bajo pedido</span>
+              <a href={`/novedades/${p.slug}/`} class="font-heading text-base font-bold text-foreground hover:underline">{p.name}</a>
+              <p class="text-sm leading-relaxed text-muted">{p.description}</p>
+              <div class="mt-auto">
+                <p class="font-heading text-2xl font-extrabold text-foreground">{formatCOP(p.price)}</p>
+                <p class="text-xs text-muted">Precio propuesto · Envío aparte</p>
+              </div>
+              <a href={href} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-3 py-2 text-center text-sm font-semibold text-black"><MessageCircle class="h-4 w-4 shrink-0" aria-hidden="true"/>Consultar disponibilidad por WhatsApp</a>
+              <a href={`/novedades/${p.slug}/`} class="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline">Ver detalles <ArrowRight class="h-4 w-4" aria-hidden="true"/></a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    <aside class="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center" data-novedad-extra>
+      <div class="grid h-24 w-28 shrink-0 place-items-center rounded-xl bg-brand-blue/10 text-brand-blue" aria-hidden="true"><PlugZap class="h-12 w-12" strokeWidth={1.5}/></div>
+      <div class="flex-1">
+        <p class="text-xs font-semibold uppercase tracking-wide text-brand-blue">Complemento opcional · Bajo pedido</p>
+        <h3 class="mt-1 font-heading text-lg font-bold">Cargador USB-C 20 W</h3>
+        <p class="text-sm text-muted">Compatible con dispositivos iPhone que admitan carga USB-C mediante cable adecuado; consulta compatibilidad. No se anuncia como Apple original; certificación por confirmar.</p>
+        <p class="mt-2 font-heading text-xl font-extrabold">{formatCOP(27900)}</p>
+        <p class="text-xs text-muted">Precio propuesto · Consulta disponibilidad y garantía.</p>
+        <p class="text-xs text-muted">Garantía anunciada: 3 meses por defectos de fabricación. Confirma condiciones antes de comprar.</p>
+        <p class="mt-1 text-xs text-muted">Entrega estimada: 2–4 días hábiles tras la confirmación del pedido, según destino y disponibilidad. Envío aparte. Confirma por WhatsApp.</p>
+      </div>
+      <a href={generateWhatsappLink('Hola NOVIXA, me interesa el cargador USB-C 20 W ($27.900) como complemento. ¿Me confirman disponibilidad, compatibilidad, garantía y envío?')} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-3 py-2 text-center text-sm font-semibold text-black"><MessageCircle class="h-4 w-4 shrink-0" aria-hidden="true"/>Consultar disponibilidad por WhatsApp</a>
+    </aside>
+    <p class="mt-4 text-xs text-muted">Imágenes de referencia; consulta los detalles y características antes de confirmar tu pedido.</p>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+---
+export const prerender = true;
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
+---
+<BaseLayout title="Novedades innovadoras | NOVIXA" description="Descubre tecnología y accesorios bajo pedido. Consulta disponibilidad, garantía y envío por WhatsApp." path="/novedades/">
+  <div class="container-app pt-6 text-sm text-muted"><a href="/">Inicio</a> <span aria-hidden="true">/</span> Novedades innovadoras</div>
+  <NovedadesCards />
+</BaseLayout>
