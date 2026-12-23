@@ -32,6 +32,10 @@ const { title, description, path, image, product, noindex, whatsappHref, support
     <script is:inline>
       (() => {
         const root = document.documentElement;
+        // Edición navideña visual, vigente hasta el 6 de enero (hora de Colombia).
+        const now = Date.now();
+        if (now >= Date.parse('2026-12-23T00:00:00-05:00') &&
+            now < Date.parse('2027-01-07T00:00:00-05:00')) root.dataset.novixaSeason = 'navidad';
         try {
           if (localStorage.getItem('novixa-theme') === 'light') {
             root.dataset.theme = 'light';

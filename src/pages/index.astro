@@ -8,7 +8,7 @@ import ProductCard from '@/components/product/ProductCard.astro';
 import SupportPromo from '@/components/home/SupportPromo.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
-import { Truck, MessageCircle, ShieldCheck, Gamepad2 } from 'lucide-astro';
+import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift } from 'lucide-astro';
 
 const featured = getFeaturedProducts();
 const whatsappHref = generateGeneralWhatsappLink();
@@ -44,6 +44,12 @@ const valueProps = [
 >
   <!-- HERO -->
   <section class="nova-hero relative isolate overflow-hidden bg-brand-gradient-radial">
+    <div class="navidad-decor" aria-hidden="true">
+      <img class="navidad-pino navidad-pino--left" src="/seasonal/novixa-navidad-pino.svg" alt="" width="330" height="220" />
+      <img class="navidad-pino navidad-pino--right" src="/seasonal/novixa-navidad-pino.svg" alt="" width="330" height="220" />
+      <span class="navidad-bokeh"></span>
+      <img class="navidad-emblema" src="/seasonal/novixa-navidad-logo.webp" alt="" width="320" height="320" decoding="async" />
+    </div>
     <div class="nova-grid" aria-hidden="true"></div>
     <svg class="nova-orbit" viewBox="0 0 440 352" aria-hidden="true" focusable="false">
       <defs>
@@ -74,6 +80,10 @@ const valueProps = [
       </g>
     </svg>
     <div class="container-app relative flex flex-col items-start gap-3.5 py-6 sm:items-center sm:gap-5 sm:py-12 sm:text-center">
+      <div class="navidad-saludo">
+        <Gift class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span>Navidad NOVIXA <span aria-hidden="true">·</span> Regala tecnología</span>
+      </div>
       <span class="rounded-full border border-brand-blue/30 bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
         Envíos a toda Colombia
       </span>
@@ -213,6 +223,81 @@ const valueProps = [
 </BaseLayout>
 
 <style>
+  /* Adornos estáticos, sin dependencia externa ni cambios funcionales. */
+  .navidad-decor, .navidad-saludo { display: none; }
+  :global(html[data-novixa-season='navidad']) .navidad-decor {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 0 0, rgb(213 160 78 / 13%), transparent 40%),
+                radial-gradient(ellipse at 100% 20%, rgb(213 160 78 / 9%), transparent 38%);
+  }
+  :global(html[data-novixa-season='navidad']) .navidad-saludo {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    max-width: 100%;
+    padding: .32rem .72rem;
+    border: 1px solid #9f783e;
+    border-radius: .75rem;
+    color: #ffe3a6;
+    background: #2b2419;
+    box-shadow: 0 0 22px rgb(230 178 81 / 10%);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.35;
+  }
+  .navidad-pino {
+    position: absolute;
+    width: clamp(8.5rem, 22vw, 21rem);
+    height: auto;
+    top: -1px;
+    opacity: .92;
+  }
+  .navidad-pino--left { left: 0; }
+  .navidad-pino--right { right: 0; transform: scaleX(-1); }
+  .navidad-emblema { display: none; }
+  @media (min-width: 1100px) {
+    .navidad-emblema { display: block; position: absolute; right: max(3vw, calc((100vw - 1220px) / 2)); bottom: 1rem; width: clamp(7rem, 11vw, 10rem); height: auto; border-radius: 50%; box-shadow: 0 0 25px rgb(222 170 77 / 12%); }
+  }
+  .navidad-bokeh {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 8% 51%, rgb(255 218 139 / 46%) 0 2px, rgb(222 170 77 / 11%) 3px 7px, transparent 9px),
+      radial-gradient(circle at 16% 70%, rgb(255 218 139 / 25%) 0 2px, rgb(222 170 77 / 6%) 3px 6px, transparent 8px),
+      radial-gradient(circle at 86% 71%, rgb(255 218 139 / 40%) 0 2px, rgb(222 170 77 / 8%) 3px 8px, transparent 10px),
+      radial-gradient(circle at 93% 48%, rgb(255 218 139 / 38%) 0 2px, rgb(222 170 77 / 10%) 3px 7px, transparent 9px);
+  }
+  :global(html[data-novixa-season='navidad'][data-theme='light']) .navidad-saludo {
+    background: #fff4d9;
+    border-color: #bd8d46;
+    color: #694716;
+  }
+  :global(html[data-novixa-season='navidad'][data-theme='light']) .navidad-decor {
+    background: radial-gradient(ellipse at 0 0, rgb(213 160 78 / 10%), transparent 35%),
+                radial-gradient(ellipse at 100% 20%, rgb(213 160 78 / 8%), transparent 35%);
+  }
+  :global(html[data-novixa-season='navidad']) #productos {
+    border-top-color: rgb(193 146 76 / 35%);
+  }
+  @media (min-width: 640px) {
+    :global(html[data-novixa-season='navidad']) .navidad-saludo { font-size: .85rem; }
+  }
+  @media (max-width: 639px) {
+    .navidad-pino { width: min(31vw, 8rem); opacity: .68; }
+    /* No superponer las ramas sobre la etiqueta o el texto en móvil. */
+    .navidad-pino--left { left: -2.6rem; top: -1.4rem; opacity: .25; }
+    .navidad-pino--right { right: -.35rem; top: -.5rem; }
+    .navidad-bokeh { opacity: .45; }
+  }
+  @media print {
+    .navidad-decor, .navidad-saludo { display: none !important; }
+  }
   .arcade-banner { background: radial-gradient(ellipse at 85% 30%, #253358, #101931 58%, #0c1328 100%); }
   .tower-banner { background: radial-gradient(ellipse at 86% 24%, #3c275f, #1c1737 55%, #11162b 100%); }
   .nova-grid {

@@ -39,6 +39,30 @@
     mix-blend-mode: multiply;
   }
 
+  .novixa-season-hat, .novixa-season-emblem { display: none; }
+  :root[data-novixa-season='navidad'] .novixa-season-hat {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    top: -.5rem;
+    left: .75rem;
+    width: 1.35rem;
+    height: auto;
+    pointer-events: none;
+  }
+  :root[data-novixa-season='navidad'] .novixa-season-emblem {
+    display: block;
+    width: 8rem;
+    height: auto;
+    border-radius: 50%;
+  }
+  @media (min-width: 640px) {
+    :root[data-novixa-season='navidad'] .novixa-season-hat { width: 1.55rem; left: .95rem; }
+  }
+  @media print {
+    .novixa-season-hat, .novixa-season-emblem { display: none !important; }
+  }
+
   html {
     @apply scroll-smooth;
   }
