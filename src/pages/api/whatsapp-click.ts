@@ -1,3 +1,4 @@
+import { env as cloudflareEnv } from 'cloudflare:workers';
 import type { APIRoute } from 'astro';
 import { products } from '@/data/products';
 
@@ -12,8 +13,7 @@ const intents = new Set(['ask', 'buy', 'general']);
 const noCache = { 'Cache-Control': 'no-store' };
 
 const getDataset = (locals: App.Locals) =>
-  (locals as App.Locals & { runtime?: { env?: { NOVIXA_CLICKS?: ClickDataset } } })
-    .runtime?.env?.NOVIXA_CLICKS;
+  (cloudflareEnv as unknown as { NOVIXA_CLICKS?: ClickDataset }).NOVIXA_CLICKS;
 
 // Check the deployment binding without creating an event or exposing any counts.
 export const HEAD: APIRoute = ({ locals }) =>

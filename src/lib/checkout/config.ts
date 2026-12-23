@@ -1,3 +1,4 @@
+import { env as cloudflareEnv } from 'cloudflare:workers';
 import {allowedPanelOrigin,panelAccount,validSession} from '@/lib/panel-auth.mjs';
 import {publicSeller} from './seller.mjs';
 type Statement={
@@ -19,7 +20,7 @@ type LiveEnv={
  NOVIXA_PANEL_EMAIL?:string;
  NOVIXA_PANEL_PASSWORD?:string;
 };
-export const checkoutEnv=(locals:App.Locals)=>(locals as App.Locals & {runtime?:{env?:LiveEnv}}).runtime?.env??{};
+export const checkoutEnv=(locals:App.Locals)=>(cloudflareEnv as unknown as LiveEnv);
 const legalPath=(s:string|undefined)=>typeof s==='string'&&/^\/legal\/[a-z0-9-]{2,60}\/$/.test(s);
 export function checkoutPolicy(env:LiveEnv){
  const version=env.NOVIXA_CHECKOUT_POLICY_VERSION,privacy=env.NOVIXA_CHECKOUT_PRIVACY_PATH,terms=env.NOVIXA_CHECKOUT_TERMS_PATH;

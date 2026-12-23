@@ -1,21 +1,24 @@
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 import {createHmac} from 'node:crypto';
-import {Miniflare,Response} from 'miniflare';
+import {Miniflare,Response,convertV4MiniflareOptions} from 'miniflare';
 const origin='https://novixa.lat';
 const path='/comprar/';
 const email='owner@example.com', secret='mock-secret-only-0123456789';
 const owner='local-fixtures-owner-only-401133-extra';
 let voucher;
-const mf=new Miniflare({
- modules:true,modulesRoot:resolve('dist/_worker.js'),scriptPath:resolve('dist/_worker.js/index.js'),
- compatibilityDate:'2024-09-25',compatibilityFlags:['nodejs_compat'],
+const bundle=resolve('.cloudflare/output/v1/workers/default/bundle');
+const files=await readdir(bundle,{recursive:true});
+const modules=['entry.mjs',...files.filter(f=>f.endsWith('.mjs')&&f!=='entry.mjs')].map(f=>({type:'ESModule',path:resolve(bundle,f)}));
+const mf=new Miniflare(convertV4MiniflareOptions({
+ modules,kvNamespaces:['SESSION'],modulesRoot:bundle,
+ compatibilityDate:'2026-08-04',compatibilityFlags:['nodejs_compat'],
  bindings:{NOVIXA_CHECKOUT_LIVE:'yes',NOVIXA_LEGAL_SELLER:JSON.stringify({name:'Comercio de prueba',nit:'100000-1',address:'Calle de pruebas 100, Colombia',email:'owner@example.com',phone:'+57 3000000000'}),NOVIXA_CHECKOUT_POLICY_VERSION:'2026-12-05',NOVIXA_CHECKOUT_PRIVACY_PATH:'/legal/privacidad/',NOVIXA_CHECKOUT_TERMS_PATH:'/legal/condiciones/',NOVIXA_PANEL_EMAIL:email,NOVIXA_PANEL_PASSWORD:owner,NOVIXA_BOLD_LIVE_IDENTITY:'mock-identity-only',NOVIXA_BOLD_LIVE_SECRET:secret},
  d1Databases:{NOVIXA_LIVE_ORDERS:'b2e7fc1c-201b-4d03-82f7-fa4256559435'},
  serviceBindings:{ASSETS:()=>new Response('asset', {status:404})},
  outboundService:(request)=>{return new URL(request.url).hostname==='payments.api.bold.co'?new Response(JSON.stringify(voucher??{}),{headers:{'content-type':'application/json'}}):new Response('unavailable',{status:502});}
-});
+}));
 
 const fetch=async (p, args={})=>{
  const headers={...args.headers};
