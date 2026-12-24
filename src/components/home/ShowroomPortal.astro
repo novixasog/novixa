@@ -18,7 +18,7 @@
 <style>
   .showroom-portal { --cube-size:clamp(4.3rem,8vw,7rem); position:relative; flex:0 0 auto; width:clamp(6.5rem,12vw,11rem); aspect-ratio:1; perspective:710px; display:grid; place-items:center; isolation:isolate; }
   .portal-entrance { width:var(--cube-size); height:var(--cube-size); position:relative; perspective:710px; }
-  .portal-cube { width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(calc(-18deg + var(--portal-scroll-x,0deg) + var(--portal-sensor-x,0deg))) rotateY(calc(-35deg + var(--portal-scroll-y,0deg) + var(--portal-sensor-y,0deg))) rotateZ(-5deg); }
+  .portal-cube { width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(calc(-18deg + var(--portal-scroll-x,0deg) + var(--portal-sensor-x,0deg) + var(--portal-pointer-x,0deg))) rotateY(calc(-35deg + var(--portal-scroll-y,0deg) + var(--portal-sensor-y,0deg) + var(--portal-pointer-y,0deg))) rotateZ(-5deg); }
   .portal-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; backface-visibility:hidden; border:1px solid #a2edffba; border-radius:.18rem; color:#d1f6ff; background:linear-gradient(145deg,#224661,#101a35 55%,#48226e); box-shadow:inset 0 0 18px #64bfff55; font:900 clamp(1.15rem,4vw,2.1rem) Montserrat,sans-serif; }
   .portal-face--front { transform:translateZ(calc(var(--cube-size) / 2)); background:#061125; }
   .portal-face--front img { width:90%;height:90%;object-fit:contain;mix-blend-mode:screen; }
@@ -37,6 +37,7 @@
   .portal-dot { position:absolute; width:.39rem;height:.39rem;border-radius:50%; background:#90e8ff;box-shadow:0 0 12px #70dbff; }
   .portal-dot--one { left:6%;top:62%; }.portal-dot--two { right:11%;top:21%; background:#bc86ff;box-shadow:0 0 12px #bc86ff; }
   @media(prefers-reduced-motion:no-preference) {
+    .portal-cube { transition:transform .18s ease-out; }
     .portal-entrance { animation:portal-materialize .85s cubic-bezier(.18,.75,.25,1) both; }
     @keyframes portal-materialize { from {opacity:.55;transform:translateY(12px) scale(.72) rotate(-15deg)} to {opacity:1;transform:none} }
   }

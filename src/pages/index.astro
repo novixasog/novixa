@@ -661,6 +661,35 @@ const valueProps = [
     const scheduleShowroom = () => { if (!showroomFrame) showroomFrame = requestAnimationFrame(updateShowroom); };
     window.addEventListener('scroll',scheduleShowroom,{passive:true});
     showroomMotion.addEventListener('change',scheduleShowroom);
+
+    // Inclinación y giro con el cursor de escritorio, independiente del sensor móvil.
+    let cursorFrame = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+    const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const resetCursor = () => {
+      if (cursorFrame) cancelAnimationFrame(cursorFrame);
+      cursorFrame = 0;
+      showroomCube.style.removeProperty('--portal-pointer-x');
+      showroomCube.style.removeProperty('--portal-pointer-y');
+    };
+    const moveShowroom = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || showroomMotion.matches || !desktopPointer.matches) return;
+      const rect = showroomHero.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= innerHeight) { resetCursor(); return; }
+      cursorX = Math.max(-1, Math.min(1, (event.clientX / Math.max(innerWidth,1) - .5) * 2));
+      cursorY = Math.max(-1, Math.min(1, (event.clientY / Math.max(innerHeight,1) - .5) * 2));
+      if (!cursorFrame) cursorFrame = requestAnimationFrame(() => {
+        cursorFrame = 0;
+        showroomCube.style.setProperty('--portal-pointer-x', `${(-cursorY * 26).toFixed(2)}deg`);
+        showroomCube.style.setProperty('--portal-pointer-y', `${(cursorX * 112).toFixed(2)}deg`);
+      });
+    };
+    window.addEventListener('pointermove', moveShowroom, {passive:true});
+    window.addEventListener('pointerout',(event)=>{if(!event.relatedTarget) resetCursor();},{passive:true});
+    window.addEventListener('blur',resetCursor);
+    desktopPointer.addEventListener('change',resetCursor);
+    showroomMotion.addEventListener('change',resetCursor);
     scheduleShowroom();
   }
 </script>
