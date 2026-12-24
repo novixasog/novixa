@@ -10,6 +10,7 @@ import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
 import MisteriosNovixa from '@/components/home/MisteriosNovixa.astro';
 import FutureProductShowcase from '@/components/home/FutureProductShowcase.astro';
 import ShowroomPortal from '@/components/home/ShowroomPortal.astro';
+import NexoExperience from '@/components/home/NexoExperience.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift, ArrowDownRight, ArrowUpRight, Grid2X2, Sparkles, Clapperboard, Code2 } from 'lucide-astro';
@@ -137,6 +138,8 @@ const valueProps = [
       </div>
     </div>
   </section>
+
+  <NexoExperience />
 
   <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">01</span><span>MÓDULO / RUTA DE ENTREGA</span><i></i><span class="showroom-separator-node">✦</span></div>
   <!-- Ruta de entrega NOVIXA -->
