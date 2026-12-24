@@ -1,20 +1,50 @@
 ---
-import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucide-astro';
+import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture, Headphones, Printer, Gamepad2, ShieldCheck } from 'lucide-astro';
+import { products } from '@/data/products';
+
+const catalog = products.filter((product) => product.inStock && product.featured);
+const selectorLabels: Record<string, string> = {
+  'dron-novixa': 'Dron',
+  'audifonos-enc-hifi': 'Audífonos ENC',
+  'beats-solo-4': 'Beats Solo 4',
+  'lanzador-hidrogel': 'Recreación',
+  'pocketprint-mini-impresora': 'PocketPrint',
+};
+const visuals: Record<string, {src:string,width:number,height:number,features:string[],icon:typeof Headphones}> = {
+  'audifonos-enc-hifi': {src:'/products/responsive/audifonos-enc-hifi-647.webp',width:647,height:431,features:['Tecnología ENC para reducir el ruido en llamadas','Sonido Hi-Fi'],icon:Headphones},
+  'beats-solo-4': {src:'/products/responsive/beats-solo-4-760.webp',width:760,height:507,features:['Conexión Bluetooth','Diseño plegable y portátil'],icon:Headphones},
+  'pocketprint-mini-impresora': {src:'/products/pocketprint-thumb.webp',width:503,height:490,features:['Tecnología térmica sin tinta','Compatible con Android e iPhone'],icon:Printer},
+};
+const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa');
 ---
-<figure class="future-product relative min-w-0" data-future-viewer aria-labelledby="future-product-title">
+<figure class="future-product relative min-w-0" data-future-viewer aria-label="Showroom de productos NOVIXA">
   <div class="future-depth-world" aria-hidden="true"><div class="future-depth-plane future-depth-plane--one"></div><div class="future-depth-plane future-depth-plane--two"></div><div class="future-depth-orbit"></div></div>
   <fieldset class="future-console min-w-0">
-    <legend class="sr-only">Explora las vistas de la fotografía del Dron NOVIXA</legend>
+    <legend class="sr-only">Selecciona un producto y explora su presentación</legend>
+    {catalog.map((product, index) => (
+      <input class="future-product-radio sr-only" type="radio" name="showroom-product" id={`showroom-product-${product.slug}`} checked={index === 0} aria-label={product.name} />
+    ))}
     <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-completo" checked />
     <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-control" />
     <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-plegado" />
+    <div class="future-catalog-selector">
+      <div class="future-catalog-heading"><span>CATÁLOGO / {String(catalog.length).padStart(2,'0')} REFERENCIAS</span><span>Elige un producto</span></div>
+      <div class="future-catalog-tabs" aria-label="Productos del catálogo original">
+        {catalog.map((product, index) => (
+          <label class="future-catalog-tab" for={`showroom-product-${product.slug}`} title={product.name}>
+            <small>{String(index+1).padStart(2,'0')}</small><span>{selectorLabels[product.slug] ?? product.name}</span>
+          </label>
+        ))}
+      </div>
+    </div>
     <div class="future-stage relative isolate min-w-0 overflow-hidden">
       <div class="future-stage-grid" aria-hidden="true"></div>
-      <div class="future-stage-type" aria-hidden="true">DRON<span>01</span></div>
+      <div class="future-stage-type" aria-hidden="true">TECH<span>05</span></div>
       <div class="future-topline flex flex-wrap items-center justify-between gap-2">
         <span class="future-index"><span aria-hidden="true"></span> NOVIXA / TECNOLOGÍA DESTACADA</span>
-        <span class="future-mono">VISOR DE PRODUCTO<span class="hidden sm:inline"> / 01</span></span>
+        <span class="future-mono">VISOR DE PRODUCTO <span class="hidden sm:inline">/ SHOWROOM</span></span>
       </div>
+      <div class="future-catalog-panel" data-catalog-panel="dron-novixa">
       <div class="future-view">
         <div class="future-image">
           <img
@@ -47,15 +77,60 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
       <div class="future-info">
         <div class="min-w-0">
           <p class="future-mono">EXPLORA / CÁMARA HD</p>
-          <h2 id="future-product-title" class="future-product-title">Dron NOVIXA<span class="future-title-dot" aria-hidden="true">.</span></h2>
+          <h2 id="future-product-title" class="future-product-title">Dron NOVIXA con Cámara HD<span class="future-title-dot" aria-hidden="true">.</span></h2>
           <p class="future-specs"><span><Camera class="h-4 w-4" aria-hidden="true" /> Cámara HD</span><span><Radio class="h-4 w-4" aria-hidden="true" /> Control con pantalla</span></p>
         </div>
         <a href="/productos/dron-novixa/" class="future-action inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white">
           Explorar dron <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
         </a>
       </div>
+      </div>
+      {otherProducts.map((product) => {
+        const visual = visuals[product.slug];
+        const Icon = visual?.icon;
+        return (
+          <div class="future-catalog-panel" data-catalog-panel={product.slug}>
+            {visual ? (
+              <>
+                <div class={`future-view future-view--catalog future-view--${product.slug}`}>
+                  <div class="future-catalog-image">
+                    <img src={visual.src} width={visual.width} height={visual.height} alt={`Imagen del catálogo NOVIXA: ${product.name}`} loading="lazy" decoding="async" style={`--native-width:${visual.width}px`} />
+                  </div>
+                  <div class="future-view-shade" aria-hidden="true"></div>
+                  <span class="future-target future-target--tl" aria-hidden="true"></span><span class="future-target future-target--br" aria-hidden="true"></span>
+                  <div class="future-catalog-caption"><Icon class="h-4 w-4" aria-hidden="true" /> CATÁLOGO / FOTO REAL</div>
+                </div>
+                <div class="future-info">
+                  <div class="min-w-0">
+                    <p class="future-mono">EXPLORA / {product.categoryLabel.toUpperCase()}</p>
+                    <h2 class="future-product-title">{product.name}<span class="future-title-dot" aria-hidden="true">.</span></h2>
+                    <p class="future-specs">{visual.features.map((feature) => <span><Icon class="h-4 w-4 shrink-0" aria-hidden="true" />{feature}</span>)}</p>
+                    {product.slug === 'beats-solo-4' && <p class="mt-1 text-xs text-muted">Colores sujetos a disponibilidad; consulta la ficha.</p>}
+                  </div>
+                  <a href={`/productos/${product.slug}/`} class="future-action inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white">Ver ficha <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
+                </div>
+              </>
+            ) : (
+              <>
+                <div class="future-view future-view--recreation">
+                  <div class="future-neutral-content">
+                    <Gamepad2 class="h-12 w-12 text-[#9deaff]" aria-hidden="true" />
+                    <p class="future-neutral-label">CATÁLOGO / RECREACIÓN</p>
+                    <h2 class="future-neutral-title">{product.name}</h2>
+                    <p><ShieldCheck class="h-4 w-4 shrink-0" aria-hidden="true" /> Uso recreativo en espacios privados adecuados, con protección ocular y siguiendo las indicaciones del fabricante.</p>
+                  </div>
+                </div>
+                <div class="future-info">
+                  <div class="min-w-0"><p class="future-mono">REFERENCIA DEL CATÁLOGO</p><p class="text-sm text-muted">Consulta la ficha existente y sus condiciones de uso.</p></div>
+                  <a href={`/productos/${product.slug}/`} class="future-action inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white">Ver ficha existente <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })}
     </div>
-    <div class="future-controls" aria-label="Vistas del producto">
+    <div class="future-controls" aria-label="Vistas del Dron NOVIXA">
       <label class="future-tab" for="dron-vista-completo"><Maximize2 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>01</small> Conjunto</span></label>
       <label class="future-tab" for="dron-vista-control"><Radio class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>02</small> Control</span></label>
       <label class="future-tab" for="dron-vista-plegado"><Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>03</small> Plegado</span></label>
@@ -67,7 +142,7 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
       <button type="button" class="future-depth-toggle future-sensor-toggle" aria-pressed="false" data-sensor-toggle>
         <Radio class="h-4 w-4 shrink-0" aria-hidden="true" /> <span data-sensor-label>Mover al inclinar el celular</span>
       </button>
-      <p class="future-detail" data-depth-status aria-live="polite">Vistas de una foto real, sin rotación 360°. Sensor opcional; no guarda ni envía datos.</p>
+      <p class="future-detail" data-depth-status aria-live="polite">Presentaciones con fotos reales, sin rotación 360°. Sensor opcional; no guarda ni envía datos.</p>
     </div>
   </fieldset>
 </figure>
@@ -93,7 +168,7 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
     let frame = 0;
     let pointerX = 0;
     let pointerY = 0;
-    const baseStatus = 'Vistas de una foto real, sin rotación 360°. Sensor opcional; no guarda ni envía datos.';
+    const baseStatus = 'Presentaciones con fotos reales, sin rotación 360°. Sensor opcional; no guarda ni envía datos.';
     const clamp = (n: number) => Math.max(-1, Math.min(1, n));
     const reset = () => {
       if (frame) cancelAnimationFrame(frame);
@@ -214,6 +289,42 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
   .future-depth-orbit { position:absolute; left:6%; right:1%; bottom:-13%; height:36%; border:1px solid #4adeffaa; border-radius:50%; transform:rotateX(55deg) rotateZ(-10deg); box-shadow:0 0 32px #1c9ae579; }
   .future-console { position:relative; perspective:1050px; }
   .future-console { margin:0; padding:0; border:0; }
+  .future-catalog-selector { position:relative; z-index:2; margin-bottom:.65rem; padding:.55rem; border:1px solid rgb(var(--nova-blue) / .3); border-radius:.9rem; background:rgb(var(--nova-surface) / .91); }
+  .future-catalog-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.35rem; padding:.05rem .2rem .45rem; color:rgb(var(--nova-muted)); font-size:.69rem; }
+  .future-catalog-heading span:first-child { font:800 .69rem ui-monospace,monospace; letter-spacing:.045em; color:rgb(var(--nova-blue)); }
+  .future-catalog-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.3rem; }
+  .future-catalog-tab { cursor:pointer; display:flex; flex-direction:column; justify-content:center; gap:.2rem; min-width:0; min-height:2.9rem; padding:.35rem .4rem; border:1px solid rgb(var(--nova-border)); background:rgb(var(--nova-bg)); color:rgb(var(--nova-text)); border-radius:.6rem; font-size:.7rem; font-weight:800; line-height:1.12; overflow-wrap:anywhere; }
+  .future-catalog-tab small { color:rgb(var(--nova-muted)); font:700 .59rem ui-monospace,monospace; line-height:1; }
+  .future-catalog-tab:hover { border-color:rgb(var(--nova-blue) / .7); }
+  #showroom-product-dron-novixa:checked ~ .future-catalog-selector label[for="showroom-product-dron-novixa"],
+  #showroom-product-audifonos-enc-hifi:checked ~ .future-catalog-selector label[for="showroom-product-audifonos-enc-hifi"],
+  #showroom-product-beats-solo-4:checked ~ .future-catalog-selector label[for="showroom-product-beats-solo-4"],
+  #showroom-product-lanzador-hidrogel:checked ~ .future-catalog-selector label[for="showroom-product-lanzador-hidrogel"],
+  #showroom-product-pocketprint-mini-impresora:checked ~ .future-catalog-selector label[for="showroom-product-pocketprint-mini-impresora"] { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .14); box-shadow:0 0 0 1px rgb(var(--nova-blue) / .13) inset; }
+  #showroom-product-dron-novixa:focus-visible ~ .future-catalog-selector label[for="showroom-product-dron-novixa"],
+  #showroom-product-audifonos-enc-hifi:focus-visible ~ .future-catalog-selector label[for="showroom-product-audifonos-enc-hifi"],
+  #showroom-product-beats-solo-4:focus-visible ~ .future-catalog-selector label[for="showroom-product-beats-solo-4"],
+  #showroom-product-lanzador-hidrogel:focus-visible ~ .future-catalog-selector label[for="showroom-product-lanzador-hidrogel"],
+  #showroom-product-pocketprint-mini-impresora:focus-visible ~ .future-catalog-selector label[for="showroom-product-pocketprint-mini-impresora"] { outline:2px solid rgb(var(--nova-blue)); outline-offset:2px; }
+  .future-catalog-panel { display:none; }
+  #showroom-product-dron-novixa:checked ~ .future-stage [data-catalog-panel="dron-novixa"],
+  #showroom-product-audifonos-enc-hifi:checked ~ .future-stage [data-catalog-panel="audifonos-enc-hifi"],
+  #showroom-product-beats-solo-4:checked ~ .future-stage [data-catalog-panel="beats-solo-4"],
+  #showroom-product-lanzador-hidrogel:checked ~ .future-stage [data-catalog-panel="lanzador-hidrogel"],
+  #showroom-product-pocketprint-mini-impresora:checked ~ .future-stage [data-catalog-panel="pocketprint-mini-impresora"] { display:block; }
+  .future-product-radio:not(#showroom-product-dron-novixa):checked ~ .future-radio,
+  .future-product-radio:not(#showroom-product-dron-novixa):checked ~ .future-controls { display:none; }
+  .future-catalog-image { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%); }
+  .future-catalog-image img { width:min(100%,var(--native-width));height:auto;max-height:100%;object-fit:contain;transform:none;filter:none; }
+  .future-view--audifonos-enc-hifi .future-catalog-image img { clip-path:inset(8% 0 14% 0); }
+  .future-view--beats-solo-4 .future-catalog-image img { clip-path:inset(4% 0 12% 0); }
+  .future-view--pocketprint-mini-impresora .future-catalog-image img { clip-path:inset(0 0 6% 0); width:min(100%,503px); }
+  .future-catalog-caption { position:absolute; bottom:.65rem; left:.8rem; display:inline-flex; align-items:center; gap:.4rem; background:#0a1424df; border-left:2px solid #89e8ff; padding:.45rem .6rem; border-radius:.35rem; color:#e2f7ff; font:700 .62rem ui-monospace,monospace; }
+  .future-neutral-content { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:start; padding:clamp(1rem,3vw,2rem); gap:.6rem; background:radial-gradient(ellipse at 85% 22%,#243b5c,#101a2b 72%); color:#f3f8ff; }
+  .future-neutral-label { color:#a1eaff; font:800 .68rem ui-monospace,monospace; letter-spacing:.065em; }
+  .future-neutral-title { font-size:clamp(1.4rem,3vw,2.6rem); line-height:1.06; font-weight:900; }
+  .future-neutral-content>p:last-child { display:flex;align-items:start;gap:.45rem;max-width:30rem;font-size:.78rem;line-height:1.4;color:#cad9ec; }
+  @media(max-width:639px) { .future-catalog-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); } .future-catalog-tab { min-height:2.45rem;padding:.3rem .45rem;font-size:.67rem;flex-direction:row;align-items:center;justify-content:flex-start;gap:.35rem; } .future-neutral-content {gap:.35rem;padding:.8rem 1rem;} .future-neutral-content>svg {width:1.65rem;height:1.65rem;} .future-neutral-content>p:last-child {font-size:.69rem;} }
   .future-stage {
     padding:clamp(.35rem,1vw,.65rem);
     color:rgb(var(--nova-text));
@@ -260,7 +371,7 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
   .future-view-caption>span { display:none; align-items:center; gap:.4rem; }
   #dron-vista-completo:checked ~ .future-stage .future-caption-completo,#dron-vista-control:checked ~ .future-stage .future-caption-control,#dron-vista-plegado:checked ~ .future-stage .future-caption-plegado { display:flex; }
   .future-info { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:.8rem; position:relative; padding:.7rem .25rem .25rem; border-bottom:1px solid rgb(var(--nova-blue) / .4); }
-  .future-product-title { color:rgb(var(--nova-text)); font-weight:900; font-size:clamp(1.65rem,3.5vw,3.1rem); line-height:1; letter-spacing:-.055em; margin-top:.15rem; }
+  .future-product-title { color:rgb(var(--nova-text)); font-weight:900; font-size:clamp(1.5rem,2.8vw,2.55rem); line-height:1.04; letter-spacing:-.055em; margin-top:.15rem; }
   .future-title-dot { color:rgb(var(--nova-blue)); }
   .future-specs { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin-top:.6rem; color:rgb(var(--nova-muted)); font-size:.75rem; }
   .future-specs span { display:inline-flex; align-items:center; gap:.25rem; }
@@ -285,7 +396,7 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
   @media(min-width:768px) { .future-stage { --base-tilt-x:1.5deg; --base-tilt-y:-6deg; } }
   @media(prefers-reduced-motion:reduce) { .future-stage { --base-tilt-x:0deg; --base-tilt-y:0deg; } }
   @media (prefers-reduced-motion:no-preference) {
-    .future-native-detail { animation:future-detail-in .28s ease-out both; } @keyframes future-detail-in { from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:none} }
+    .future-native-detail,.future-catalog-panel { animation:future-detail-in .28s ease-out both; } @keyframes future-detail-in { from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:none} }
     .future-tab,.future-action { transition:background .22s ease,border-color .22s ease; }
     .future-console { animation:future-stage-enter .65s cubic-bezier(.2,.7,.2,1) both; }
     .future-stage,.future-depth-plane { transition:transform .2s ease-out; }
