@@ -1,8 +1,9 @@
 ---
-import { MessageCircle, ArrowRight, Package, PlugZap } from 'lucide-astro';
+import { MessageCircle, ArrowRight, Package, PlugZap, ChevronLeft, ChevronRight, Layers3, Sparkles } from 'lucide-astro';
 import { novedadesProductos } from '@/data/novedades';
 import { formatCOP } from '@/lib/utils';
 import { generateWhatsappLink } from '@/lib/whatsapp';
+const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerbank-eo103': 'Power bank', 'camara-c1': 'Cámara C1', 'pantalla-selfie': 'Pantalla selfie' };
 ---
 <section id="novedades-bajo-pedido" class="scroll-mt-20 border-y border-ui-line/5 bg-surface/40 py-9 sm:py-12">
   <div class="container-app">
@@ -13,20 +14,31 @@ import { generateWhatsappLink } from '@/lib/whatsapp';
       <p class="text-xs font-semibold text-muted">Entrega estimada: 2–4 días hábiles tras la confirmación del pedido, según destino y disponibilidad. Envío aparte. Confirma por WhatsApp.</p>
       <p class="text-xs text-muted">Garantía anunciada: 3 meses por defectos de fabricación. Confirma condiciones antes de comprar.</p>
     </div>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {novedadesProductos.map((p) => {
+    <novedades-visor role="region" aria-label="Escaparate de novedades NOVIXA" aria-roledescription="carrusel" class="novedades-visor">
+      <div class="novedades-console-top" data-visor-controls hidden>
+        <div class="novedades-console-label"><Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /><span>ESCAPARATE / 01—04</span></div>
+        <p class="novedades-console-instruction">Elige un producto o desliza para explorar.</p>
+        <div class="novedades-top-actions">
+          <button type="button" data-visor-prev aria-label="Novedad anterior" class="novedades-arrow novedades-arrow--top"><ChevronLeft class="h-5 w-5" aria-hidden="true" /></button>
+          <div class="novedades-index"><span data-visor-position>01</span><span aria-hidden="true">/</span><span>04</span></div>
+          <button type="button" data-visor-next aria-label="Novedad siguiente" class="novedades-arrow novedades-arrow--top"><ChevronRight class="h-5 w-5" aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div class="novedades-stage" data-visor-stage tabindex="0" aria-label="Explorar novedades con flechas izquierda y derecha">
+        <div class="novedades-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-visor-track>
+      {novedadesProductos.map((p, index) => {
         const href = generateWhatsappLink(`Hola NOVIXA, me interesa ${p.name} (${formatCOP(p.price)}). ¿Me confirman disponibilidad, garantía y envío a mi ciudad?`);
         return (
-          <article data-novedad-card={p.slug} class="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-            <a href={`/novedades/${p.slug}/`} class="block bg-white" aria-label={`Ver ficha de ${p.name}`}>
+          <article data-novedad-card={p.slug} data-visor-name={p.name} class="novedades-card flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm" role="group" aria-roledescription="diapositiva" aria-label={`${index + 1} de ${novedadesProductos.length}: ${p.name}`} tabindex="-1">
+            <a href={`/novedades/${p.slug}/`} class="novedades-photo block bg-white" aria-label={`Ver ficha de ${p.name}`}>
               <img src={p.image} alt={p.name} width="1200" height="1000" loading="lazy" class="aspect-[6/5] w-full object-contain" style={p.slug !== "pantalla-selfie" ? "clip-path: inset(5% 0 0 0)" : undefined} />
             </a>
-            <div class="flex flex-1 flex-col gap-3 p-4">
+            <div class="novedades-content flex flex-1 flex-col gap-3 p-4">
               <span class="flex items-center gap-1.5 text-xs font-semibold text-brand-blue"><Package class="h-4 w-4" aria-hidden="true"/> Bajo pedido</span>
-              <a href={`/novedades/${p.slug}/`} class="font-heading text-base font-bold text-foreground hover:underline">{p.name}</a>
+              <a href={`/novedades/${p.slug}/`} class="novedades-title font-heading text-base font-bold text-foreground hover:underline">{p.name}</a>
               <p class="text-sm leading-relaxed text-muted">{p.description}</p>
               <div class="mt-auto">
-                <p class="font-heading text-2xl font-extrabold text-foreground">{formatCOP(p.price)}</p>
+                <p class="novedades-price font-heading text-2xl font-extrabold text-foreground">{formatCOP(p.price)}</p>
                 <p class="text-xs text-muted">Precio propuesto · Envío aparte</p>
               </div>
               <a href={href} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-3 py-2 text-center text-sm font-semibold text-black"><MessageCircle class="h-4 w-4 shrink-0" aria-hidden="true"/>Consultar disponibilidad por WhatsApp</a>
@@ -35,7 +47,28 @@ import { generateWhatsappLink } from '@/lib/whatsapp';
           </article>
         );
       })}
-    </div>
+        </div>
+      </div>
+      <div class="novedades-controls" data-visor-controls hidden>
+        <div class="novedades-stepper">
+          <button type="button" data-visor-prev aria-label="Novedad anterior" class="novedades-arrow"><ChevronLeft class="h-5 w-5" aria-hidden="true" /></button>
+          <span class="novedades-stepper-line" aria-hidden="true"></span>
+          <button type="button" data-visor-next aria-label="Novedad siguiente" class="novedades-arrow"><ChevronRight class="h-5 w-5" aria-hidden="true" /></button>
+        </div>
+        <div class="novedades-selectors" aria-label="Seleccionar novedad">
+          {novedadesProductos.map((p, index) => (
+            <button type="button" data-visor-select={index} aria-pressed={index === 0 ? "true" : "false"} aria-label={`Mostrar ${p.name}`} class="novedades-selector">
+              <span class="novedades-thumb">
+                <img src={p.image} alt="" width="1200" height="1000" loading="lazy" decoding="async" style={p.slug !== "pantalla-selfie" ? "clip-path: inset(5% 0 0 0)" : undefined} />
+              </span>
+              <span class="novedades-selector-label"><small>{String(index + 1).padStart(2, "0")}</small>{shortNames[p.slug] ?? p.name}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" data-visor-motion class="novedades-motion" aria-pressed="true"><Sparkles class="h-4 w-4 shrink-0" aria-hidden="true" /><span>Movimiento suave</span></button>
+        <p class="sr-only" data-visor-status aria-live="polite" aria-atomic="true"></p>
+      </div>
+    </novedades-visor>
     <aside class="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center" data-novedad-extra>
       <div class="grid h-24 w-28 shrink-0 place-items-center rounded-xl bg-brand-blue/10 text-brand-blue" aria-hidden="true"><PlugZap class="h-12 w-12" strokeWidth={1.5}/></div>
       <div class="flex-1">
@@ -52,3 +85,162 @@ import { generateWhatsappLink } from '@/lib/whatsapp';
     <p class="mt-4 text-xs text-muted">Imágenes de referencia; consulta los detalles y características antes de confirmar tu pedido.</p>
   </div>
 </section>
+
+<style>
+  .novedades-visor { display:block; }
+  .novedades-visor [hidden] { display:none !important; }
+  .novedades-visor:not([data-ready]) .novedades-stage { outline:none; }
+  .novedades-visor[data-ready] { position:relative; isolation:isolate; padding:clamp(.65rem,2vw,1.25rem); border:1px solid rgb(var(--nova-blue) / .3); border-radius:1.7rem; background:radial-gradient(ellipse at 15% 20%,rgb(var(--nova-blue) / .12),transparent 42%),radial-gradient(ellipse at 82% 76%,rgb(var(--nova-purple) / .15),transparent 45%),rgb(var(--nova-bg)); box-shadow:0 22px 64px -50px rgb(var(--nova-blue)); }
+  .novedades-visor[data-ready]::before { content:''; position:absolute; inset:0; pointer-events:none; z-index:-1; border-radius:inherit; background:linear-gradient(rgb(var(--nova-blue) / .1) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--nova-purple) / .1) 1px,transparent 1px); background-size:36px 36px; mask-image:radial-gradient(ellipse at 52% 40%,#000,transparent 72%); opacity:.55; }
+  .novedades-console-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.55rem; padding:.4rem .25rem .8rem; }
+  .novedades-console-label { display:inline-flex; min-width:0; align-items:center; gap:.4rem; font:700 .74rem ui-monospace,monospace; letter-spacing:.06em; color:rgb(var(--nova-blue)); }
+  .novedades-console-instruction { flex:1; text-align:center; color:rgb(var(--nova-muted)); font-size:.76rem; }
+  .novedades-top-actions { display:flex; align-items:center; gap:.4rem; }
+  .novedades-arrow--top { display:none !important; }
+  .novedades-index { display:flex; align-items:center; gap:.4rem; font:700 .75rem ui-monospace,monospace; color:rgb(var(--nova-muted)); }
+  .novedades-index span:first-child { color:rgb(var(--nova-text)); font-size:1.35rem; }
+  .novedades-visor[data-ready] .novedades-stage { overflow:hidden; overflow:clip; border-radius:1.2rem; padding:.65rem .2rem .9rem; touch-action:pan-y; position:relative; isolation:isolate; scroll-margin-top:5rem; }
+  .novedades-visor[data-ready] .novedades-stage::before { content:'';position:absolute;z-index:-1;pointer-events:none;left:9%;right:9%;height:60%;bottom:4%;border:1px solid rgb(var(--nova-blue) / .26);border-radius:50%;transform:perspective(650px) rotateX(56deg);background:radial-gradient(ellipse,rgb(var(--nova-blue) / .1),transparent 70%); }
+  .novedades-visor[data-ready] .novedades-track { display:grid; grid-template-columns:minmax(0,min(77%,49rem)); justify-content:center; align-items:stretch; perspective:1050px; gap:0; }
+  .novedades-visor[data-ready] .novedades-card { grid-area:1 / 1; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.92fr); align-items:stretch; min-width:0; width:100%; border-color:rgb(var(--nova-blue) / .36); border-radius:1.3rem; background:rgb(var(--nova-surface)); box-shadow:0 25px 48px -36px rgb(var(--nova-blue)); visibility:hidden; opacity:0; pointer-events:none; transform:scale(.73); }
+  .novedades-visor[data-ready] .novedades-card[data-position="current"] { z-index:4; visibility:visible; opacity:1; pointer-events:auto; transform:none; }
+  .novedades-visor[data-ready] .novedades-card[data-position="previous"] { z-index:2; visibility:visible; opacity:.48; transform:translate3d(-39%,1%,-70px) rotateY(15deg) scale(.82); }
+  .novedades-visor[data-ready] .novedades-card[data-position="next"] { z-index:2; visibility:visible; opacity:.48; transform:translate3d(39%,1%,-70px) rotateY(-15deg) scale(.82); }
+  .novedades-visor[data-ready] .novedades-photo { min-width:0; display:grid; align-items:center; overflow:hidden; border-radius:inherit 0 0 inherit; }
+  .novedades-visor[data-ready] .novedades-photo img { width:100%; height:auto; max-height:100%; aspect-ratio:6/5; object-fit:contain; }
+  .novedades-visor[data-ready] .novedades-content { min-width:0; gap: .75rem; padding:clamp(.9rem,2vw,1.5rem); }
+  .novedades-visor[data-ready] .novedades-title { font-size:clamp(1.25rem,2.2vw,2rem); line-height:1.05; letter-spacing:-.035em; }
+  .novedades-visor[data-ready] .novedades-price { font-size:clamp(1.65rem,3vw,2.3rem); line-height:1; }
+  .novedades-controls { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.7rem; margin-top:.65rem; }
+  .novedades-stepper { display:flex; align-items:center; gap:.35rem; }
+  .novedades-stepper-line { width:.65rem; height:1px; background:rgb(var(--nova-blue) / .55); }
+  .novedades-arrow { display:grid; place-items:center; width:2.75rem;height:2.75rem; border-radius:.85rem; border:1px solid rgb(var(--nova-blue) / .48); color:rgb(var(--nova-text)); background:rgb(var(--nova-surface)); }
+  .novedades-arrow:hover { background:rgb(var(--nova-blue) / .13); border-color:rgb(var(--nova-blue)); }
+  .novedades-selectors { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; min-width:0; }
+  .novedades-selector { display:flex; min-width:0; min-height:3.3rem; align-items:center; gap:.5rem; padding:.35rem .45rem; border:1px solid rgb(var(--nova-border)); border-radius:.85rem; background:rgb(var(--nova-surface)); text-align:left; color:rgb(var(--nova-text)); }
+  .novedades-selector[aria-pressed="true"] { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .1); box-shadow:0 0 0 1px rgb(var(--nova-blue) / .14) inset; }
+  .novedades-selector:hover { border-color:rgb(var(--nova-blue) / .72); }
+  .novedades-thumb { display:block; width:2.6rem;height:2.6rem; flex-shrink:0; border-radius:.5rem; overflow:hidden; background:white; }
+  .novedades-thumb img { width:100%; height:100%; object-fit:contain; }
+  .novedades-selector-label { min-width:0; font-size:.75rem; font-weight:800; line-height:1.14; }
+  .novedades-selector-label small { display:block; margin-bottom:.1rem; color:rgb(var(--nova-muted)); font:700 .62rem ui-monospace,monospace; }
+  .novedades-motion { display:inline-flex; align-items:center; justify-content:center; min-height:2.75rem; gap:.4rem; padding:.45rem .65rem; border:1px solid rgb(var(--nova-purple) / .52); border-radius:.75rem; background:rgb(var(--nova-purple) / .07); color:rgb(var(--nova-text)); font-size:.7rem; font-weight:800; }
+  .novedades-motion svg { color:rgb(var(--nova-purple)); }
+  .novedades-motion:disabled { opacity:.75; cursor:default; }
+  .novedades-arrow:focus-visible,.novedades-selector:focus-visible,.novedades-motion:focus-visible,.novedades-stage:focus-visible { outline:2px solid rgb(var(--nova-blue)); outline-offset:3px; }
+  @media(prefers-reduced-motion:no-preference) {
+    .novedades-visor[data-ready][data-motion="on"] .novedades-card { transition:transform .55s cubic-bezier(.2,.72,.2,1),opacity .42s ease,visibility 0s .55s; }
+    .novedades-visor[data-ready][data-motion="on"] .novedades-card[data-position="current"], .novedades-visor[data-ready][data-motion="on"] .novedades-card[data-position="previous"], .novedades-visor[data-ready][data-motion="on"] .novedades-card[data-position="next"] { transition-delay:0s; }
+  }
+  @media(max-width:1023px) {
+    .novedades-controls { grid-template-columns:1fr auto; }
+    .novedades-selectors { grid-column:1 / -1; grid-row:1; }
+    .novedades-stepper { grid-row:2; }
+    .novedades-motion { grid-row:2; }
+    .novedades-visor[data-ready] .novedades-track { grid-template-columns:minmax(0,min(88%,43rem)); }
+  }
+  @media(max-width:639px) {
+    .novedades-visor[data-ready] { border-radius:1.2rem; padding:.6rem; }
+    .novedades-console-top { padding:.25rem .15rem .55rem; }
+    .novedades-console-label { font-size:.64rem; letter-spacing:.03em; }
+    .novedades-arrow--top { display:grid !important; }
+    .novedades-top-actions { gap:.25rem; }
+    .novedades-console-instruction { order:3; flex:1 0 100%; text-align:left; font-size:.68rem; }
+    .novedades-visor[data-ready] .novedades-track { grid-template-columns:minmax(0,min(94%,24rem)); }
+    .novedades-visor[data-ready] .novedades-card { grid-template-columns:1fr; border-radius:1rem; }
+    .novedades-visor[data-ready] .novedades-card[data-position="previous"] { transform:translate3d(-23%,2%,-50px) rotateY(12deg) scale(.86); }
+    .novedades-visor[data-ready] .novedades-card[data-position="next"] { transform:translate3d(23%,2%,-50px) rotateY(-12deg) scale(.86); }
+    .novedades-visor[data-ready] .novedades-photo { border-radius:1rem 1rem 0 0; }
+    .novedades-visor[data-ready] .novedades-content { padding:.9rem; gap:.6rem; }
+    .novedades-visor[data-ready] .novedades-photo img { max-height:17.5rem; }
+    .novedades-selectors { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .novedades-selector { min-height:3rem; padding:.3rem .4rem; }
+    .novedades-thumb { width:2.2rem; height:2.2rem; }
+    .novedades-selector-label { font-size:.69rem; }
+    .novedades-visor[data-ready] .novedades-stage { padding:.4rem .05rem .65rem; }
+  }
+</style>
+
+<script>
+  class NovedadesVisor extends HTMLElement {
+    private listeners?: AbortController;
+    connectedCallback() {
+      if (this.listeners) return;
+      const cards = Array.from(this.querySelectorAll<HTMLElement>('[data-novedad-card]'));
+      const selects = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-visor-select]'));
+      const stage = this.querySelector<HTMLElement>('[data-visor-stage]');
+      const prev = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-visor-prev]'));
+      const next = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-visor-next]'));
+      const motion = this.querySelector<HTMLButtonElement>('[data-visor-motion]');
+      const status = this.querySelector<HTMLElement>('[data-visor-status]');
+      const position = this.querySelector<HTMLElement>('[data-visor-position]');
+      if (cards.length < 2 || selects.length !== cards.length || !stage || !prev.length || !next.length || !motion || !status || !position) return;
+      this.listeners = new AbortController();
+      const {signal} = this.listeners;
+      const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0;
+      let animate = !preference.matches;
+      let touchStart: {id:number,x:number,y:number}|null = null;
+      let suppressClick = 0;
+      const setMotion = (enabled:boolean) => {
+        animate = enabled && !preference.matches;
+        this.dataset.motion = animate ? 'on' : 'off';
+        motion.setAttribute('aria-pressed', String(animate));
+        motion.disabled = preference.matches;
+        const span = motion.querySelector('span');
+        if (span) span.textContent = preference.matches ? 'Movimiento reducido' : animate ? 'Movimiento suave' : 'Movimiento sin transición';
+      };
+      const show = (target:number, announce=true, focusCard=false) => {
+        index = (target + cards.length) % cards.length;
+        const previous = (index + cards.length - 1) % cards.length, following = (index + 1) % cards.length;
+        cards.forEach((card, i) => {
+          card.dataset.position = i===index ? 'current' : i===previous ? 'previous' : i===following ? 'next' : 'hidden';
+          card.inert = i !== index;
+          if (i===index) card.removeAttribute('aria-hidden'); else card.setAttribute('aria-hidden','true');
+        });
+        selects.forEach((button,i) => button.setAttribute('aria-pressed',String(i===index)));
+        position.textContent = String(index+1).padStart(2,'0');
+        if (announce) status.textContent = `Novedad ${index+1} de ${cards.length}: ${cards[index].dataset.visorName}`;
+        if (focusCard) cards[index].focus({preventScroll:true});
+      };
+      this.dataset.ready = '';
+      this.querySelectorAll<HTMLElement>('[data-visor-controls]').forEach(el => {el.hidden = false;});
+      setMotion(animate);
+      show(0,false);
+      const recenter = (event:MouseEvent) => {
+        if (event.detail && window.matchMedia('(max-width:639px)').matches) stage.scrollIntoView({block:'start',behavior:animate?'smooth':'instant'});
+      };
+      prev.forEach(button=>button.addEventListener('click',(event)=>{show(index-1);if(!button.classList.contains('novedades-arrow--top')) recenter(event);},{signal}));
+      next.forEach(button=>button.addEventListener('click',(event)=>{show(index+1);if(!button.classList.contains('novedades-arrow--top')) recenter(event);},{signal}));
+      selects.forEach((button,i)=>button.addEventListener('click',(event)=>{show(i);recenter(event);},{signal}));
+      motion.addEventListener('click',()=>setMotion(!animate),{signal});
+      preference.addEventListener('change',()=>setMotion(!preference.matches),{signal});
+      this.addEventListener('keydown',(event)=>{
+        if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+        if (event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+        event.preventDefault();
+        const activeInside = cards[index].contains(document.activeElement);
+        const selectorFocused = selects.includes(document.activeElement as HTMLButtonElement);
+        show(index + (event.key==='ArrowRight'?1:-1),true,activeInside);
+        if (selectorFocused) selects[index].focus({preventScroll:true});
+      },{signal});
+      stage.addEventListener('pointerdown',(event)=>{
+        if (event.pointerType!=='touch' && event.pointerType!=='pen') return;
+        touchStart = {id:event.pointerId,x:event.clientX,y:event.clientY};
+      },{signal,passive:true});
+      stage.addEventListener('pointerup',(event)=>{
+        if (!touchStart || touchStart.id!==event.pointerId) return;
+        const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;
+        touchStart=null;
+        if (Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25) {
+          suppressClick=Date.now()+450;
+          show(index + (dx<0?1:-1));
+        }
+      },{signal,passive:true});
+      stage.addEventListener('pointercancel',()=>{touchStart=null;},{signal,passive:true});
+      stage.addEventListener('click',(event)=>{if(Date.now()<suppressClick){event.preventDefault();event.stopPropagation();}},{signal,capture:true});
+    }
+    disconnectedCallback() { this.listeners?.abort();this.listeners=undefined; }
+  }
+  if (!customElements.get('novedades-visor')) customElements.define('novedades-visor', NovedadesVisor);
+</script>
