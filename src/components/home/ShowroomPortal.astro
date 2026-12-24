@@ -1,0 +1,44 @@
+<div class="showroom-portal" aria-hidden="true">
+  <div class="portal-orbit portal-orbit--one"></div>
+  <div class="portal-orbit portal-orbit--two"></div>
+  <div class="portal-orbit portal-orbit--three"></div>
+  <div class="portal-entrance">
+    <div class="portal-cube" data-showroom-cube>
+      <div class="portal-face portal-face--front"><img src="/novixa-icon-2026.svg" width="220" height="220" alt="" decoding="async" /></div>
+      <div class="portal-face portal-face--back"><span>N</span></div>
+      <div class="portal-face portal-face--right"><span class="portal-circuit"></span><span>N</span></div>
+      <div class="portal-face portal-face--left"><span class="portal-circuit"></span><span>01</span></div>
+      <div class="portal-face portal-face--top"><span class="portal-circuit"></span><span>N</span></div>
+      <div class="portal-face portal-face--bottom"><span>N</span></div>
+    </div>
+  </div>
+  <div class="portal-floor"></div>
+  <span class="portal-dot portal-dot--one"></span><span class="portal-dot portal-dot--two"></span>
+</div>
+<style>
+  .showroom-portal { --cube-size:clamp(4.3rem,8vw,7rem); position:relative; flex:0 0 auto; width:clamp(6.5rem,12vw,11rem); aspect-ratio:1; perspective:710px; display:grid; place-items:center; isolation:isolate; }
+  .portal-entrance { width:var(--cube-size); height:var(--cube-size); position:relative; perspective:710px; }
+  .portal-cube { width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(calc(-18deg + var(--portal-scroll-x,0deg) + var(--portal-sensor-x,0deg))) rotateY(calc(-35deg + var(--portal-scroll-y,0deg) + var(--portal-sensor-y,0deg))) rotateZ(-5deg); }
+  .portal-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; backface-visibility:hidden; border:1px solid #a2edffba; border-radius:.18rem; color:#d1f6ff; background:linear-gradient(145deg,#224661,#101a35 55%,#48226e); box-shadow:inset 0 0 18px #64bfff55; font:900 clamp(1.15rem,4vw,2.1rem) Montserrat,sans-serif; }
+  .portal-face--front { transform:translateZ(calc(var(--cube-size) / 2)); background:#061125; }
+  .portal-face--front img { width:90%;height:90%;object-fit:contain;mix-blend-mode:screen; }
+  .portal-face--back { transform:rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+  .portal-face--right { transform:rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); background:linear-gradient(135deg,#24506a,#1b2472 65%,#552595); }
+  .portal-face--left { transform:rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+  .portal-face--top { transform:rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); background:linear-gradient(135deg,#2d7a8e,#334396 65%,#7a3bac); }
+  .portal-face--bottom { transform:rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+  .portal-circuit { position:absolute; inset:10%; border:1px solid #98e6ff7d; background:linear-gradient(90deg,#95dfff25 1px,transparent 1px),linear-gradient(#95dfff25 1px,transparent 1px); background-size:14px 14px; }
+  .portal-face span:not(.portal-circuit) { position:relative; text-shadow:0 0 14px #88d9ff; opacity:.78; }
+  .portal-orbit { position:absolute; pointer-events:none; left:2%; top:9%; width:96%;height:82%; border:1px solid #6edfff99; border-radius:50%; box-shadow:0 0 20px #37c2ff39; }
+  .portal-orbit--one { transform:rotate(-24deg) rotateX(38deg); }
+  .portal-orbit--two { border-color:#a57bff9c; transform:rotate(37deg) rotateY(46deg); }
+  .portal-orbit--three { left:13%;top:1%;width:74%;height:98%;border-color:#8be0ff42;transform:rotate(-12deg); }
+  .portal-floor { position:absolute; z-index:-1; left:12%;right:12%;bottom:1%;height:24%; border-radius:50%; background:radial-gradient(ellipse,#39a8f168,transparent 62%); transform:rotateX(45deg); }
+  .portal-dot { position:absolute; width:.39rem;height:.39rem;border-radius:50%; background:#90e8ff;box-shadow:0 0 12px #70dbff; }
+  .portal-dot--one { left:6%;top:62%; }.portal-dot--two { right:11%;top:21%; background:#bc86ff;box-shadow:0 0 12px #bc86ff; }
+  @media(prefers-reduced-motion:no-preference) {
+    .portal-entrance { animation:portal-materialize .85s cubic-bezier(.18,.75,.25,1) both; }
+    @keyframes portal-materialize { from {opacity:.55;transform:translateY(12px) scale(.72) rotate(-15deg)} to {opacity:1;transform:none} }
+  }
+  @media(max-width:639px) { .showroom-portal { --cube-size:3.6rem;width:5.6rem; } .portal-face { font-size:1.1rem; } }
+</style>

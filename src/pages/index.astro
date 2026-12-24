@@ -9,6 +9,7 @@ import SupportPromo from '@/components/home/SupportPromo.astro';
 import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
 import MisteriosNovixa from '@/components/home/MisteriosNovixa.astro';
 import FutureProductShowcase from '@/components/home/FutureProductShowcase.astro';
+import ShowroomPortal from '@/components/home/ShowroomPortal.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift, ArrowDownRight, ArrowUpRight, Grid2X2, Sparkles, Clapperboard, Code2 } from 'lucide-astro';
@@ -46,7 +47,7 @@ const valueProps = [
   path="/"
 >
   <!-- HERO -->
-  <section class="nova-hero relative isolate overflow-hidden bg-brand-gradient-radial">
+  <section class="nova-hero relative isolate overflow-hidden bg-brand-gradient-radial" data-showroom-hero>
     <div class="navidad-decor" aria-hidden="true">
       <img class="navidad-pino navidad-pino--left" src="/seasonal/novixa-navidad-pino.svg" alt="" width="330" height="220" />
       <img class="navidad-pino navidad-pino--right" src="/seasonal/novixa-navidad-pino.svg" alt="" width="330" height="220" />
@@ -84,7 +85,7 @@ const valueProps = [
         <circle cx="222" cy="62" r="2" />
       </g>
     </svg>
-    <div class="nova-hero-layout container-app relative grid items-center gap-6 py-7 sm:gap-9 sm:py-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-9 lg:py-14">
+    <div class="nova-hero-layout container-app relative grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[.88fr_1.12fr] lg:gap-10 lg:py-12">
       <div class="nova-hero-copy flex min-w-0 flex-col items-start gap-3.5 sm:gap-5">
       <div class="navidad-saludo">
         <Gift class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -94,7 +95,14 @@ const valueProps = [
         Envíos a toda Colombia
       </span>
 
-      <div class="nova-editorial-kicker" aria-hidden="true"><span></span> EXPERIENCIA NOVIXA <span class="nova-kicker-divider"></span> 01 / INICIO</div>
+      <div class="showroom-identity">
+        <ShowroomPortal />
+        <div class="min-w-0">
+          <div class="showroom-serial">NOVIXA / EXPERIENCE <span>01</span></div>
+          <p class="showroom-name">Showroom tecnológico</p>
+          <p class="showroom-hint">Explora una nueva perspectiva</p>
+        </div>
+      </div>
       <h1 class="nova-hero-title max-w-3xl font-heading font-black text-foreground">
         Tecnología que te conecta
         <span class="block text-gradient-brand">al alcance de todos</span>
@@ -130,6 +138,7 @@ const valueProps = [
     </div>
   </section>
 
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">01</span><span>MÓDULO / RUTA DE ENTREGA</span><i></i><span class="showroom-separator-node">✦</span></div>
   <!-- Ruta de entrega NOVIXA -->
   <section id="ruta-pedido" data-future-reveal class="container-app py-5 sm:py-8" aria-labelledby="ruta-pedido-title">
     <div class="delivery-route">
@@ -161,6 +170,7 @@ const valueProps = [
     </div>
   </section>
 
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">02</span><span>MÓDULO / CATÁLOGO</span><i></i><span class="showroom-separator-node">✦</span></div>
   <!-- GRID DE PRODUCTOS -->
   <section id="productos" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
     <div class="container-app">
@@ -190,12 +200,16 @@ const valueProps = [
     </div>
   </section>
 
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">03</span><span>MÓDULO / NOVEDADES</span><i></i><span class="showroom-separator-node">✦</span></div>
   <NovedadesCards />
 
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">04</span><span>MÓDULO / MISTERIOS</span><i></i><span class="showroom-separator-node">✦</span></div>
   <MisteriosNovixa />
 
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">05</span><span>MÓDULO / SOPORTE</span><i></i><span class="showroom-separator-node">✦</span></div>
   <SupportPromo />
 
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">06</span><span>MÓDULO / CATEGORÍAS</span><i></i><span class="showroom-separator-node">✦</span></div>
   <!-- CATEGORÍAS -->
   <section id="categorias" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-9 sm:py-14">
     <div class="container-app">
@@ -309,10 +323,10 @@ const valueProps = [
   }
   .navidad-pino {
     position: absolute;
-    width: clamp(8.5rem, 22vw, 21rem);
+    width: clamp(8.5rem, 18vw, 17rem);
     height: auto;
     top: -1px;
-    opacity: .92;
+    opacity: .7;
   }
   .navidad-pino--left { left: 0; }
   .navidad-pino--right { right: 0; transform: scaleX(-1); }
@@ -358,11 +372,23 @@ const valueProps = [
   .tower-banner { background: radial-gradient(ellipse at 86% 24%, #3c275f, #1c1737 55%, #11162b 100%); }
   .nova-hero {
     background:
-      radial-gradient(ellipse at 83% 40%, rgb(var(--nova-blue) / .16), transparent 50%),
-      radial-gradient(ellipse at 57% 92%, rgb(var(--nova-purple) / .18), transparent 52%),
+      radial-gradient(ellipse at 85% 28%, rgb(var(--nova-blue) / .21), transparent 52%),
+      radial-gradient(ellipse at 55% 85%, rgb(var(--nova-purple) / .24), transparent 58%),
       rgb(var(--nova-bg));
   }
-  .nova-hero-title { font-size:clamp(2.05rem,4.5vw,4.85rem); line-height:.99; letter-spacing:-.06em; }
+  .nova-hero-title { font-size:clamp(2.15rem,4.6vw,4.9rem); line-height:.98; letter-spacing:-.064em; }
+  .showroom-identity { display:flex; align-items:center; gap:clamp(.55rem,1.7vw,1.2rem); margin-block:-.4rem -.2rem; }
+  .showroom-serial { display:flex; align-items:center; gap:.4rem; color:rgb(var(--nova-blue)); font:700 .68rem ui-monospace,monospace; letter-spacing:.065em; }
+  .showroom-serial span { color:rgb(var(--nova-muted)); border-left:1px solid rgb(var(--nova-border)); padding-left:.4rem; }
+  .showroom-name { color:rgb(var(--nova-text)); font-weight:800; font-size:clamp(.95rem,1.8vw,1.35rem); line-height:1.12; margin-top:.35rem; letter-spacing:-.02em; }
+  .showroom-hint { color:rgb(var(--nova-muted)); font-size:.72rem; line-height:1.3; margin-top:.3rem; }
+  .showroom-separator { display:flex; align-items:center; gap:.65rem; min-height:2rem; color:rgb(var(--nova-muted)); font:700 .67rem ui-monospace,monospace; letter-spacing:.08em; padding-top:.3rem; }
+  .showroom-separator-index { display:grid;place-items:center; width:1.9rem;height:1.45rem;border-radius:.35rem; color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .09); border:1px solid rgb(var(--nova-blue) / .35); }
+  .showroom-separator i { flex:1; min-width:0; height:1px; position:relative; overflow:hidden; background:linear-gradient(90deg,rgb(var(--nova-blue) / .45),rgb(var(--nova-purple) / .25),transparent); }
+  .showroom-separator i::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgb(var(--nova-blue)),rgb(var(--nova-purple)),transparent); width:25%; transform:translateX(-100%); opacity:0; }
+  .showroom-separator-node { color:rgb(var(--nova-blue)); font-size:1rem; }
+  @media(prefers-reduced-motion:no-preference){.showroom-separator[data-future-entered] i::after{animation:showroom-lightpass .8s ease-out both;}@keyframes showroom-lightpass{0%{opacity:0;transform:translateX(-100%)}30%{opacity:.9}100%{opacity:0;transform:translateX(400%)}}}
+  @media(max-width:639px){.showroom-identity{margin-block:-.15rem;gap:.6rem;}.showroom-serial{font-size:.59rem;}.showroom-name{font-size:.95rem;}.showroom-hint{font-size:.66rem;}.showroom-separator{font-size:.58rem;gap:.45rem;}}
   .nova-editorial-kicker { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; color:rgb(var(--nova-muted)); font:700 .67rem ui-monospace,monospace; letter-spacing:.075em; }
   .nova-editorial-kicker>span:first-child { width:1.6rem; height:2px; background:linear-gradient(90deg,rgb(var(--nova-blue)),rgb(var(--nova-purple))); }
   .nova-kicker-divider { width:.25rem;height:.25rem;border-radius:50%;background:rgb(var(--nova-blue)); }
@@ -610,5 +636,31 @@ const valueProps = [
     }, { threshold: 0.12 });
     document.querySelectorAll('[data-future-reveal]').forEach((section) => revealObserver.observe(section));
     motionPreference.addEventListener('change', (event) => { if (event.matches) revealObserver.disconnect(); });
+  }
+</script>
+
+<script>
+  const showroomHero = document.querySelector<HTMLElement>('[data-showroom-hero]');
+  const showroomCube = showroomHero?.querySelector<HTMLElement>('[data-showroom-cube]');
+  const showroomMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let showroomFrame = 0;
+  if (showroomHero && showroomCube) {
+    const updateShowroom = () => {
+      showroomFrame = 0;
+      if (showroomMotion.matches) {
+        showroomCube.style.removeProperty('--portal-scroll-x');
+        showroomCube.style.removeProperty('--portal-scroll-y');
+        return;
+      }
+      const rect = showroomHero.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight) return;
+      const progress = Math.max(0,Math.min(1,-rect.top / Math.max(rect.height,1)));
+      showroomCube.style.setProperty('--portal-scroll-x',`${(progress * 16).toFixed(2)}deg`);
+      showroomCube.style.setProperty('--portal-scroll-y',`${(progress * 56).toFixed(2)}deg`);
+    };
+    const scheduleShowroom = () => { if (!showroomFrame) showroomFrame = requestAnimationFrame(updateShowroom); };
+    window.addEventListener('scroll',scheduleShowroom,{passive:true});
+    showroomMotion.addEventListener('change',scheduleShowroom);
+    scheduleShowroom();
   }
 </script>

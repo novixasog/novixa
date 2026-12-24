@@ -19,14 +19,20 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
         <div class="future-image">
           <img
             src="/products/responsive/dron-novixa-647.webp"
-            srcset="/products/responsive/dron-novixa-384.webp 384w, /products/responsive/dron-novixa-544.webp 544w, /products/responsive/dron-novixa-647.webp 647w"
-            sizes="(min-width: 1280px) 56vw, (min-width: 1024px) 54vw, calc(100vw - 40px)"
             width="647"
             height="431"
             alt="Fotografía del Dron NOVIXA con cámara HD, control remoto con pantalla y diseño plegable."
             decoding="async"
             fetchpriority="high"
           />
+        </div>
+        <div class="future-native-detail future-native-detail--control">
+          <div class="future-detail-copy"><span>02 / DETALLE REAL</span><strong>Control con pantalla</strong><p>Encuadre de la fotografía original, sin ampliar píxeles.</p></div>
+          <div class="future-crop future-crop--control"><img src="/products/responsive/dron-novixa-647.webp" width="647" height="431" alt="Detalle real del control remoto con pantalla del dron" decoding="async" /></div>
+        </div>
+        <div class="future-native-detail future-native-detail--plegado">
+          <div class="future-detail-copy"><span>03 / DETALLE REAL</span><strong>Diseño plegable</strong><p>Encuadre de la fotografía original, sin ampliar píxeles.</p></div>
+          <div class="future-crop future-crop--plegado"><img src="/products/responsive/dron-novixa-647.webp" width="647" height="431" alt="Detalle real del dron plegado" decoding="async" /></div>
         </div>
         <div class="future-view-shade" aria-hidden="true"></div>
         <div class="future-target future-target--tl" aria-hidden="true"></div>
@@ -58,7 +64,10 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
       <button type="button" class="future-depth-toggle" aria-pressed="false" data-depth-toggle>
         <Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /> <span data-depth-label>Activar profundidad 3D</span>
       </button>
-      <p class="future-detail" data-depth-status aria-live="polite">Vistas de una foto real. Sin rotación 360°.</p>
+      <button type="button" class="future-depth-toggle future-sensor-toggle" aria-pressed="false" data-sensor-toggle>
+        <Radio class="h-4 w-4 shrink-0" aria-hidden="true" /> <span data-sensor-label>Mover al inclinar el celular</span>
+      </button>
+      <p class="future-detail" data-depth-status aria-live="polite">Vistas de una foto real, sin rotación 360°. Sensor opcional; no guarda ni envía datos.</p>
     </div>
   </fieldset>
 </figure>
@@ -67,14 +76,25 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
   const viewer = document.querySelector<HTMLElement>('[data-future-viewer]');
   const stage = viewer?.querySelector<HTMLElement>('.future-stage');
   const toggle = viewer?.querySelector<HTMLButtonElement>('[data-depth-toggle]');
+  const sensorToggle = viewer?.querySelector<HTMLButtonElement>('[data-sensor-toggle]');
   const status = viewer?.querySelector<HTMLElement>('[data-depth-status]');
   const label = viewer?.querySelector<HTMLElement>('[data-depth-label]');
-  if (viewer && stage && toggle && status && label) {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sensorLabel = viewer?.querySelector<HTMLElement>('[data-sensor-label]');
+  const showroomCube = document.querySelector<HTMLElement>('[data-showroom-cube]');
+  if (viewer && stage && toggle && sensorToggle && status && label && sensorLabel) {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = false;
+    let sensorActive = false;
+    let askingPermission = false;
+    let sensorTimeout = 0;
+    let origin: { beta: number; gamma: number } | null = null;
+    let filteredX = 0;
+    let filteredY = 0;
     let frame = 0;
     let pointerX = 0;
     let pointerY = 0;
+    const baseStatus = 'Vistas de una foto real, sin rotación 360°. Sensor opcional; no guarda ni envía datos.';
+    const clamp = (n: number) => Math.max(-1, Math.min(1, n));
     const reset = () => {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
@@ -82,73 +102,153 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
       stage.style.removeProperty('--tilt-y');
       viewer.style.removeProperty('--depth-shift-x');
       viewer.style.removeProperty('--depth-shift-y');
+      showroomCube?.style.removeProperty('--portal-sensor-x');
+      showroomCube?.style.removeProperty('--portal-sensor-y');
     };
-    const setActive = (next: boolean) => {
-      active = next && !reducedMotion.matches;
-      viewer.toggleAttribute('data-depth-active', active);
-      toggle.setAttribute('aria-pressed', String(active));
-      toggle.disabled = reducedMotion.matches;
-      label.textContent = reducedMotion.matches ? 'Movimiento reducido activo' : active ? 'Desactivar profundidad 3D' : 'Activar profundidad 3D';
-      status.textContent = active ? 'Mueve el puntero o el dedo sobre el visor. Es profundidad visual, no una rotación 360°.' : 'Vistas de una foto real. Sin rotación 360°.';
-      if (!active) reset();
-    };
-    toggle.addEventListener('click', () => setActive(!active));
-    reducedMotion.addEventListener('change', () => setActive(false));
-    setActive(false);
-    const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-    stage.addEventListener('pointermove', (event) => {
-      if (!active) return;
-      if (event.pointerType === 'touch' && event.pressure === 0) return;
-      const rect = stage.getBoundingClientRect();
-      pointerX = clamp((event.clientX - rect.left) / rect.width * 2 - 1);
-      pointerY = clamp((event.clientY - rect.top) / rect.height * 2 - 1);
+    const queueMotion = (x: number, y: number, fromSensor: boolean) => {
+      pointerX = clamp(x); pointerY = clamp(y);
       if (!frame) frame = requestAnimationFrame(() => {
         stage.style.setProperty('--tilt-x', `${(-pointerY * 4).toFixed(2)}deg`);
         stage.style.setProperty('--tilt-y', `${(pointerX * 5).toFixed(2)}deg`);
         viewer.style.setProperty('--depth-shift-x', `${(pointerX * -9).toFixed(1)}px`);
         viewer.style.setProperty('--depth-shift-y', `${(pointerY * -6).toFixed(1)}px`);
+        if (fromSensor) {
+          showroomCube?.style.setProperty('--portal-sensor-x', `${(-pointerY * 5).toFixed(2)}deg`);
+          showroomCube?.style.setProperty('--portal-sensor-y', `${(pointerX * 7).toFixed(2)}deg`);
+        }
         frame = 0;
       });
+    };
+    const shortestAngle = (value: number, baseline: number) => ((value - baseline + 540) % 360) - 180;
+    const handleOrientation = (event: DeviceOrientationEvent) => {
+      if (!sensorActive || !active || event.beta === null || event.gamma === null || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
+      if (sensorTimeout) { window.clearTimeout(sensorTimeout); sensorTimeout = 0; }
+      if (!origin) { origin = {beta:event.beta, gamma:event.gamma}; filteredX = 0; filteredY = 0; return; }
+      const x = clamp(shortestAngle(event.gamma, origin.gamma) / 18);
+      const y = clamp(shortestAngle(event.beta, origin.beta) / 18);
+      filteredX = .77 * filteredX + .23 * x;
+      filteredY = .77 * filteredY + .23 * y;
+      queueMotion(filteredX, filteredY, true);
+    };
+    const stopSensor = () => {
+      window.removeEventListener('deviceorientation', handleOrientation);
+      if (sensorTimeout) window.clearTimeout(sensorTimeout);
+      sensorTimeout = 0;
+      sensorActive = false; origin = null; filteredX = 0; filteredY = 0;
+      sensorToggle.setAttribute('aria-pressed','false');
+      sensorLabel.textContent = 'Mover al inclinar el celular';
+      reset();
+    };
+    const setActive = (next: boolean) => {
+      active = next && !preference.matches;
+      if (!active) stopSensor();
+      viewer.toggleAttribute('data-depth-active', active);
+      toggle.setAttribute('aria-pressed', String(active));
+      toggle.disabled = preference.matches;
+      sensorToggle.disabled = preference.matches || askingPermission;
+      label.textContent = preference.matches ? 'Movimiento reducido activo' : active ? 'Desactivar profundidad 3D' : 'Activar profundidad 3D';
+      status.textContent = active ? 'Mueve el puntero o el dedo sobre el visor. Profundidad visual, no una rotación 360°.' : baseStatus;
+      if (!active) reset();
+    };
+    const sensorFallback = (message: string) => {
+      stopSensor();
+      setActive(!preference.matches);
+      status.textContent = `${message} Puedes usar el dedo o el puntero.`;
+    };
+    toggle.addEventListener('click', () => setActive(!active));
+    sensorToggle.addEventListener('click', async () => {
+      if (askingPermission || preference.matches) return;
+      if (sensorActive) {
+        stopSensor();
+        setActive(true);
+        return;
+      }
+      const Orientation = window.DeviceOrientationEvent as (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }) | undefined;
+      if (!Orientation) { sensorFallback('El sensor no está disponible en este dispositivo.'); return; }
+      askingPermission = true;
+      sensorToggle.disabled = true;
+      try {
+        if (typeof Orientation.requestPermission === 'function') {
+          // Only invoked from this explicit user gesture (iOS permission).
+          const permission = await Orientation.requestPermission();
+          if (permission !== 'granted') { sensorFallback('No se concedió el permiso de movimiento.'); return; }
+        }
+        if (preference.matches || document.hidden) { setActive(false); return; }
+        setActive(true);
+        sensorActive = true;
+        origin = null; filteredX = 0; filteredY = 0;
+        sensorToggle.setAttribute('aria-pressed','true');
+        sensorLabel.textContent = 'Detener inclinación';
+        status.textContent = 'Inclina suavemente el celular. El movimiento se procesa sólo en este dispositivo; no se guarda ni se envía.';
+        window.addEventListener('deviceorientation',handleOrientation,{passive:true});
+        sensorTimeout = window.setTimeout(() => sensorFallback('No se recibieron datos del sensor.'), 3000);
+      } catch {
+        sensorFallback('No fue posible activar el sensor de movimiento.');
+      } finally {
+        askingPermission = false;
+        sensorToggle.disabled = preference.matches;
+      }
     });
-    stage.addEventListener('pointerleave', reset);
-    stage.addEventListener('pointerup', reset);
-    stage.addEventListener('pointercancel', reset);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+    preference.addEventListener('change', () => setActive(false));
+    setActive(false);
+    stage.addEventListener('pointermove', (event) => {
+      if (!active || sensorActive) return;
+      if (event.pointerType === 'touch' && event.pressure === 0) return;
+      const rect = stage.getBoundingClientRect();
+      queueMotion((event.clientX - rect.left) / rect.width * 2 - 1, (event.clientY - rect.top) / rect.height * 2 - 1, false);
+    });
+    const resetPointer = () => { if (!sensorActive) reset(); };
+    stage.addEventListener('pointerleave', resetPointer);
+    stage.addEventListener('pointerup', resetPointer);
+    stage.addEventListener('pointercancel', resetPointer);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setActive(false); });
   }
 </script>
 
 <style>
   .future-product { width:100%; perspective:1250px; isolation:isolate; }
   .future-depth-world { position:absolute; z-index:-1; inset:0 0 17%; pointer-events:none; perspective:850px; }
-  .future-depth-plane { position:absolute; inset:.4rem .2rem .35rem .4rem; border:1px solid #7ed7ffbb; border-radius:1.5rem; transform-origin:50% 50%; background:linear-gradient(135deg,#18364f50,#5d2d9535); }
+  .future-depth-plane { position:absolute; inset:.4rem .2rem .35rem .4rem; border:1px solid #7ed7ffbb; border-radius:1.5rem; transform-origin:50% 50%; background:linear-gradient(135deg,#18364f22,#5d2d9514); }
   .future-depth-plane--one { transform:translate3d(calc(1.1rem + var(--depth-shift-x,0px)),calc(.85rem + var(--depth-shift-y,0px)),-30px) rotateY(-12deg) rotateZ(5.5deg); }
   .future-depth-plane--two { border-color:#b078ffb0; transform:translate3d(calc(-.75rem - var(--depth-shift-x,0px)),calc(1.1rem - var(--depth-shift-y,0px)),-50px) rotateY(10deg) rotateZ(-4deg); }
   .future-depth-orbit { position:absolute; left:6%; right:1%; bottom:-13%; height:36%; border:1px solid #4adeffaa; border-radius:50%; transform:rotateX(55deg) rotateZ(-10deg); box-shadow:0 0 32px #1c9ae579; }
   .future-console { position:relative; perspective:1050px; }
   .future-console { margin:0; padding:0; border:0; }
   .future-stage {
-    padding:clamp(.85rem,2vw,1.65rem);
-    color:white;
-    background:
-      linear-gradient(135deg,#152841 0%,#0a1224 28%,#050914 55%,#15112c 100%);
-    border:1px solid #426283;
-    border-radius:1.5rem 1.5rem .9rem .9rem;
-    box-shadow: 0 42px 75px -48px #19b8f8a6, inset 0 0 0 1px #73d8ff18;
+    padding:clamp(.35rem,1vw,.65rem);
+    color:rgb(var(--nova-text));
+    background:transparent;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
     transform: rotateX(calc(var(--base-tilt-x,0deg) + var(--tilt-x,0deg))) rotateY(calc(var(--base-tilt-y,0deg) + var(--tilt-y,0deg)));
     transform-origin:50% 48%; transform-style:preserve-3d; touch-action:pan-y;
   }
-  .future-stage::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:-1; background:radial-gradient(ellipse at 73% 18%,#29558255,transparent 40%), radial-gradient(ellipse at 20% 85%,#2661ab50,transparent 42%); }
+  .future-stage::after { content:''; position:absolute; inset:8% 4% 0; pointer-events:none; z-index:-1; background:radial-gradient(ellipse at 73% 18%,#29558250,transparent 45%), radial-gradient(ellipse at 20% 85%,#2661ab3b,transparent 44%); }
   .future-stage-grid { position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.35; background:linear-gradient(90deg, #7dc7f514 1px, transparent 1px),linear-gradient(#7dc7f514 1px,transparent 1px); background-size:34px 34px; mask-image:linear-gradient(#000,transparent 42%,#000); }
   .future-stage-type { position:absolute; top:-.15em; right:.08em; z-index:-1; font-size:clamp(5rem,15vw,14rem); font-weight:900; line-height:1; letter-spacing:-.095em; color:transparent; -webkit-text-stroke:1px #7e9cd350; pointer-events:none; }
   .future-stage-type span { display:inline-block; font-size:.28em; letter-spacing:0; vertical-align:top; padding-top:.5em; }
   .future-topline { position:relative; margin-bottom:.6rem; }
   .future-index,.future-mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.67rem; letter-spacing:.075em; font-weight:700; line-height:1.45; }
-  .future-index { display:inline-flex; align-items:center; gap:.45rem; color:#a1eaff; }
+  .future-index { display:inline-flex; align-items:center; gap:.45rem; color:rgb(var(--nova-blue)); }
   .future-index>span { width:.46rem;height:.46rem;background:#a3f4ff;border-radius:50%;box-shadow:0 0 16px #5be2ff; }
-  .future-mono { color:#b5c8dc; }
-  .future-view { position:relative; overflow:hidden; aspect-ratio:1.69; border-radius:1rem; background:#07101d; box-shadow: 0 0 0 1px #6889b140 inset; }
-  .future-image { position:absolute; inset:0; overflow:hidden; mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 96%,transparent 100%); }
-  .future-image img { width:100%; height:100%; object-fit:cover; object-position:center 38%; transform:scale(1.045); transform-origin:50% 50%; }
+  .future-mono { color:rgb(var(--nova-muted)); }
+  .future-view { position:relative; overflow:hidden; aspect-ratio:1.64; border-radius:1rem; background:radial-gradient(ellipse at 60% 42%,#10254b,#070c17 72%); clip-path:polygon(0 0,91% 0,100% 11%,100% 100%,9% 100%,0 89%); box-shadow:0 0 0 1px #76c9fc80 inset; }
+  .future-image { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%); }
+  .future-image img { width:min(100%,647px);height:auto;max-height:100%;object-fit:contain;clip-path:inset(2% 0 9% 0);transform:none; }
+  .future-native-detail { position:absolute; inset:0; display:none; align-items:center; justify-content:center; gap:clamp(.6rem,2vw,1.8rem); padding:1.4rem; background:radial-gradient(ellipse at 70% 40%,#234574,#0a1428 62%,#070c17); }
+  .future-detail-copy { min-width:0; max-width:12rem; color:#e8f6ff; }
+  .future-detail-copy span { font:700 .67rem ui-monospace,monospace; color:#8cecff; letter-spacing:.06em; }
+  .future-detail-copy strong { display:block; font-size:clamp(1.25rem,2.1vw,1.85rem); line-height:1.06; margin-top:.5rem; font-family:Montserrat,Inter,sans-serif; }
+  .future-detail-copy p { color:#c7d6e8; font-size:.74rem; line-height:1.4; margin-top:.55rem; }
+  .future-crop { position:relative; overflow:hidden; flex:0 1 auto; border-radius:.7rem; box-shadow:0 0 0 1px #94d9f753,0 16px 40px -20px #18b0ff85; background:#0d1b31; }
+  .future-crop img { position:absolute; display:block; max-width:none; height:auto; transform:none; filter:none; }
+  .future-crop--control { width:min(54%,280px); aspect-ratio:280/190; }
+  .future-crop--control img { width:231.0714%; left:-12.5%;top:-102.6316%; }
+  .future-crop--plegado { width:min(57%,320px); aspect-ratio:320/211; }
+  .future-crop--plegado img { width:202.1875%;left:-100%;top:-82.9384%; }
+  #dron-vista-control:checked ~ .future-stage .future-image,#dron-vista-plegado:checked ~ .future-stage .future-image { display:none; }
+  #dron-vista-control:checked ~ .future-stage .future-native-detail--control,#dron-vista-plegado:checked ~ .future-stage .future-native-detail--plegado { display:flex; }
   .future-view-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg,#05091480 0,transparent 17%,transparent 90%,#05091455); }
   .future-target { position:absolute; pointer-events:none; width:1.5rem; height:1.5rem; border-color:#a6ecff; }
   .future-target--tl { top:.55rem; left:.55rem; border-left:2px solid; border-top:2px solid; border-color:#a6ecff; }
@@ -159,14 +259,12 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
   .future-view-caption { position:absolute; left:.8rem; bottom:.75rem; background:#0a1424df; border-left:2px solid #89e8ff; border-radius:.35rem; padding:.45rem .6rem; color:#e2f7ff; font:700 .62rem ui-monospace,monospace; letter-spacing:.055em; }
   .future-view-caption>span { display:none; align-items:center; gap:.4rem; }
   #dron-vista-completo:checked ~ .future-stage .future-caption-completo,#dron-vista-control:checked ~ .future-stage .future-caption-control,#dron-vista-plegado:checked ~ .future-stage .future-caption-plegado { display:flex; }
-  #dron-vista-control:checked ~ .future-stage .future-image img { transform-origin:26% 70%; transform:translate(20%,-17%) scale(1.82); }
-  #dron-vista-plegado:checked ~ .future-stage .future-image img { transform-origin:79% 71%; transform:translate(-22%,-13%) scale(1.72); }
-  .future-info { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:.8rem; position:relative; padding-top:1rem; }
-  .future-product-title { color:white; font-weight:900; font-size:clamp(1.65rem,3.5vw,3.1rem); line-height:1; letter-spacing:-.055em; margin-top:.15rem; }
-  .future-title-dot { color:#8aeaff; }
-  .future-specs { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin-top:.6rem; color:#c4d3e7; font-size:.75rem; }
+  .future-info { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:.8rem; position:relative; padding:.7rem .25rem .25rem; border-bottom:1px solid rgb(var(--nova-blue) / .4); }
+  .future-product-title { color:rgb(var(--nova-text)); font-weight:900; font-size:clamp(1.65rem,3.5vw,3.1rem); line-height:1; letter-spacing:-.055em; margin-top:.15rem; }
+  .future-title-dot { color:rgb(var(--nova-blue)); }
+  .future-specs { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin-top:.6rem; color:rgb(var(--nova-muted)); font-size:.75rem; }
   .future-specs span { display:inline-flex; align-items:center; gap:.25rem; }
-  .future-specs svg { color:#a2dfff; }
+  .future-specs svg { color:rgb(var(--nova-blue)); }
   .future-action { border:1px solid #71bad6; background:linear-gradient(140deg,#1b4366,#25254d); box-shadow:0 10px 28px -20px #38d4f9; }
   .future-action:hover { background:#22547b; border-color:#b2f0ff; }
   .future-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin-top:.55rem; }
@@ -181,11 +279,13 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
   .future-depth-toggle svg { color:rgb(var(--nova-purple)); }
   .future-depth-toggle[aria-pressed="true"] { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .13); }
   .future-depth-toggle:disabled { opacity:.7; cursor:default; }
+  .future-sensor-toggle { border-color:rgb(var(--nova-blue) / .5); background:rgb(var(--nova-blue) / .07); }
+  .future-sensor-toggle svg { color:rgb(var(--nova-blue)); }
   .future-detail { font-size:.68rem; line-height:1.4; color:rgb(var(--nova-muted)); flex:1 1 10rem; }
   @media(min-width:768px) { .future-stage { --base-tilt-x:1.5deg; --base-tilt-y:-6deg; } }
   @media(prefers-reduced-motion:reduce) { .future-stage { --base-tilt-x:0deg; --base-tilt-y:0deg; } }
   @media (prefers-reduced-motion:no-preference) {
-    .future-image img { transition:transform .55s cubic-bezier(.2,.7,.2,1),transform-origin .55s ease; }
+    .future-native-detail { animation:future-detail-in .28s ease-out both; } @keyframes future-detail-in { from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:none} }
     .future-tab,.future-action { transition:background .22s ease,border-color .22s ease; }
     .future-console { animation:future-stage-enter .65s cubic-bezier(.2,.7,.2,1) both; }
     .future-stage,.future-depth-plane { transition:transform .2s ease-out; }
@@ -194,12 +294,15 @@ import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucid
     @keyframes future-stage-enter { from {opacity:.85; transform:translateY(12px) scale(.985)} to {opacity:1;transform:none} }
   }
   @media(max-width:479px) {
-    .future-stage { padding:.7rem; border-radius:1rem 1rem .7rem .7rem; }
+    .future-stage { padding:.2rem; }
     .future-depth-plane--one { transform:translate3d(calc(.55rem + var(--depth-shift-x,0px)),calc(.6rem + var(--depth-shift-y,0px)),-30px) rotateZ(3deg); }
     .future-depth-plane--two { transform:translate3d(calc(-.25rem - var(--depth-shift-x,0px)),calc(.6rem - var(--depth-shift-y,0px)),-50px) rotateZ(-2deg); }
     .future-index,.future-mono { font-size:.57rem; letter-spacing:.025em; }
-    .future-view { aspect-ratio:1.82; border-radius:.75rem; }
-    .future-image img { object-position:center 32%; }
+    .future-view { aspect-ratio:1.64; border-radius:.75rem; }
+    .future-native-detail { padding:.75rem; }
+    .future-detail-copy { display:none; }
+    .future-crop--control { width:min(68%,255px); }
+    .future-crop--plegado { width:min(76%,300px); }
     .future-info { padding-top:.65rem; align-items:center; gap:.6rem; }
     .future-action { padding:.55rem .7rem; font-size:.76rem; }
     .future-product-title { font-size:1.55rem; }
