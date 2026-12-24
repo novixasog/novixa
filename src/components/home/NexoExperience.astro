@@ -191,14 +191,28 @@
   }
 </script>
 <style>
-  .nexo-section { width:100%; min-width:0; margin:0; scroll-margin-top:5rem; background:#05090d; }
+  .nexo-section {
+    width:100%; min-width:0; margin:clamp(1rem,3vw,2.5rem) auto;
+    padding:0 clamp(.85rem,4vw,2.5rem); scroll-margin-top:5rem;
+    background:transparent;
+  }
   .nexo-scene {
-    display:block; position:relative; isolation:isolate; width:100%; aspect-ratio:1280/732;
-    overflow:hidden; background:#05090d; border:0; padding:0; border-radius:0;
+    display:block; position:relative; isolation:isolate; width:100%; max-width:760px;
+    aspect-ratio:1040/732; margin:0 auto; overflow:hidden;
+    background:#05090d; border:1px solid #344653; padding:0; border-radius:14px;
+    box-shadow:0 22px 58px #0008,0 0 0 4px #101820,0 0 0 5px #62788733;
     cursor:pointer; touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent;
   }
   .nexo-scene:focus-visible { outline:2px solid #80c5d9; outline-offset:-4px; }
   .nexo-plane, .nexo-video, .nexo-poster, .nexo-feedback { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+  /* Crop the right-hand edge while preserving the full source coordinate system.
+     This keeps both animated eyes registered with the original video. */
+  .nexo-plane { width:123.076923%; right:auto; }
+  .nexo-scene::after {
+    content:""; position:absolute; inset:0; z-index:4; pointer-events:none; border-radius:inherit;
+    box-shadow:inset 0 0 22px #0008,inset 0 1px 0 #c8e5ed40,inset 0 -1px 0 #8dabb326;
+    background:linear-gradient(123deg,#d1ebf805 0%,transparent 22%,transparent 87%,#c5e7ff09);
+  }
   .nexo-video, .nexo-poster { object-fit:contain; user-select:none; }
   .nexo-video { opacity:0; }
   .nexo-scene[data-playing]:not([data-striking]) .nexo-idle { opacity:1; }
