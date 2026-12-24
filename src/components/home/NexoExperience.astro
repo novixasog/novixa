@@ -1,355 +1,223 @@
 ---
 ---
 <section id="nexo-novixa" class="nexo-section" aria-label="Experiencia interactiva NEXO de NOVIXA">
-  <button
-    type="button"
-    class="nexo-scene"
-    data-nexo
-    aria-label="NEXO, robot cinematográfico interactivo. Mueve el cursor o toca el visor para que siga tu mirada. Pulsa Enter o espacio para activar una aproximación visual."
-  >
+  <button type="button" class="nexo-scene" data-nexo aria-label="NEXO, robot cinematográfico interactivo. Mueve el cursor para que siga tu mirada. Toca o pulsa Enter o espacio para activar la escena de impacto ficticia.">
     <span class="nexo-plane" aria-hidden="true">
-      <span class="nexo-lean">
-        <span class="nexo-idle">
-          <img
-            src="/images/nexo-cinematic.webp"
-            alt=""
-            width="1672"
-            height="941"
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-          />
-          <span class="nexo-eye nexo-eye--left" data-nexo-eye>
-            <span class="nexo-lens"></span>
-          </span>
-          <span class="nexo-eye nexo-eye--right" data-nexo-eye>
-            <span class="nexo-lens"></span>
-          </span>
-        </span>
-      </span>
+      <img class="nexo-poster" src="/images/nexo-motion-poster.webp" alt="" width="1280" height="732" loading="lazy" draggable="false" />
+      <video class="nexo-video nexo-idle" data-idle muted playsinline loop preload="none" aria-hidden="true" src="/images/nexo-idle.mp4"></video>
+      <video class="nexo-video nexo-strike" data-strike muted playsinline preload="none" aria-hidden="true" src="/images/nexo-strike.mp4"></video>
+      <span class="nexo-eye" data-nexo-eye><span class="nexo-lens"></span></span>
+      <span class="nexo-eye" data-nexo-eye><span class="nexo-lens"></span></span>
     </span>
-    <span class="nexo-glass" aria-hidden="true"></span>
-    <span class="nexo-ripple" aria-hidden="true"></span>
+    <span class="nexo-feedback" aria-hidden="true"></span>
   </button>
 </section>
-
 <script>
+  // Coordinates sampled from the existing 24 fps footage, in source pixels.
+  // Red optical centers are tracked for each frame, rather than fixed to the poster.
+  const TRACKS = [[[590.0,178.9,197.0],[745.6,180.9,188.0]],[[590.4,179.6,186.0],[745.6,181.1,187.0]],[[590.4,179.6,186.0],[745.4,181.3,183.0]],[[590.4,179.6,186.0],[745.3,181.4,180.0]],[[590.4,179.6,186.0],[745.3,181.4,180.0]],[[590.4,179.6,186.0],[745.7,181.2,182.0]],[[590.1,179.5,189.0],[745.7,181.2,182.0]],[[590.1,179.5,189.0],[745.7,181.2,182.0]],[[590.1,179.4,189.0],[745.7,181.2,182.0]],[[590.0,179.3,189.0],[745.7,181.2,182.0]],[[589.5,178.9,189.0],[745.4,180.9,175.0]],[[589.6,178.7,186.0],[745.1,180.8,172.0]],[[589.4,178.2,184.0],[745.1,180.2,168.0]],[[589.6,177.8,184.0],[744.9,179.6,170.0]],[[589.4,177.2,181.0],[744.5,179.0,162.0]],[[589.7,176.7,177.0],[743.9,178.0,155.0]],[[589.5,176.5,162.0],[743.6,177.6,154.0]],[[589.4,175.4,159.0],[743.8,176.2,162.0]],[[589.6,174.5,154.0],[743.1,175.4,151.0]],[[590.0,173.5,161.0],[742.4,174.2,147.0]],[[589.9,172.9,155.0],[742.6,172.9,151.0]],[[590.0,171.8,161.0],[742.4,172.0,158.0]],[[589.8,170.2,166.0],[741.7,170.4,154.0]],[[590.0,168.9,167.0],[741.5,169.2,156.0]],[[590.1,167.8,172.0],[741.6,168.3,154.0]],[[590.3,166.9,174.0],[741.4,167.3,158.0]],[[590.7,166.0,171.0],[741.4,165.2,167.0]],[[590.6,164.5,171.0],[741.3,163.9,168.0]],[[590.6,163.3,171.0],[741.4,162.7,167.0]],[[590.7,162.2,174.0],[741.3,161.8,168.0]],[[590.2,160.3,171.0],[740.2,158.8,173.0]],[[590.4,158.9,173.0],[740.0,157.4,175.0]],[[590.5,158.0,171.0],[739.8,156.1,173.0]],[[590.4,156.7,176.0],[739.5,154.7,181.0]],[[591.2,156.0,170.0],[739.4,154.2,170.0]],[[591.3,154.9,173.0],[739.4,153.2,170.0]],[[591.2,154.1,173.0],[739.1,152.3,173.0]],[[591.1,153.1,178.0],[739.0,151.2,177.0]],[[591.6,152.6,170.0],[738.8,150.9,175.0]],[[591.8,151.8,169.0],[738.7,150.4,176.0]],[[591.7,151.2,170.0],[738.6,149.6,176.0]],[[591.7,150.6,173.0],[738.6,149.1,181.0]],[[591.0,150.3,179.0],[738.5,148.7,183.0]],[[591.0,149.7,181.0],[738.3,148.7,196.0]],[[591.2,149.4,181.0],[738.2,148.5,201.0]],[[591.2,149.4,181.0],[738.3,148.5,199.0]],[[591.2,149.4,181.0],[738.3,148.4,198.0]],[[591.7,149.6,181.0],[738.4,148.4,196.0]],[[592.0,149.7,181.0],[738.5,148.5,193.0]],[[592.6,150.5,169.0],[738.8,148.8,173.0]],[[593.0,151.1,169.0],[739.3,149.5,175.0]],[[593.4,151.6,166.0],[740.0,149.8,170.0]],[[593.4,152.0,181.0],[740.8,150.5,189.0]],[[594.3,153.1,163.0],[741.9,151.2,169.0]],[[595.4,154.3,177.0],[743.2,152.3,172.0]],[[596.5,155.6,161.0],[744.3,153.3,165.0]],[[597.4,156.4,179.0],[745.9,154.4,174.0]],[[599.0,158.4,161.0],[747.6,155.5,169.0]],[[600.6,160.1,166.0],[749.8,157.2,166.0]],[[602.8,162.0,159.0],[751.8,158.5,163.0]],[[604.1,163.5,158.0],[753.8,159.4,169.0]],[[606.0,165.9,150.0],[756.0,161.3,161.0]],[[608.2,168.1,149.0],[757.9,162.8,161.0]],[[609.8,169.8,146.0],[759.4,164.5,170.0]],[[611.8,171.4,152.0],[761.3,164.5,170.0]],[[613.5,172.7,146.0],[763.2,166.4,154.0]],[[615.3,173.8,150.0],[765.2,167.8,154.0]],[[616.5,174.9,151.0],[766.7,168.8,147.0]],[[617.9,175.6,168.0],[767.4,169.8,158.0]],[[618.4,176.8,161.0],[768.4,171.3,143.0]],[[619.0,177.4,173.0],[769.8,173.3,162.0]],[[619.9,178.6,178.0],[770.1,173.8,158.0]],[[620.4,178.8,189.0],[770.8,174.2,171.0]],[[620.0,180.0,173.0],[772.0,174.3,150.0]],[[620.2,180.3,175.0],[772.2,174.8,157.0]],[[620.3,180.7,181.0],[772.2,175.5,161.0]],[[620.5,180.9,189.0],[772.4,175.6,168.0]],[[619.8,181.7,175.0],[772.4,176.2,164.0]],[[619.3,182.2,169.0],[772.0,176.4,152.0]],[[618.8,182.4,163.0],[771.6,177.3,158.0]],[[618.0,182.7,170.0],[771.3,177.7,166.0]],[[617.5,183.4,162.0],[770.5,177.8,154.0]],[[616.5,183.4,162.0],[769.8,178.4,157.0]],[[615.4,183.6,164.0],[769.0,178.5,155.0]],[[614.0,183.5,170.0],[768.4,179.0,165.0]],[[612.6,183.8,159.0],[766.5,179.6,165.0]],[[610.8,183.9,159.0],[765.1,179.3,150.0]],[[609.4,183.8,162.0],[763.5,179.7,152.0]],[[607.2,183.6,164.0],[762.5,179.9,158.0]],[[605.8,183.8,159.0],[761.2,180.2,155.0]],[[603.6,183.8,147.0],[759.0,180.8,143.0]],[[601.9,183.5,148.0],[757.3,181.0,143.0]],[[600.7,183.5,152.0],[756.3,181.3,152.0]],[[599.7,183.4,149.0],[755.2,181.1,143.0]],[[599.2,183.9,146.0],[753.4,181.4,147.0]],[[598.2,183.9,146.0],[752.6,181.4,145.0]],[[597.1,183.6,147.0],[751.6,181.6,151.0]],[[596.3,183.6,147.0],[750.6,181.4,143.0]],[[595.3,183.5,146.0],[749.8,181.2,150.0]],[[594.9,183.2,146.0],[749.3,181.2,147.0]],[[594.1,182.8,150.0],[748.7,181.2,154.0]],[[593.3,182.6,148.0],[747.8,181.2,150.0]],[[592.7,182.6,150.0],[747.3,181.0,152.0]],[[592.1,182.6,148.0],[747.2,180.6,167.0]],[[591.3,182.0,152.0],[747.1,180.4,170.0]],[[591.0,182.2,148.0],[746.6,180.6,162.0]],[[590.7,182.3,146.0],[746.1,180.6,154.0]],[[590.2,181.7,150.0],[745.4,180.4,158.0]],[[590.2,181.7,150.0],[745.4,180.4,158.0]],[[590.3,181.8,150.0],[745.3,180.5,158.0]],[[590.3,181.8,150.0],[745.1,180.5,156.0]],[[590.3,181.8,150.0],[745.1,180.7,152.0]],[[590.3,181.9,147.0],[745.0,180.8,152.0]],[[590.3,181.9,147.0],[745.0,180.9,150.0]],[[590.3,181.9,147.0],[744.9,181.2,147.0]],[[590.2,181.8,150.0],[745.2,181.4,143.0]],[[590.5,181.8,150.0],[745.5,181.4,143.0]],[[590.9,182.0,146.0],[745.7,181.8,135.0]],[[591.3,182.3,147.0],[746.2,182.2,141.0]],[[592.4,182.7,145.0],[747.0,182.3,139.0]],[[593.4,183.1,145.0],[748.4,182.4,148.0]],[[594.0,183.2,141.0],[749.0,183.2,129.0]],[[594.4,183.3,146.0],[750.1,183.6,138.0]],[[595.0,183.4,149.0],[750.8,184.2,135.0]],[[595.2,183.6,159.0],[751.2,184.8,136.0]],[[596.3,184.4,149.0],[751.6,185.2,129.0]],[[597.2,185.1,156.0],[752.0,185.7,133.0]],[[597.6,185.3,156.0],[752.3,186.0,130.0]],[[597.8,185.2,156.0],[753.0,186.1,139.0]],[[597.8,185.2,156.0],[753.0,186.6,139.0]],[[597.8,185.2,156.0],[753.0,186.7,139.0]],[[597.5,185.4,156.0],[753.0,187.1,139.0]],[[596.9,185.2,154.0],[752.2,187.3,131.0]],[[596.0,185.3,153.0],[751.5,187.6,130.0]],[[595.1,185.3,154.0],[750.8,187.6,130.0]],[[594.1,185.5,150.0],[749.7,188.2,125.0]],[[593.7,185.7,157.0],[750.4,188.1,158.0]],[[591.5,185.9,145.0],[748.9,189.4,150.0]],[[591.1,186.4,145.0],[748.8,189.9,152.0]],[[590.7,186.9,151.0],[748.9,190.3,157.0]],[[590.2,187.1,146.0],[748.8,191.0,153.0]],[[590.4,187.7,141.0],[746.9,192.7,143.0]],[[589.9,188.0,142.0],[747.1,192.9,142.0]],[[589.8,188.5,145.0],[747.3,193.0,149.0]],[[588.6,188.8,139.0],[745.6,193.5,139.0]],[[586.5,188.9,141.0],[744.0,193.4,147.0]],[[584.7,188.4,141.0],[741.6,193.6,139.0]],[[582.2,188.2,143.0],[739.3,193.3,143.0]],[[579.5,187.6,143.0],[736.6,192.9,139.0]],[[577.0,187.0,139.0],[733.6,193.0,146.0]],[[574.2,186.6,135.0],[730.8,192.1,141.0]],[[571.3,185.9,138.0],[727.5,191.3,152.0]],[[568.2,185.6,135.0],[723.8,190.2,143.0]],[[564.3,185.3,136.0],[720.4,188.6,148.0]],[[560.1,184.8,138.0],[716.8,187.3,158.0]],[[556.7,184.7,139.0],[712.4,186.6,161.0]],[[552.8,185.0,137.0],[708.2,185.7,155.0]],[[549.1,185.0,138.0],[704.4,184.7,163.0]],[[544.7,185.3,140.0],[699.4,184.6,162.0]],[[540.7,186.0,141.0],[695.8,184.2,165.0]],[[538.7,186.7,139.0],[692.4,183.7,158.0]],[[562.0,187.1,146.0],[690.7,183.3,143.0]],[[580.7,187.7,151.0],[690.5,182.0,88.0]],[[607.0,187.8,158.0],[0,0,0]],[[613.5,187.5,150.0],[0,0,0]],[[618.4,187.2,153.0],[0,0,0]],[[603.6,186.8,146.0],[0,0,0]],[[582.0,186.2,155.0],[690.5,179.9,78.0]],[[559.2,185.6,150.0],[691.8,181.0,143.0]],[[543.6,184.1,163.0],[696.1,182.9,163.0]],[[554.7,182.9,166.0],[706.6,182.2,170.0]],[[567.7,181.9,170.0],[719.2,181.3,170.0]],[[582.5,181.9,170.0],[735.6,181.7,169.0]],[[598.3,182.2,165.0],[749.9,183.8,161.0]],[[611.9,183.1,175.0],[765.9,184.5,169.0]],[[623.3,185.4,165.0],[777.7,187.6,158.0]],[[630.5,188.0,157.0],[785.5,189.0,173.0]],[[634.6,191.0,163.0],[789.4,192.7,163.0]],[[635.9,193.7,165.0],[791.5,195.6,165.0]],[[634.9,197.9,167.0],[791.2,199.8,163.0]],[[633.7,201.9,158.0],[791.3,204.4,165.0]],[[634.3,207.7,163.0],[791.9,211.6,155.0]],[[633.4,210.9,161.0],[791.7,215.3,157.0]],[[628.2,213.0,166.0],[787.3,217.1,165.0]],[[616.1,215.2,169.0],[776.8,219.9,168.0]],[[602.5,217.8,159.0],[765.4,220.3,172.0]],[[591.7,219.0,163.0],[754.4,219.9,169.0]],[[583.4,218.1,166.0],[744.3,219.1,170.0]],[[575.7,216.3,172.0],[737.5,216.8,169.0]],[[573.2,215.5,158.0],[733.1,215.2,163.0]],[[570.2,214.0,159.0],[730.3,213.2,169.0]],[[568.5,212.4,146.0],[728.2,211.3,166.0]],[[567.2,210.7,150.0],[726.9,209.3,164.0]],[[567.0,208.9,147.0],[726.1,207.7,163.0]],[[567.0,207.5,151.0],[726.1,206.2,170.0]],[[567.2,206.0,147.0],[726.2,205.1,163.0]],[[569.1,204.9,164.0],[726.9,203.5,163.0]],[[569.6,203.0,153.0],[728.1,202.0,162.0]],[[570.3,200.9,162.0],[729.2,200.5,170.0]],[[571.7,199.4,158.0],[730.2,199.3,166.0]],[[576.5,198.0,158.0],[731.1,197.0,149.0]],[[577.5,197.2,144.0],[732.2,195.4,152.0]],[[577.7,195.0,150.0],[733.1,194.0,167.0]],[[578.1,193.2,143.0],[733.8,192.0,158.0]],[[579.6,192.1,146.0],[734.3,190.4,157.0]],[[580.5,190.6,147.0],[734.8,188.5,154.0]],[[580.5,188.8,164.0],[735.3,187.0,161.0]],[[580.9,187.2,162.0],[735.5,185.6,150.0]],[[581.3,186.3,162.0],[736.0,184.5,151.0]],[[581.8,184.9,139.0],[736.1,183.5,146.0]],[[582.4,184.0,143.0],[736.3,182.6,149.0]],[[582.3,183.2,141.0],[736.6,181.8,149.0]],[[582.7,182.3,146.0],[736.8,181.1,150.0]],[[582.4,181.4,139.0],[737.7,180.2,163.0]],[[582.7,180.9,141.0],[738.0,179.6,166.0]],[[582.9,180.5,143.0],[738.1,179.4,166.0]],[[583.1,180.1,144.0],[738.4,179.1,171.0]],[[583.3,179.9,141.0],[738.6,179.2,171.0]],[[583.5,179.8,143.0],[737.8,179.2,158.0]],[[583.7,179.9,147.0],[738.3,179.3,162.0]],[[583.9,180.0,150.0],[738.6,179.3,166.0]],[[583.9,180.1,140.0],[738.9,179.8,158.0]],[[584.2,180.3,135.0],[739.4,180.0,164.0]],[[584.2,180.5,132.0],[739.9,180.2,165.0]],[[584.6,181.0,140.0],[740.4,180.6,173.0]],[[584.6,181.3,135.0],[740.6,181.0,167.0]],[[584.6,181.9,136.0],[740.7,181.2,170.0]],[[584.6,182.4,135.0],[740.7,181.7,170.0]],[[584.7,182.9,138.0],[740.7,182.2,170.0]],[[584.6,183.1,135.0],[740.8,182.7,170.0]],[[584.5,183.7,133.0],[740.1,183.4,165.0]],[[584.3,183.9,133.0],[740.2,183.7,170.0]],[[584.2,184.3,131.0],[740.2,183.9,171.0]],[[583.8,184.8,140.0],[740.0,184.2,168.0]],[[583.3,185.2,150.0],[739.7,184.6,166.0]],[[583.3,185.4,150.0],[739.5,184.8,166.0]],[[583.3,185.5,150.0],[739.5,184.9,166.0]],[[583.3,185.5,150.0],[739.5,185.0,166.0]],[[583.1,185.8,146.0],[739.4,185.2,165.0]],[[583.1,185.8,146.0],[739.4,185.2,165.0]],[[583.1,185.8,146.0],[739.4,185.2,165.0]],[[583.1,185.8,146.0],[739.4,185.2,165.0]],[[583.1,185.8,146.0],[739.4,185.2,165.0]]];
   const scene = document.querySelector<HTMLButtonElement>('[data-nexo]');
-  if (scene) {
+  const idle = scene?.querySelector<HTMLVideoElement>('[data-idle]');
+  const strike = scene?.querySelector<HTMLVideoElement>('[data-strike]');
+  if (scene && idle && strike) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const eyes = Array.from(scene.querySelectorAll<HTMLElement>('[data-nexo-eye]'));
-    let frame = 0;
-    let contactTimer = 0;
+    let visible = false;
+    let striking = false;
+    let pending = false;
+    let disposed = false;
+    let generation = 0;
+    let raf = 0;
+    let feedbackTimer = 0;
     let gazeTimer = 0;
     let point: { x: number; y: number } | null = null;
     let touchStart: { x: number; y: number } | null = null;
     let touchMoved = false;
     const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-
-    const reset = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      point = null;
-      scene.removeAttribute('data-tracking');
-      for (const property of ['--eye-x', '--eye-y', '--shift-x', '--shift-y', '--tilt-x', '--tilt-y']) {
-        scene.style.removeProperty(property);
-      }
+    // The idle video is the first 84 source frames, then those same frames in reverse.
+    const idleFrame = () => {
+      const j = Math.max(0, Math.min(167, Math.floor(idle.currentTime * 24)));
+      return j < 84 ? j : 167 - j;
     };
-
+    const hideEyes = () => eyes.forEach(eye => eye.style.opacity = '0');
+    const resetGaze = () => { point = null; hideEyes(); scene.removeAttribute('data-tracking'); };
     const update = () => {
-      frame = 0;
-      if (!point || reduced.matches || !eyes.length) return;
-      const box = scene.getBoundingClientRect();
-      const sockets = eyes.map((eye) => eye.getBoundingClientRect());
-      const cx = sockets.reduce((sum, eye) => sum + eye.left + eye.width / 2, 0) / sockets.length;
-      const cy = sockets.reduce((sum, eye) => sum + eye.top + eye.height / 2, 0) / sockets.length;
-      const x = clamp((point.x - cx) / Math.max(1, box.width * .48));
-      const y = clamp((point.y - cy) / Math.max(1, box.height * .68));
-      scene.setAttribute('data-tracking', '');
-      scene.style.setProperty('--eye-x', (x * 36).toFixed(2) + '%');
-      scene.style.setProperty('--eye-y', (y * 24).toFixed(2) + '%');
-      scene.style.setProperty('--shift-x', (x * 7).toFixed(2) + 'px');
-      scene.style.setProperty('--shift-y', (y * 5).toFixed(2) + 'px');
-      scene.style.setProperty('--tilt-x', (-y * .65).toFixed(2) + 'deg');
-      scene.style.setProperty('--tilt-y', (x * .85).toFixed(2) + 'deg');
+      raf = 0;
+      if (disposed || !visible || reduced.matches) { hideEyes(); return; }
+      const video = striking ? strike : idle;
+      const t = striking ? Math.max(0, Math.min(242, Math.floor(strike.currentTime * 24))) : idleFrame();
+      if (!point || video.readyState < 2 || (striking && t >= 174)) hideEyes();
+      else {
+        const box = video.getBoundingClientRect();
+        const row = TRACKS[t];
+        eyes.forEach((eye, index) => {
+          const [x, y, quality] = row[index];
+          if (quality < 65 || x <= 0 || y <= 0) { eye.style.opacity = '0'; return; }
+          const cx = box.left + box.width * x / 1280;
+          const cy = box.top + box.height * y / 732;
+          const dx = clamp((point!.x - cx) / Math.max(1, box.width * .46));
+          const dy = clamp((point!.y - cy) / Math.max(1, box.height * .6));
+          eye.style.left = (x / 1280 * 100) + '%';
+          eye.style.top = (y / 732 * 100) + '%';
+          eye.style.setProperty('--eye-x', (dx * 41).toFixed(1) + '%');
+          eye.style.setProperty('--eye-y', (dy * 28).toFixed(1) + '%');
+          eye.style.opacity = '0.94';
+        });
+      }
+      raf = requestAnimationFrame(update);
     };
-
-    const track = (clientX: number, clientY: number) => {
+    const playIdle = () => {
+      if (disposed || reduced.matches || !visible || striking || pending) return;
+      idle.play().then(() => {
+        if (disposed || reduced.matches || !visible || striking) { idle.pause(); return; }
+        scene.setAttribute('data-playing', '');
+      }).catch(() => scene.removeAttribute('data-playing'));
+    };
+    const synchronize = () => {
+      if (disposed || reduced.matches || !visible) {
+        idle.pause(); strike.pause();
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        hideEyes();
+      } else {
+        if (striking) strike.play().catch(() => finishStrike());
+        else playIdle();
+        if (!raf) raf = requestAnimationFrame(update);
+      }
+    };
+    function finishStrike() {
+      generation++;
+      pending = false; striking = false;
+      strike.pause();
+      scene.removeAttribute('data-striking');
+      idle.currentTime = 0;
+      synchronize();
+    }
+    const feedback = () => {
+      scene.setAttribute('data-feedback', '');
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer = window.setTimeout(() => scene.removeAttribute('data-feedback'), 650);
+    };
+    const activate = async () => {
+      if (reduced.matches) { feedback(); return; }
+      if (striking || pending) return;
+      pending = true;
+      const ownGeneration = ++generation;
+      // Start the strike at the matching forward idle frame, then continue
+      // through the real wind-up, lunge, impact and cracked glass footage.
+      const start = idleFrame() / 24;
+      try {
+        if (strike.readyState < 1) {
+          await new Promise<void>((resolve, reject) => {
+            const done = () => { cleanup(); resolve(); };
+            const fail = () => { cleanup(); reject(new Error('Video unavailable')); };
+            const timer = window.setTimeout(fail, 5500);
+            const cleanup = () => {
+              window.clearTimeout(timer);
+              strike.removeEventListener('loadedmetadata', done);
+              strike.removeEventListener('error', fail);
+            };
+            strike.addEventListener('loadedmetadata', done, { once: true });
+            strike.addEventListener('error', fail, { once: true });
+            strike.load();
+          });
+        }
+        if (disposed || reduced.matches || generation !== ownGeneration) return;
+        // Freeze the idle on the selected matching frame only during the seek.
+        const matchedStart = idleFrame() / 24 || start;
+        idle.pause();
+        strike.currentTime = matchedStart;
+        await strike.play();
+        if (disposed || reduced.matches || generation !== ownGeneration) { strike.pause(); return; }
+        pending = false; striking = true;
+        scene.setAttribute('data-striking', '');
+        if (!visible) strike.pause();
+      } catch {
+        if (generation === ownGeneration) { pending = false; feedback(); synchronize(); }
+      }
+    };
+    const track = (x: number, y: number) => {
       if (reduced.matches) return;
-      point = { x: clientX, y: clientY };
-      if (!frame) frame = requestAnimationFrame(update);
+      point = {x, y};
+      scene.setAttribute('data-tracking', '');
     };
-
-    const contact = (clientX: number, clientY: number) => {
-      const box = scene.getBoundingClientRect();
-      const x = Math.max(0, Math.min(100, (clientX - box.left) / box.width * 100));
-      const y = Math.max(0, Math.min(100, (clientY - box.top) / box.height * 100));
-      window.clearTimeout(contactTimer);
-      scene.style.setProperty('--touch-x', x.toFixed(2) + '%');
-      scene.style.setProperty('--touch-y', y.toFixed(2) + '%');
-      scene.removeAttribute('data-contact');
-      // Restart the short glass response on every deliberate activation.
-      void scene.offsetWidth;
-      scene.setAttribute('data-contact', '');
-      contactTimer = window.setTimeout(() => scene.removeAttribute('data-contact'), 950);
-    };
-
-    scene.addEventListener('pointermove', (event) => {
-      if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-        track(event.clientX, event.clientY);
-      } else if (touchStart) {
-        if (Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y) > 14) touchMoved = true;
-        if (!touchMoved) track(event.clientX, event.clientY);
+    idle.addEventListener('playing', () => scene.setAttribute('data-playing', ''));
+    strike.addEventListener('ended', finishStrike);
+    strike.addEventListener('error', () => { if (striking) finishStrike(); });
+    scene.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'touch') track(event.clientX, event.clientY);
+      else if (touchStart) {
+        if (Math.hypot(event.clientX-touchStart.x,event.clientY-touchStart.y)>14) { touchMoved = true; resetGaze(); }
+        else if (!touchMoved) track(event.clientX,event.clientY);
       }
     }, { passive: true });
-
-    scene.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'touch') return;
-      window.clearTimeout(gazeTimer);
-      touchStart = { x: event.clientX, y: event.clientY };
+    scene.addEventListener('pointerdown', event => {
       touchMoved = false;
-      track(event.clientX, event.clientY);
-    }, { passive: true });
-
-    scene.addEventListener('pointerup', (event) => {
       if (event.pointerType !== 'touch') return;
-      if (touchMoved) reset();
+      touchStart = {x:event.clientX,y:event.clientY};
+      track(event.clientX,event.clientY);
+    }, { passive: true });
+    scene.addEventListener('pointerup', event => {
+      if (event.pointerType !== 'touch') return;
+      if (touchMoved) resetGaze();
       touchStart = null;
     }, { passive: true });
-
-    scene.addEventListener('pointercancel', () => {
-      touchStart = null;
-      touchMoved = true;
-      reset();
-    }, { passive: true });
-
-    scene.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'mouse' || event.pointerType === 'pen') reset();
-    });
-
-    scene.addEventListener('click', (event) => {
-      const keyboard = event.detail === 0;
-      if (!keyboard && touchMoved) {
-        touchMoved = false;
-        return;
-      }
-      const box = scene.getBoundingClientRect();
-      const clientX = keyboard ? box.left + box.width * .52 : event.clientX;
-      const clientY = keyboard ? box.top + box.height * .40 : event.clientY;
-      track(clientX, clientY);
-      contact(clientX, clientY);
+    scene.addEventListener('pointercancel', () => { touchStart = null; touchMoved = true; resetGaze(); }, { passive: true });
+    scene.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') resetGaze(); });
+    scene.addEventListener('click', event => {
+      if (event.detail !== 0 && touchMoved) { touchMoved = false; return; }
+      if (event.detail !== 0) track(event.clientX,event.clientY);
       window.clearTimeout(gazeTimer);
-      gazeTimer = window.setTimeout(reset, 1600);
+      gazeTimer = window.setTimeout(resetGaze, 2000);
+      void activate();
     });
-
-    // Do not keep animating an off-screen scene, and respect live changes
-    // to the device's reduced-motion preference.
-    const visibility = 'IntersectionObserver' in window
-      ? new IntersectionObserver(([entry]) => scene.toggleAttribute('data-visible', entry.isIntersecting), { threshold: 0.03 })
-      : null;
-    if (visibility) visibility.observe(scene);
-    else scene.setAttribute('data-visible', '');
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !reduced.matches) strike.preload = 'metadata';
+      synchronize();
+    }, {threshold:.03}) : null;
+    if (observer) observer.observe(scene); else { visible = true; synchronize(); }
     reduced.addEventListener('change', () => {
-      reset();
-      scene.removeAttribute('data-contact');
-      window.clearTimeout(contactTimer);
-      window.clearTimeout(gazeTimer);
+      generation++; pending = false; striking = false;
+      resetGaze();
+      scene.removeAttribute('data-striking'); scene.removeAttribute('data-playing');
+      idle.pause(); strike.pause();
+      synchronize();
     });
     window.addEventListener('pagehide', () => {
-      visibility?.disconnect();
-      reset();
-      window.clearTimeout(contactTimer);
-      window.clearTimeout(gazeTimer);
-    }, { once: true });
+      disposed = true; generation++; observer?.disconnect(); synchronize();
+      window.clearTimeout(feedbackTimer); window.clearTimeout(gazeTimer);
+    }, {once:true});
   }
 </script>
-
 <style>
-  .nexo-section {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    scroll-margin-top: 5rem;
-    background: #04080c;
-  }
+  .nexo-section { width:100%; min-width:0; margin:0; scroll-margin-top:5rem; background:#05090d; }
   .nexo-scene {
-    --scene-height: clamp(360px, 56.28vw, 920px);
-    --art-ratio: 1.7768331562;
-    display: block;
-    position: relative;
-    isolation: isolate;
-    width: 100%;
-    height: var(--scene-height);
-    overflow: hidden;
-    background: #050a0e;
-    border: 0;
-    padding: 0;
-    border-radius: 0;
-    cursor: pointer;
-    touch-action: pan-y;
-    -webkit-tap-highlight-color: transparent;
+    display:block; position:relative; isolation:isolate; width:100%; aspect-ratio:1280/732;
+    overflow:hidden; background:#05090d; border:0; padding:0; border-radius:0;
+    cursor:pointer; touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent;
   }
-  .nexo-scene:focus-visible {
-    outline: 2px solid #80c5d9;
-    outline-offset: -4px;
-    border-radius: 0;
-  }
-
-  /* All layers share the artwork's intrinsic dimensions. The eyes therefore
-     stay registered with the image even when the mobile viewport crops it. */
-  .nexo-plane {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, calc(var(--scene-height) * var(--art-ratio)));
-    aspect-ratio: 1672 / 941;
-    transform: translate(-50%, -50%);
-    perspective: 1600px;
-    pointer-events: none;
-  }
-  .nexo-lean,
-  .nexo-idle {
-    position: absolute;
-    inset: 0;
-    display: block;
-    transform-origin: 52% 43%;
-  }
-  .nexo-lean {
-    transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0)
-      rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1);
-    transition: transform .30s cubic-bezier(.2,.7,.25,1);
-  }
-  .nexo-idle {
-    transform: scale(1.048);
-    animation: nexo-breathe 9s ease-in-out infinite;
-    animation-play-state: paused;
-  }
-  .nexo-scene[data-visible] .nexo-idle { animation-play-state: running; }
-  .nexo-scene[data-contact] .nexo-lean {
-    transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0)
-      rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.045);
-    transition-duration: .42s;
-  }
-  .nexo-idle img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    user-select: none;
-  }
-
-  /* Optical lenses follow the pointer within the two existing eye sockets.
-     The darkened center blends over the baked glow; the eyebrow-shaped masks
-     ensure the movable lens stays behind the robot's original metal brow. */
+  .nexo-scene:focus-visible { outline:2px solid #80c5d9; outline-offset:-4px; }
+  .nexo-plane, .nexo-video, .nexo-poster, .nexo-feedback { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+  .nexo-video, .nexo-poster { object-fit:contain; user-select:none; }
+  .nexo-video { opacity:0; }
+  .nexo-scene[data-playing]:not([data-striking]) .nexo-idle { opacity:1; }
+  .nexo-scene[data-striking] .nexo-strike { opacity:1; }
   .nexo-eye {
-    position: absolute;
-    top: 24.44%;
-    width: 2.42%;
-    aspect-ratio: 1.34;
-    transform: translate(-50%, -50%);
-    overflow: hidden;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, #130100ed 0 22%, #240200cd 37%, #12000088 51%, transparent 73%);
-    z-index: 2;
-    pointer-events: none;
-  }
-  .nexo-eye--left {
-    left: 46.23%;
-    clip-path: polygon(0 12%, 100% 49%, 99% 75%, 83% 94%, 50% 100%, 15% 89%, 0 62%);
-  }
-  .nexo-eye--right {
-    left: 58.01%;
-    clip-path: polygon(0 49%, 100% 12%, 100% 62%, 85% 89%, 50% 100%, 17% 94%, 1% 75%);
+    position:absolute; width:2.2%; aspect-ratio:1.3; transform:translate(-50%,-50%); opacity:0;
+    overflow:hidden; border-radius:50%; z-index:2; pointer-events:none;
+    background:radial-gradient(ellipse,#110100d9 0 26%,#210200c9 40%,#29030050 63%,transparent 75%);
   }
   .nexo-lens {
-    position: absolute;
-    top: 43%;
-    left: 50%;
-    width: 59%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-      #2b0201 0 25%,
-      #a5180c 27% 38%,
-      #ff4c25 41% 48%,
-      #ffc690 50% 54%,
-      #f32413 56% 63%,
-      #710300a0 67% 73%,
-      transparent 77%
-    );
-    filter: drop-shadow(0 0 2px #ff2a13b3);
-    transform: translate(calc(-50% + var(--eye-x, 0%)), calc(-50% + var(--eye-y, 0%)));
-    transition: transform .16s cubic-bezier(.18,.68,.35,1);
+    position:absolute; width:37%; height:56%; left:31.5%; top:22%; border-radius:50%;
+    background:radial-gradient(ellipse,#ffdad2 0 14%,#ff340e 27%,#f11503 44%,#6a0805 69%,transparent 77%);
+    box-shadow:0 0 4px #ff280988; transform:translate(var(--eye-x,0%),var(--eye-y,0%));
+    transition:transform .08s linear;
   }
-  .nexo-scene:not([data-tracking]) .nexo-lens {
-    animation: nexo-gaze 11s ease-in-out infinite;
-    animation-play-state: paused;
-  }
-  .nexo-scene[data-visible]:not([data-tracking]) .nexo-lens {
-    animation-play-state: running;
-  }
-  .nexo-scene[data-contact] .nexo-lens {
-    filter: drop-shadow(0 0 3px #ff5a2b) brightness(1.15);
-  }
-
-  .nexo-glass {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(to bottom, #04080c45, transparent 8%, transparent 85%, #04080c72),
-      radial-gradient(ellipse at 50% 45%, transparent 65%, #0205083b);
-    z-index: 3;
-  }
-  .nexo-ripple {
-    position: absolute;
-    z-index: 4;
-    pointer-events: none;
-    left: var(--touch-x, 52%);
-    top: var(--touch-y, 40%);
-    width: clamp(58px, 11vw, 160px);
-    aspect-ratio: 1;
-    opacity: 0;
-    border-radius: 50%;
-    border: 1px solid #98d7e6af;
-    background: radial-gradient(circle, #b7e5ee0b, transparent 70%);
-    box-shadow: 0 0 16px #7fcadc35, inset 0 0 16px #7fcadc24;
-    transform: translate(-50%, -50%) scale(.36);
-  }
-  .nexo-scene[data-contact] .nexo-ripple { animation: nexo-ripple .88s ease-out both; }
-
-  @keyframes nexo-breathe {
-    0%, 100% { transform: translate3d(0,0,0) scale(1.048); }
-    47% { transform: translate3d(-.15%,.30%,0) scale(1.068); }
-    73% { transform: translate3d(.15%,.1%,0) scale(1.055); }
-  }
-  @keyframes nexo-gaze {
-    0%, 100% { transform: translate(-50%, -50%); }
-    23%, 33% { transform: translate(-66%, -56%); }
-    54%, 62% { transform: translate(-34%, -48%); }
-    79% { transform: translate(-48%, -57%); }
-  }
-  @keyframes nexo-ripple {
-    0% { opacity: .68; transform: translate(-50%, -50%) scale(.36); }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
-  }
-
-  @media (max-width: 760px) {
-    .nexo-scene { --scene-height: clamp(240px, 68vw, 460px); }
-    .nexo-lean { transform-origin: 52% 37%; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .nexo-idle,
-    .nexo-scene[data-contact] .nexo-lean,
-    .nexo-lean,
-    .nexo-lens,
-    .nexo-scene:not([data-tracking]) .nexo-lens {
-      animation: none !important;
-      transition: none !important;
-    }
-    .nexo-idle { transform: none; }
-    .nexo-lean,
-    .nexo-scene[data-contact] .nexo-lean { transform: none; }
-    .nexo-lens { transform: translate(-50%, -50%); }
-    .nexo-scene[data-contact] .nexo-ripple { animation: none; opacity: .25; transform: translate(-50%, -50%); }
+  .nexo-feedback { opacity:0; box-shadow:inset 0 0 28px #fd583866; transition:opacity .22s; }
+  .nexo-scene[data-feedback] .nexo-feedback { opacity:1; }
+  @media(prefers-reduced-motion:reduce) {
+    .nexo-video,.nexo-eye { display:none!important; }
+    .nexo-feedback { transition:none; }
   }
 </style>
