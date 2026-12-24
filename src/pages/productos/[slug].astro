@@ -10,7 +10,7 @@ import { onlinePrice } from '@/lib/checkout/prices.mjs';
 import { stock } from '@/lib/checkout/order.mjs';
 import { formatCOP } from '@/lib/utils';
 import { generateBuyWhatsappLink, generateProductWhatsappLink, generateWhatsappLink } from '@/lib/whatsapp';
-import { CheckCircle2, ChevronDown, MessageCircle, Package, ShieldCheck, Truck } from 'lucide-astro';
+import { CheckCircle2, ChevronDown, MessageCircle, Package, ShieldCheck, Truck, ScanLine, Maximize2, Smartphone, ArrowUpRight, Layers3, Sparkles, X } from 'lucide-astro';
 
 export const getStaticPaths = (() => {
   return products.map((product) => ({
@@ -46,7 +46,7 @@ const related = getRelatedProducts(product);
   product={product}
   whatsappHref={askHref}
 >
-  <div class="container-app pt-6">
+  <div class="container-app nx-route pt-6">
     <nav class="font-body text-xs text-muted" aria-label="Ruta de navegación">
       <a href="/" class="hover:text-foreground">Inicio</a>
       <span class="mx-1.5" aria-hidden="true">/</span>
@@ -56,14 +56,16 @@ const related = getRelatedProducts(product);
     </nav>
   </div>
 
-  <section class="container-app grid gap-5 py-7 sm:py-12 lg:grid-cols-2 lg:gap-x-14" data-wa-product={product.slug}>
-    <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
-      <span class="w-fit rounded-full bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
+  <section class="container-app nx-product" data-wa-product={product.slug}>
+    <div class="nx-title flex min-w-0 flex-col gap-3">
+      <div class="nx-eyebrow"><span class="nx-status"></span> NOVIXA / CATÁLOGO DIGITAL <span class="nx-eyebrow-trail">01 — FICHA</span></div>
+      <span class="nx-category w-fit rounded-full bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
         {product.categoryLabel}
       </span>
-      <h1 class="font-heading text-3xl font-black leading-tight text-foreground sm:text-4xl">{product.name}</h1>
+      <h1 class="nx-product-title font-heading text-3xl font-black leading-tight text-foreground sm:text-4xl">{product.name}</h1>
       <p class="font-body text-base text-muted">{product.shortDescription}</p>
-      <div class="flex flex-wrap items-baseline gap-3">
+      <div class="nx-price flex flex-wrap items-baseline gap-3">
+        <div class="nx-price-label">PRECIO DEL PRODUCTO</div>
         <span data-novixa-base-price class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(product.price)}</span>
         {online!==null&&<div hidden data-novixa-price-disclosure>
           <div class="font-heading text-4xl font-extrabold text-foreground">{formatCOP(product.price)}</div>
@@ -80,12 +82,43 @@ const related = getRelatedProducts(product);
       )}
     </div>
 
-    <div class="min-w-0 self-start lg:col-start-1 lg:row-span-2 lg:row-start-1">
-      <ProductPhoto product={product} priority />
+    <div class="nx-gallery min-w-0 self-start">
+      <div class="nx-stage" data-nx-viewer>
+        <div class="nx-stage-head"><span><ScanLine class="h-4 w-4" aria-hidden="true" /> VISOR DIMENSIONAL</span><span class="nx-stage-index"><span class="nx-status"></span> CATÁLOGO / HD</span></div>
+        <div class="nx-view-plane">
+          <div class="nx-orbit" aria-hidden="true"></div>
+          <div class="nx-photo-frame" data-nx-photo>
+            <ProductPhoto product={product} priority />
+            <span class="nx-corner nx-corner-tl" aria-hidden="true"></span><span class="nx-corner nx-corner-br" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="nx-view-controls"><span><Layers3 class="h-4 w-4" aria-hidden="true" /> Perspectiva interactiva</span><div>
+          <button type="button" data-nx-motion hidden aria-pressed="false" class="nx-small-button"><Smartphone class="h-4 w-4" aria-hidden="true" /><span>Movimiento</span></button>
+          {heroImage && <button type="button" data-nx-expand class="nx-small-button" aria-label="Ampliar foto del producto"><Maximize2 class="h-4 w-4" aria-hidden="true" /> Ampliar</button>}
+        </div></div>
+        <p data-nx-feedback class="nx-caption" aria-live="polite">Mueve el cursor sobre la fotografía para explorar la profundidad.</p>
+      </div>
+      {heroImage && <dialog data-nx-dialog class="nx-dialog" aria-label={`Fotografía de ${product.name}`}>
+        <div class="nx-dialog-head"><span>{product.name}</span><button type="button" data-nx-close class="nx-small-button" aria-label="Cerrar fotografía"><X class="h-5 w-5" aria-hidden="true" /> Cerrar</button></div>
+        <img data-nx-large alt={product.name} decoding="async" />
+      </dialog>}
+      <div class="nx-gallery-meta"><span><span class="nx-status"></span> NOVIXA / PRESENTACIÓN DIGITAL</span><span>Imagen del catálogo</span></div>
     </div>
 
-    <div class="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:col-start-2 lg:row-start-2">
-      <div class="flex flex-col gap-3 border-b border-ui-line/10 pb-4">
+    <div class="nx-purchase min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <div class="nx-panel-title"><span><ShieldCheck class="h-5 w-5" aria-hidden="true" /> COMPRA Y ENTREGA</span><span>02</span></div>
+      <div class="nx-cta-actions flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <a href={buyHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-cta px-4 py-3 text-center font-subheading font-semibold text-black transition-colors hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Comprar ${product.name} por WhatsApp`} data-wa-product={product.slug} data-wa-intent="buy">
+          <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+          {isPocketPrint ? 'Pedir mi PocketPrint por WhatsApp' : 'Pedir por WhatsApp'}
+        </a>
+        {product.inStock&&stock[product.slug]>0&&online!==null&&<a hidden data-novixa-store-checkout href={'/comprar/?producto='+encodeURIComponent(product.slug)} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Comprar en línea</a>}
+        {product.inStock&&stock[product.slug]>0&&online!==null&&<button type="button" hidden data-add-novixa-cart={product.slug} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue/60 px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Agregar al carrito</button>}
+        {!isPocketPrint && <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-foreground transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
+          Preguntar
+        </a>}
+      </div>
+      <div class="flex flex-col gap-3 border-t border-ui-line/10 pt-4">
         <div class="flex items-start gap-2">
           <ShieldCheck class="h-5 w-5 shrink-0 text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
           <div>
@@ -104,20 +137,10 @@ const related = getRelatedProducts(product);
           </div>
         </div>
       </div>
-      <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <a href={buyHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-cta px-4 py-3 text-center font-subheading font-semibold text-black transition-colors hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Comprar ${product.name} por WhatsApp`} data-wa-product={product.slug} data-wa-intent="buy">
-          <MessageCircle class="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-          {isPocketPrint ? 'Pedir mi PocketPrint por WhatsApp' : 'Pedir por WhatsApp'}
-        </a>
-        {product.inStock&&stock[product.slug]>0&&online!==null&&<a hidden data-novixa-store-checkout href={'/comprar/?producto='+encodeURIComponent(product.slug)} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Comprar en línea</a>}
-        {product.inStock&&stock[product.slug]>0&&online!==null&&<button type="button" hidden data-add-novixa-cart={product.slug} class="min-h-12 flex-1 items-center justify-center rounded-xl border border-brand-blue/60 px-4 py-3 text-center font-subheading font-semibold text-foreground hover:bg-brand-blue/10">Agregar al carrito</button>}
-        {!isPocketPrint && <a href={askHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-center font-subheading font-semibold text-foreground transition-colors hover:border-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue" aria-label={`Preguntar por ${product.name} en WhatsApp`} data-wa-product={product.slug} data-wa-intent="ask">
-          Preguntar
-        </a>}
-      </div>
     </div>
 
-    <div class="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-3">
+    <div class="nx-details flex min-w-0 flex-col gap-4">
+      <div class="nx-panel-title"><span><Sparkles class="h-5 w-5" aria-hidden="true" /> CONOCE LA TECNOLOGÍA</span><span>03</span></div>
       {product.includes?.length && (
         <details class="rounded-xl border border-border bg-surface px-4 py-3" open>
           <summary class="cursor-pointer rounded-sm font-subheading font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
@@ -131,9 +154,9 @@ const related = getRelatedProducts(product);
       )}
       <h2 class="font-heading text-xl font-bold text-foreground">Conoce el producto</h2>
       <p class="font-body text-base text-muted">{product.description}</p>
-      <ul class="flex flex-col gap-2.5">
+      <ul class="nx-features">
         {product.features.map((feature) => (
-          <li class="flex items-start gap-2.5 font-body text-sm text-foreground/90">
+          <li class="nx-feature flex items-start gap-2.5 font-body text-sm text-foreground/90">
             <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
             <span>{feature}</span>
           </li>
@@ -155,7 +178,7 @@ const related = getRelatedProducts(product);
     </div>
 
     {product.promoImage && (
-      <details class="group min-w-0 self-start rounded-xl border border-border bg-surface px-4 py-3 lg:col-start-1 lg:row-start-3">
+      <details class="nx-promo group min-w-0 self-start rounded-xl border border-border bg-surface px-4 py-3">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm font-subheading text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
           Ver anuncio completo
           <ChevronDown class="h-5 w-5 shrink-0 text-brand-blue transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -166,8 +189,9 @@ const related = getRelatedProducts(product);
   </section>
 
   {related.length > 0 && (
-    <section class="border-t border-ui-line/5 py-14 sm:py-20">
+    <section class="nx-related border-t border-ui-line/5 py-14 sm:py-20">
       <div class="container-app">
+        <p class="nx-eyebrow mb-3"><span class="nx-status"></span> EXPLORA MÁS / NOVIXA</p>
         <h2 class="mb-8 font-heading text-2xl font-extrabold text-foreground sm:text-3xl">También te puede interesar</h2>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {related.map((p) => <ProductCard product={p} />)}
@@ -178,9 +202,113 @@ const related = getRelatedProducts(product);
 </BaseLayout>
 
 <script>
+ const viewer=document.querySelector<HTMLElement>('[data-nx-viewer]');
+ if(viewer){
+   const photo=viewer.querySelector<HTMLElement>('[data-nx-photo]');
+   const motion=viewer.querySelector<HTMLButtonElement>('[data-nx-motion]');
+   const feedback=viewer.querySelector<HTMLElement>('[data-nx-feedback]');
+   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+   const touch=window.matchMedia('(pointer: coarse)');
+   let enabled=false; let base:{beta:number,gamma:number}|null=null;
+   const clamp=(v:number)=>Math.max(-9,Math.min(9,v));
+   const tilt=(x:number,y:number)=>{if(!photo||reduced.matches)return;photo.style.setProperty('--nx-rx',clamp(x)+'deg');photo.style.setProperty('--nx-ry',clamp(y)+'deg');};
+   const reset=()=>{photo?.style.setProperty('--nx-rx','0deg');photo?.style.setProperty('--nx-ry','0deg');};
+   const orientar=(e:DeviceOrientationEvent)=>{
+     if(!enabled||reduced.matches||e.beta===null||e.gamma===null)return;
+     if(!base)base={beta:e.beta,gamma:e.gamma};
+     tilt((base.beta-e.beta)*.45,(e.gamma-base.gamma)*.55);
+   };
+   if(touch.matches&&feedback)feedback.textContent='Activa Movimiento si tu teléfono admite orientación; también puedes ampliar la foto.';
+   photo?.addEventListener('pointermove', e=>{
+     if(e.pointerType!=='mouse'||enabled||reduced.matches)return;
+     const rect=photo.getBoundingClientRect();tilt((.5-(e.clientY-rect.top)/rect.height)*14,((e.clientX-rect.left)/rect.width-.5)*14);
+   });
+   photo?.addEventListener('pointerleave',()=>{if(!enabled)reset();});
+   const stop=()=>{enabled=false;base=null;removeEventListener('deviceorientation',orientar);motion?.setAttribute('aria-pressed','false');reset();};
+   if(motion&&'DeviceOrientationEvent' in window&&touch.matches&&!reduced.matches){
+     motion.hidden=false;
+     motion.addEventListener('click',async()=>{
+       if(enabled){stop();if(feedback)feedback.textContent='Movimiento desactivado.';return;}
+       try{
+         const api=DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>};
+         if(api.requestPermission&&await api.requestPermission()!=='granted'){if(feedback)feedback.textContent='Permiso de movimiento no concedido. La foto sigue disponible.';return;}
+         enabled=true;base=null;motion.setAttribute('aria-pressed','true');window.addEventListener('deviceorientation',orientar);
+         if(feedback)feedback.textContent='Movimiento activado. Inclina suavemente tu teléfono.';
+       }catch{if(feedback)feedback.textContent='Movimiento no disponible en este dispositivo.';}
+     });
+   }
+   reduced.addEventListener('change',()=>{if(reduced.matches){stop();if(motion)motion.hidden=true;}});
+   window.addEventListener('pagehide',stop,{once:true});
+   const dialog=document.querySelector<HTMLDialogElement>('[data-nx-dialog]');
+   const large=dialog?.querySelector<HTMLImageElement>('[data-nx-large]');
+   const source=photo?.querySelector<HTMLImageElement>('img');
+   viewer.querySelector('[data-nx-expand]')?.addEventListener('click',()=>{if(dialog&&large&&source){large.src=source.currentSrc||source.src;dialog.showModal();}});
+   dialog?.querySelector('[data-nx-close]')?.addEventListener('click',()=>dialog.close());
+   dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ }
  const button=document.querySelector<HTMLAnchorElement>('[data-novixa-store-checkout]');
  if(button)fetch('/api/checkout/disponibilidad/',{cache:'no-store'})
    .then(r=>r.ok?r.json():null)
    .then(data=>{if(data?.ready===true){button.hidden=false;button.classList.add('inline-flex');const prices=document.querySelector<HTMLElement>('[data-novixa-price-disclosure]');const basePrice=document.querySelector<HTMLElement>('[data-novixa-base-price]');if(prices&&basePrice){prices.hidden=false;basePrice.hidden=true;}}})
    .catch(()=>{});
 </script>
+
+<style>
+ .nx-route{position:relative}
+ .nx-route nav{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;line-height:1.5;letter-spacing:.025em}
+ .nx-product{display:grid;grid-template-areas:"title" "gallery" "purchase" "details" "promo";gap:1.15rem;padding-top:1.3rem;padding-bottom:3rem;align-items:start}
+ .nx-title{grid-area:title;position:relative;padding:1.25rem 1.25rem 1.1rem;border:1px solid rgb(var(--nova-blue)/.17);border-radius:1.5rem;background:radial-gradient(ellipse at 100% 0%,rgb(var(--nova-purple)/.15),transparent 62%),linear-gradient(145deg,rgb(var(--nova-surface)),rgb(var(--nova-bg)));}
+ .nx-eyebrow{font:600 .67rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;color:rgb(var(--nova-blue));display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+ .nx-eyebrow-trail{margin-left:auto;color:rgb(var(--nova-muted));font-size:.58rem}
+ .nx-status{width:.45rem;height:.45rem;display:inline-block;border-radius:50%;background:#45e8ff;box-shadow:0 0 .7rem #19dffe;flex-shrink:0}
+ .nx-category{background:rgb(var(--nova-blue)/.1);border:1px solid rgb(var(--nova-blue)/.25);letter-spacing:.12em}
+ .nx-product-title{font-size:clamp(1.9rem,3.45vw,3.0rem);line-height:1.1;letter-spacing:-.045em;max-width:20ch;text-wrap:balance}
+ .nx-title>p{line-height:1.65;font-weight:500}
+ .nx-price{position:relative;margin-top:.4rem;padding:1rem 1.1rem;background:linear-gradient(130deg,rgb(var(--nova-blue)/.09),rgb(var(--nova-purple)/.09));border-left:2px solid rgb(var(--nova-blue));border-radius:.4rem 1rem 1rem .4rem}
+ .nx-price-label{flex-basis:100%;font:600 .64rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;color:rgb(var(--nova-blue))}
+ .nx-price :global(.font-extrabold){font-variant-numeric:tabular-nums;letter-spacing:-.045em;font-size:clamp(1.8rem,5vw,2.55rem);line-height:1.15}
+ .nx-gallery{grid-area:gallery}
+ .nx-stage{isolation:isolate;border:1px solid rgb(var(--nova-blue)/.4);border-radius:1.65rem;padding:1rem;background:radial-gradient(ellipse at 10% 12%,#122a48 0,transparent 47%),radial-gradient(ellipse at 90% 84%,#341b59 0,transparent 48%),#080e1d;color:#e4f5ff;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.24),inset 0 0 25px #334d6a33}
+ .nx-stage-head,.nx-view-controls,.nx-gallery-meta{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;font:600 .68rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em}
+ .nx-stage-head{padding:0 .25rem 1rem;color:#92eaff}
+ .nx-stage-head span,.nx-view-controls span,.nx-panel-title span:first-child,.nx-gallery-meta span:first-child{display:inline-flex;align-items:center;gap:.42rem}
+ .nx-stage-index{color:#a2abce}
+ .nx-view-plane{position:relative;perspective:900px;padding:2.35rem .65rem;isolation:isolate;min-width:0}
+ .nx-view-plane::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#66aaff13 1px,transparent 1px),linear-gradient(90deg,#66aaff13 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(ellipse,#000,transparent 76%)}
+ .nx-orbit{position:absolute;inset:5% -9%;border:1px solid #42cffb55;border-radius:50%;transform:rotateX(54deg) rotate(-11deg);box-shadow:0 0 25px #3bbdff2b,0 0 75px #8a2eff29;z-index:-1;pointer-events:none}
+ .nx-orbit::after{content:"";position:absolute;inset:14%;border:1px dashed #a776ff77;border-radius:50%}
+ .nx-photo-frame{position:relative;padding:4px;min-width:0;border:1px solid #7bd9ff88;border-radius:1.15rem;background:linear-gradient(135deg,#338ad544,#7a36d344);transform-style:preserve-3d;transform:rotateX(var(--nx-rx,0deg)) rotateY(var(--nx-ry,0deg));transition:transform .16s ease-out;box-shadow:0 18px 34px #0009,0 0 28px #4ca3ff38;will-change:transform}
+ .nx-photo-frame :global(>div){border-radius:.98rem;background:#101827;overflow:hidden}
+ .nx-photo-frame :global(img){object-fit:contain;background:#101827}
+ .nx-corner{position:absolute;width:1.65rem;height:1.65rem;display:block;pointer-events:none;border-color:#92efff;filter:drop-shadow(0 0 5px #47d5ff)}
+ .nx-corner-tl{top:-6px;left:-6px;border-top:2px solid;border-left:2px solid;border-radius:9px 0 0 0}
+ .nx-corner-br{bottom:-6px;right:-6px;border-bottom:2px solid;border-right:2px solid;border-radius:0 0 9px 0}
+ .nx-view-controls{border-top:1px solid #79b5ef30;padding-top:.8rem;color:#abcce3;font-size:.72rem}
+ .nx-view-controls>div{display:flex;gap:.4rem;flex-wrap:wrap}
+ .nx-small-button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem .65rem;min-height:2.6rem;border:1px solid #a7bcf044;border-radius:.65rem;background:#17263c;color:#ccecff;font:600 .73rem/1.1 Inter,sans-serif;letter-spacing:.015em;transition:border-color .2s,background .2s}
+ .nx-small-button:hover,.nx-small-button[aria-pressed="true"]{border-color:#78dcfc;background:#213e58}
+ .nx-small-button[hidden]{display:none}
+ .nx-caption{font-size:.71rem;color:#a2bad0;line-height:1.45;margin-top:.65rem}
+ .nx-gallery-meta{padding:.9rem .3rem 0;color:rgb(var(--nova-muted));font-size:.67rem}
+ .nx-purchase{grid-area:purchase;background:linear-gradient(145deg,rgb(var(--nova-blue)/.055),transparent 65%),rgb(var(--nova-surface));border-color:rgb(var(--nova-blue)/.2);border-radius:1.5rem;box-shadow:0 14px 35px rgb(var(--nova-purple)/.06)}
+ .nx-panel-title{font:700 .72rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.09em;display:flex;justify-content:space-between;align-items:center;color:rgb(var(--nova-blue));border-bottom:1px solid rgb(var(--nova-blue)/.17);padding-bottom:.85rem;margin-bottom:1rem}
+ .nx-purchase :global(.nx-cta-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:1rem}
+ .nx-purchase :global([data-wa-intent="buy"]){grid-column:1/-1;min-height:3.35rem;box-shadow:0 0 22px #35dba32e}
+ .nx-purchase :global([data-novixa-store-checkout]:not([hidden])),.nx-purchase :global([data-add-novixa-cart]:not([hidden])){border-color:rgb(var(--nova-blue)/.45);background:rgb(var(--nova-blue)/.075)}
+ .nx-details{grid-area:details;min-width:0;border:1px solid rgb(var(--nova-blue)/.18);padding:1.3rem;border-radius:1.5rem;background:linear-gradient(155deg,rgb(var(--nova-blue)/.05),transparent 50%),rgb(var(--nova-surface));}
+ .nx-details .nx-panel-title{margin-bottom:0}
+ .nx-details>h2{font-size:clamp(1.35rem,3vw,1.8rem);letter-spacing:-.035em}
+ .nx-details>p{line-height:1.7}
+ .nx-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.7rem}
+ .nx-feature{min-height:3.7rem;padding:.8rem;border:1px solid rgb(var(--nova-blue)/.18);border-radius:.9rem;background:linear-gradient(125deg,rgb(var(--nova-blue)/.075),rgb(var(--nova-purple)/.025));}
+ .nx-promo{grid-area:promo;border-color:rgb(var(--nova-blue)/.22);background:linear-gradient(130deg,rgb(var(--nova-purple)/.06),transparent),rgb(var(--nova-surface));padding:1rem 1.25rem}
+ .nx-promo summary{min-height:2.2rem}
+ .nx-dialog{color:#e4f5ff;background:#0b1326;padding:1rem;border:1px solid #72caff66;border-radius:1rem;width:min(94vw,58rem);max-height:90dvh;overflow:auto;box-shadow:0 0 75px #0b172b99}
+ .nx-dialog::backdrop{background:#020510d9;backdrop-filter:blur(7px)}
+ .nx-dialog-head{display:flex;gap:.65rem;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:.8rem}
+ .nx-dialog img{width:100%;max-height:72dvh;object-fit:contain;border-radius:.7rem}
+ .nx-related{background:radial-gradient(ellipse at 50% 0%,rgb(var(--nova-purple)/.10),transparent 65%)}
+ @media(min-width:1024px){.nx-product{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"gallery title" "gallery purchase" "promo details";column-gap:2rem;row-gap:1.25rem;padding-top:2rem;padding-bottom:4rem}.nx-stage{padding:1.35rem}.nx-view-plane{padding:3rem .9rem}.nx-title,.nx-details{padding:1.35rem}.nx-gallery{align-self:start;position:sticky;top:5.6rem}}
+ @media(max-width:480px){.nx-stage{padding:.75rem}.nx-view-plane{padding:1.45rem .45rem}.nx-title{padding:1.05rem}.nx-stage-head{font-size:.59rem}.nx-view-controls{font-size:.63rem}.nx-purchase :global(.nx-cta-actions){grid-template-columns:1fr}.nx-purchase :global([data-wa-intent="buy"]){grid-column:auto}.nx-title .nx-eyebrow-trail{display:none}}
+ @media(prefers-reduced-motion:reduce){.nx-photo-frame{transform:none!important;transition:none!important;will-change:auto}}
+</style>

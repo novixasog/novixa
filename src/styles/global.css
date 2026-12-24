@@ -165,3 +165,35 @@
     padding: 4px !important;
   }
 }
+
+/* NOVIXA: identidad dimensional compartida por todas las páginas públicas. */
+main h1,main h2,main h3{letter-spacing:-.042em}
+main h1{font-weight:900;text-wrap:balance;line-height:1.12}
+main h2{font-weight:800;text-wrap:balance}
+main p{line-height:1.65}
+main .font-heading{font-variant-numeric:tabular-nums}
+main .font-subheading{letter-spacing:.015em}
+main .tracking-wider{letter-spacing:.095em}
+#navbar{background-image:linear-gradient(100deg,rgb(var(--nova-blue)/.045),transparent 40%,rgb(var(--nova-purple)/.04));border-bottom:1px solid rgb(var(--nova-blue)/.18);box-shadow:0 8px 25px rgb(var(--nova-purple)/.065)}
+#navbar nav a:not(.novixa-brand-image){font-weight:600;letter-spacing:.025em}
+#navbar nav ul a{position:relative}
+#navbar nav ul a::after{content:"";position:absolute;bottom:-.4rem;left:0;right:0;height:1px;background:linear-gradient(90deg,rgb(var(--nova-blue)),rgb(var(--nova-purple)));transform:scaleX(0);transform-origin:left;transition:transform .2s}
+#navbar nav ul a:hover::after,#navbar nav ul a:focus-visible::after{transform:scaleX(1)}
+main > section.bg-brand-gradient-radial{background-image:radial-gradient(ellipse at 12% 0%,rgb(var(--nova-blue)/.15),transparent 55%),radial-gradient(ellipse at 92% 30%,rgb(var(--nova-purple)/.14),transparent 58%),linear-gradient(90deg,rgb(var(--nova-blue)/.034) 1px,transparent 1px),linear-gradient(rgb(var(--nova-blue)/.034) 1px,transparent 1px);background-size:auto,auto,34px 34px,34px 34px}
+main article.group.rounded-2xl{border-color:rgb(var(--nova-blue)/.17);background:linear-gradient(145deg,rgb(var(--nova-blue)/.06),transparent 48%),linear-gradient(325deg,rgb(var(--nova-purple)/.06),transparent 46%),rgb(var(--nova-surface));box-shadow:0 12px 30px rgb(var(--nova-purple)/.055);isolation:isolate}
+main article.group.rounded-2xl:hover{border-color:rgb(var(--nova-blue)/.55);box-shadow:0 16px 35px rgb(var(--nova-blue)/.12)}
+main article.group.rounded-2xl > a:first-of-type > div:first-child{border:1px solid rgb(var(--nova-blue)/.22);box-shadow:0 7px 24px rgb(var(--nova-purple)/.10)}
+main article.group.rounded-2xl h3{font-weight:800;line-height:1.24}
+main article.group.rounded-2xl [data-product-base-price]{font-weight:900;color:rgb(var(--nova-text));letter-spacing:-.04em}
+main nav[aria-label="Categorías"] a[aria-current="page"]{border-color:rgb(var(--nova-blue)/.5);background:linear-gradient(135deg,rgb(var(--nova-blue)/.12),rgb(var(--nova-purple)/.10));box-shadow:0 0 18px rgb(var(--nova-blue)/.1)}
+main details.rounded-xl.border-border{border-color:rgb(var(--nova-blue)/.20);background-image:linear-gradient(125deg,rgb(var(--nova-blue)/.035),transparent)}
+main details.rounded-xl.border-border[open]{border-color:rgb(var(--nova-blue)/.32)}
+:root[data-theme='light'] main article.group.rounded-2xl{box-shadow:0 7px 22px #4b38960d}
+@media(prefers-reduced-motion:reduce){#navbar nav ul a::after{transition:none}}
+main [data-novedad-detail] > figure{position:relative;isolation:isolate;padding:.65rem;border-radius:1.5rem;border-color:rgb(var(--nova-blue)/.35);background:linear-gradient(140deg,#0f1b32,#241a40);box-shadow:0 20px 46px rgb(var(--nova-purple)/.12)}
+main [data-novedad-detail] > figure > div{border-radius:.95rem;overflow:hidden;border:1px solid #70c7fd44}
+main [data-novedad-detail] > figure figcaption{color:#bcd6e9;letter-spacing:.035em}
+main [data-novedad-detail] > div{border:1px solid rgb(var(--nova-blue)/.18);border-radius:1.5rem;padding:clamp(1rem,3vw,1.75rem);background:radial-gradient(ellipse at 95% 0%,rgb(var(--nova-purple)/.10),transparent 58%),rgb(var(--nova-surface))}
+main [data-novedad-detail] > div > p.font-heading{letter-spacing:-.05em;font-variant-numeric:tabular-nums;padding:.75rem 1rem;background:linear-gradient(120deg,rgb(var(--nova-blue)/.09),rgb(var(--nova-purple)/.07));border-radius:.9rem;border-left:2px solid rgb(var(--nova-blue))}
+main [data-novedad-detail] > div > ul{width:100%;display:grid;gap:.65rem}
+main [data-novedad-detail] > div > ul li{border:1px solid rgb(var(--nova-blue)/.17);border-radius:.75rem;padding:.75rem;background:rgb(var(--nova-blue)/.04)}
