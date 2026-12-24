@@ -1,74 +1,211 @@
 ---
-import { ArrowUpRight, Camera, Radio } from 'lucide-astro';
+import { ArrowUpRight, Camera, Radio, Maximize2, Layers3, Aperture } from 'lucide-astro';
 ---
-<figure class="future-product group relative min-w-0" aria-labelledby="future-product-title">
-  <div class="future-frame relative isolate overflow-hidden rounded-[1.8rem] border">
-    <div class="future-grid" aria-hidden="true"></div>
-    <div class="future-meta flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
-      <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#a4edff]"><span class="future-signal" aria-hidden="true"></span> Tecnología destacada</span>
-      <span class="font-mono text-[10px] font-semibold tracking-wider text-[#b2bad0]">NOVIXA / 01</span>
-    </div>
-    <div class="future-image relative overflow-hidden">
-      <img
-        src="/products/responsive/dron-novixa-544.webp"
-        srcset="/products/responsive/dron-novixa-384.webp 384w, /products/responsive/dron-novixa-544.webp 544w, /products/responsive/dron-novixa-647.webp 647w"
-        sizes="(min-width: 1024px) 47vw, (min-width: 640px) 67vw, calc(100vw - 72px)"
-        width="647"
-        height="431"
-        alt="Dron NOVIXA plegable con cámara y su control remoto"
-        decoding="async"
-        fetchpriority="high"
-        class="h-full w-full object-cover"
-      />
-      <div class="future-image-shade" aria-hidden="true"></div>
-      <span class="future-corner future-corner--tl" aria-hidden="true"></span>
-      <span class="future-corner future-corner--br" aria-hidden="true"></span>
-    </div>
-    <figcaption class="relative flex flex-wrap items-center justify-between gap-3 px-4 pb-4 pt-2 sm:px-5 sm:pb-5">
-      <div class="min-w-0">
-        <h2 id="future-product-title" class="font-heading text-xl font-black leading-tight text-white sm:text-2xl">Dron NOVIXA</h2>
-        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#cbd5e1]">
-          <span class="inline-flex items-center gap-1.5"><Camera class="h-3.5 w-3.5 text-[#7edfff]" aria-hidden="true" /> Cámara HD</span>
-          <span class="inline-flex items-center gap-1.5"><Radio class="h-3.5 w-3.5 text-[#b6a1ff]" aria-hidden="true" /> Control con pantalla</span>
-        </p>
+<figure class="future-product relative min-w-0" data-future-viewer aria-labelledby="future-product-title">
+  <div class="future-depth-world" aria-hidden="true"><div class="future-depth-plane future-depth-plane--one"></div><div class="future-depth-plane future-depth-plane--two"></div><div class="future-depth-orbit"></div></div>
+  <fieldset class="future-console min-w-0">
+    <legend class="sr-only">Explora las vistas de la fotografía del Dron NOVIXA</legend>
+    <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-completo" checked />
+    <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-control" />
+    <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-plegado" />
+    <div class="future-stage relative isolate min-w-0 overflow-hidden">
+      <div class="future-stage-grid" aria-hidden="true"></div>
+      <div class="future-stage-type" aria-hidden="true">DRON<span>01</span></div>
+      <div class="future-topline flex flex-wrap items-center justify-between gap-2">
+        <span class="future-index"><span aria-hidden="true"></span> NOVIXA / TECNOLOGÍA DESTACADA</span>
+        <span class="future-mono">VISOR DE PRODUCTO<span class="hidden sm:inline"> / 01</span></span>
       </div>
-      <a href="/productos/dron-novixa/" class="future-action inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold text-white">
-        Explorar <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-      </a>
-    </figcaption>
-  </div>
+      <div class="future-view">
+        <div class="future-image">
+          <img
+            src="/products/responsive/dron-novixa-647.webp"
+            srcset="/products/responsive/dron-novixa-384.webp 384w, /products/responsive/dron-novixa-544.webp 544w, /products/responsive/dron-novixa-647.webp 647w"
+            sizes="(min-width: 1280px) 56vw, (min-width: 1024px) 54vw, calc(100vw - 40px)"
+            width="647"
+            height="431"
+            alt="Fotografía del Dron NOVIXA con cámara HD, control remoto con pantalla y diseño plegable."
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="future-view-shade" aria-hidden="true"></div>
+        <div class="future-target future-target--tl" aria-hidden="true"></div>
+        <div class="future-target future-target--br" aria-hidden="true"></div>
+        <div class="future-ruler" aria-hidden="true"><span>01</span><i></i><i></i><i></i><i></i><span>05</span></div>
+        <div class="future-view-caption" aria-hidden="true">
+          <span class="future-caption-completo"><Aperture class="h-4 w-4" /> VISTA / CONJUNTO</span>
+          <span class="future-caption-control"><Radio class="h-4 w-4" /> VISTA / CONTROL</span>
+          <span class="future-caption-plegado"><Layers3 class="h-4 w-4" /> VISTA / PLEGADO</span>
+        </div>
+      </div>
+      <div class="future-info">
+        <div class="min-w-0">
+          <p class="future-mono">EXPLORA / CÁMARA HD</p>
+          <h2 id="future-product-title" class="future-product-title">Dron NOVIXA<span class="future-title-dot" aria-hidden="true">.</span></h2>
+          <p class="future-specs"><span><Camera class="h-4 w-4" aria-hidden="true" /> Cámara HD</span><span><Radio class="h-4 w-4" aria-hidden="true" /> Control con pantalla</span></p>
+        </div>
+        <a href="/productos/dron-novixa/" class="future-action inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white">
+          Explorar dron <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+    <div class="future-controls" aria-label="Vistas del producto">
+      <label class="future-tab" for="dron-vista-completo"><Maximize2 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>01</small> Conjunto</span></label>
+      <label class="future-tab" for="dron-vista-control"><Radio class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>02</small> Control</span></label>
+      <label class="future-tab" for="dron-vista-plegado"><Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>03</small> Plegado</span></label>
+    </div>
+    <div class="future-depth-controls">
+      <button type="button" class="future-depth-toggle" aria-pressed="false" data-depth-toggle>
+        <Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /> <span data-depth-label>Activar profundidad 3D</span>
+      </button>
+      <p class="future-detail" data-depth-status aria-live="polite">Vistas de una foto real. Sin rotación 360°.</p>
+    </div>
+  </fieldset>
 </figure>
 
+<script>
+  const viewer = document.querySelector<HTMLElement>('[data-future-viewer]');
+  const stage = viewer?.querySelector<HTMLElement>('.future-stage');
+  const toggle = viewer?.querySelector<HTMLButtonElement>('[data-depth-toggle]');
+  const status = viewer?.querySelector<HTMLElement>('[data-depth-status]');
+  const label = viewer?.querySelector<HTMLElement>('[data-depth-label]');
+  if (viewer && stage && toggle && status && label) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = false;
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const reset = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      stage.style.removeProperty('--tilt-x');
+      stage.style.removeProperty('--tilt-y');
+      viewer.style.removeProperty('--depth-shift-x');
+      viewer.style.removeProperty('--depth-shift-y');
+    };
+    const setActive = (next: boolean) => {
+      active = next && !reducedMotion.matches;
+      viewer.toggleAttribute('data-depth-active', active);
+      toggle.setAttribute('aria-pressed', String(active));
+      toggle.disabled = reducedMotion.matches;
+      label.textContent = reducedMotion.matches ? 'Movimiento reducido activo' : active ? 'Desactivar profundidad 3D' : 'Activar profundidad 3D';
+      status.textContent = active ? 'Mueve el puntero o el dedo sobre el visor. Es profundidad visual, no una rotación 360°.' : 'Vistas de una foto real. Sin rotación 360°.';
+      if (!active) reset();
+    };
+    toggle.addEventListener('click', () => setActive(!active));
+    reducedMotion.addEventListener('change', () => setActive(false));
+    setActive(false);
+    const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+    stage.addEventListener('pointermove', (event) => {
+      if (!active) return;
+      if (event.pointerType === 'touch' && event.pressure === 0) return;
+      const rect = stage.getBoundingClientRect();
+      pointerX = clamp((event.clientX - rect.left) / rect.width * 2 - 1);
+      pointerY = clamp((event.clientY - rect.top) / rect.height * 2 - 1);
+      if (!frame) frame = requestAnimationFrame(() => {
+        stage.style.setProperty('--tilt-x', `${(-pointerY * 4).toFixed(2)}deg`);
+        stage.style.setProperty('--tilt-y', `${(pointerX * 5).toFixed(2)}deg`);
+        viewer.style.setProperty('--depth-shift-x', `${(pointerX * -9).toFixed(1)}px`);
+        viewer.style.setProperty('--depth-shift-y', `${(pointerY * -6).toFixed(1)}px`);
+        frame = 0;
+      });
+    });
+    stage.addEventListener('pointerleave', reset);
+    stage.addEventListener('pointerup', reset);
+    stage.addEventListener('pointercancel', reset);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  }
+</script>
+
 <style>
-  .future-product { width: 100%; }
-  .future-frame {
-    color: white;
-    border-color: #466a934d;
+  .future-product { width:100%; perspective:1250px; isolation:isolate; }
+  .future-depth-world { position:absolute; z-index:-1; inset:0 0 17%; pointer-events:none; perspective:850px; }
+  .future-depth-plane { position:absolute; inset:.4rem .2rem .35rem .4rem; border:1px solid #7ed7ffbb; border-radius:1.5rem; transform-origin:50% 50%; background:linear-gradient(135deg,#18364f50,#5d2d9535); }
+  .future-depth-plane--one { transform:translate3d(calc(1.1rem + var(--depth-shift-x,0px)),calc(.85rem + var(--depth-shift-y,0px)),-30px) rotateY(-12deg) rotateZ(5.5deg); }
+  .future-depth-plane--two { border-color:#b078ffb0; transform:translate3d(calc(-.75rem - var(--depth-shift-x,0px)),calc(1.1rem - var(--depth-shift-y,0px)),-50px) rotateY(10deg) rotateZ(-4deg); }
+  .future-depth-orbit { position:absolute; left:6%; right:1%; bottom:-13%; height:36%; border:1px solid #4adeffaa; border-radius:50%; transform:rotateX(55deg) rotateZ(-10deg); box-shadow:0 0 32px #1c9ae579; }
+  .future-console { position:relative; perspective:1050px; }
+  .future-console { margin:0; padding:0; border:0; }
+  .future-stage {
+    padding:clamp(.85rem,2vw,1.65rem);
+    color:white;
     background:
-      radial-gradient(ellipse at 72% 18%, #1b2e54 0%, transparent 66%),
-      radial-gradient(ellipse at 8% 85%, #16384c 0%, transparent 56%),
-      #0b1020;
-    box-shadow: 0 28px 72px -44px #007cdd, 0 1px 0 #92deff35 inset;
+      linear-gradient(135deg,#152841 0%,#0a1224 28%,#050914 55%,#15112c 100%);
+    border:1px solid #426283;
+    border-radius:1.5rem 1.5rem .9rem .9rem;
+    box-shadow: 0 42px 75px -48px #19b8f8a6, inset 0 0 0 1px #73d8ff18;
+    transform: rotateX(calc(var(--base-tilt-x,0deg) + var(--tilt-x,0deg))) rotateY(calc(var(--base-tilt-y,0deg) + var(--tilt-y,0deg)));
+    transform-origin:50% 48%; transform-style:preserve-3d; touch-action:pan-y;
   }
-  .future-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .22; background: repeating-linear-gradient(90deg, transparent 0 39px,#9dd8ff30 40px), repeating-linear-gradient(0deg, transparent 0 39px,#9dd8ff25 40px); mask-image: linear-gradient(transparent 8%,black 52%,transparent 100%); }
-  .future-signal { width: .45rem; height: .45rem; border-radius: 50%; background: #7ee7ff; box-shadow: 0 0 12px #55defd; }
-  .future-image { aspect-ratio: 1.85; margin: .6rem .8rem .2rem; border-radius: 1.2rem; background: #080e18; }
-  .future-image img { object-position: center 38%; transform: scale(1.045); }
-  .future-image-shade { position: absolute; inset: 0; background: linear-gradient(0deg,#080d1b8c 0%,transparent 17%,transparent 90%,#080d1b55); pointer-events: none; }
-  .future-corner { width: 1.2rem; height: 1.2rem; position: absolute; border-color: #8ce6ff; opacity: .77; }
-  .future-corner--tl { top: .6rem; left: .6rem; border-left: 1px solid; border-top: 1px solid; }
-  .future-corner--br { bottom: .6rem; right: .6rem; border-right: 1px solid; border-bottom: 1px solid; }
-  .future-action { background: #162a46; border-color: #5498bd; }
-  .future-action:hover { background: #244d78; border-color:#82dcff; }
-  .future-action:focus-visible { outline: 2px solid #98edff; outline-offset: 3px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .future-frame { transition: transform .3s ease, box-shadow .35s ease; }
-    .future-image img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-    .future-action { transition: background .2s ease, border-color .2s ease; }
-    @media (hover:hover) { .future-product:hover .future-frame { transform: translateY(-3px); box-shadow:0 32px 64px -40px #168ef8a3,0 1px 0 #92deff35 inset; } .future-product:hover img { transform:scale(1.075); } }
+  .future-stage::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:-1; background:radial-gradient(ellipse at 73% 18%,#29558255,transparent 40%), radial-gradient(ellipse at 20% 85%,#2661ab50,transparent 42%); }
+  .future-stage-grid { position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.35; background:linear-gradient(90deg, #7dc7f514 1px, transparent 1px),linear-gradient(#7dc7f514 1px,transparent 1px); background-size:34px 34px; mask-image:linear-gradient(#000,transparent 42%,#000); }
+  .future-stage-type { position:absolute; top:-.15em; right:.08em; z-index:-1; font-size:clamp(5rem,15vw,14rem); font-weight:900; line-height:1; letter-spacing:-.095em; color:transparent; -webkit-text-stroke:1px #7e9cd350; pointer-events:none; }
+  .future-stage-type span { display:inline-block; font-size:.28em; letter-spacing:0; vertical-align:top; padding-top:.5em; }
+  .future-topline { position:relative; margin-bottom:.6rem; }
+  .future-index,.future-mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.67rem; letter-spacing:.075em; font-weight:700; line-height:1.45; }
+  .future-index { display:inline-flex; align-items:center; gap:.45rem; color:#a1eaff; }
+  .future-index>span { width:.46rem;height:.46rem;background:#a3f4ff;border-radius:50%;box-shadow:0 0 16px #5be2ff; }
+  .future-mono { color:#b5c8dc; }
+  .future-view { position:relative; overflow:hidden; aspect-ratio:1.69; border-radius:1rem; background:#07101d; box-shadow: 0 0 0 1px #6889b140 inset; }
+  .future-image { position:absolute; inset:0; overflow:hidden; mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 96%,transparent 100%); }
+  .future-image img { width:100%; height:100%; object-fit:cover; object-position:center 38%; transform:scale(1.045); transform-origin:50% 50%; }
+  .future-view-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg,#05091480 0,transparent 17%,transparent 90%,#05091455); }
+  .future-target { position:absolute; pointer-events:none; width:1.5rem; height:1.5rem; border-color:#a6ecff; }
+  .future-target--tl { top:.55rem; left:.55rem; border-left:2px solid; border-top:2px solid; border-color:#a6ecff; }
+  .future-target--br { bottom:.55rem; right:.55rem; border-right:2px solid; border-bottom:2px solid; border-color:#a6ecff; }
+  .future-ruler { position:absolute; top:50%; right:.7rem; transform:translateY(-50%); display:flex; flex-direction:column; align-items:end; gap:.35rem; color:#d0e2f1; font:600 .55rem monospace; text-shadow:0 1px 2px #000; }
+  .future-ruler i { width:.4rem; height:1px; background:#d0e2f1; opacity:.7; }
+  .future-ruler i:nth-of-type(even) { width:.75rem; }
+  .future-view-caption { position:absolute; left:.8rem; bottom:.75rem; background:#0a1424df; border-left:2px solid #89e8ff; border-radius:.35rem; padding:.45rem .6rem; color:#e2f7ff; font:700 .62rem ui-monospace,monospace; letter-spacing:.055em; }
+  .future-view-caption>span { display:none; align-items:center; gap:.4rem; }
+  #dron-vista-completo:checked ~ .future-stage .future-caption-completo,#dron-vista-control:checked ~ .future-stage .future-caption-control,#dron-vista-plegado:checked ~ .future-stage .future-caption-plegado { display:flex; }
+  #dron-vista-control:checked ~ .future-stage .future-image img { transform-origin:26% 70%; transform:translate(20%,-17%) scale(1.82); }
+  #dron-vista-plegado:checked ~ .future-stage .future-image img { transform-origin:79% 71%; transform:translate(-22%,-13%) scale(1.72); }
+  .future-info { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:.8rem; position:relative; padding-top:1rem; }
+  .future-product-title { color:white; font-weight:900; font-size:clamp(1.65rem,3.5vw,3.1rem); line-height:1; letter-spacing:-.055em; margin-top:.15rem; }
+  .future-title-dot { color:#8aeaff; }
+  .future-specs { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin-top:.6rem; color:#c4d3e7; font-size:.75rem; }
+  .future-specs span { display:inline-flex; align-items:center; gap:.25rem; }
+  .future-specs svg { color:#a2dfff; }
+  .future-action { border:1px solid #71bad6; background:linear-gradient(140deg,#1b4366,#25254d); box-shadow:0 10px 28px -20px #38d4f9; }
+  .future-action:hover { background:#22547b; border-color:#b2f0ff; }
+  .future-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin-top:.55rem; }
+  .future-tab { display:flex; align-items:center; gap:.5rem; min-width:0; min-height:3.2rem; padding:.6rem .65rem; cursor:pointer; border:1px solid rgb(var(--nova-border)); color:rgb(var(--nova-text)); background:rgb(var(--nova-surface)); border-radius:.7rem; font-size:.78rem; font-weight:700; }
+  .future-tab span { min-width:0; }
+  .future-tab small { display:block; color:rgb(var(--nova-muted)); font:700 .63rem ui-monospace,monospace; line-height:1.15; }
+  .future-tab svg { color:rgb(var(--nova-blue)); }
+  #dron-vista-completo:checked ~ .future-controls label[for="dron-vista-completo"],#dron-vista-control:checked ~ .future-controls label[for="dron-vista-control"],#dron-vista-plegado:checked ~ .future-controls label[for="dron-vista-plegado"] { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .1); box-shadow:0 0 0 1px rgb(var(--nova-blue) / .2) inset; }
+  #dron-vista-completo:focus-visible ~ .future-controls label[for="dron-vista-completo"],#dron-vista-control:focus-visible ~ .future-controls label[for="dron-vista-control"],#dron-vista-plegado:focus-visible ~ .future-controls label[for="dron-vista-plegado"],.future-action:focus-visible { outline:2px solid rgb(var(--nova-blue)); outline-offset:3px; }
+  .future-depth-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem .7rem; margin-top:.55rem; }
+  .future-depth-toggle { display:inline-flex; align-items:center; gap:.4rem; min-height:2.75rem; padding:.45rem .65rem; border:1px solid rgb(var(--nova-purple) / .6); border-radius:.7rem; background:rgb(var(--nova-purple) / .08); color:rgb(var(--nova-text)); font-size:.72rem;font-weight:800; }
+  .future-depth-toggle svg { color:rgb(var(--nova-purple)); }
+  .future-depth-toggle[aria-pressed="true"] { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .13); }
+  .future-depth-toggle:disabled { opacity:.7; cursor:default; }
+  .future-detail { font-size:.68rem; line-height:1.4; color:rgb(var(--nova-muted)); flex:1 1 10rem; }
+  @media(min-width:768px) { .future-stage { --base-tilt-x:1.5deg; --base-tilt-y:-6deg; } }
+  @media(prefers-reduced-motion:reduce) { .future-stage { --base-tilt-x:0deg; --base-tilt-y:0deg; } }
+  @media (prefers-reduced-motion:no-preference) {
+    .future-image img { transition:transform .55s cubic-bezier(.2,.7,.2,1),transform-origin .55s ease; }
+    .future-tab,.future-action { transition:background .22s ease,border-color .22s ease; }
+    .future-console { animation:future-stage-enter .65s cubic-bezier(.2,.7,.2,1) both; }
+    .future-stage,.future-depth-plane { transition:transform .2s ease-out; }
+    [data-depth-active] .future-stage { will-change:transform; }
+    [data-depth-active] .future-depth-plane { will-change:transform; }
+    @keyframes future-stage-enter { from {opacity:.85; transform:translateY(12px) scale(.985)} to {opacity:1;transform:none} }
   }
-  @media (max-width:450px) {
-    .future-image { aspect-ratio: 1.95; margin: .45rem .55rem .15rem; }
-    .future-meta { letter-spacing: -.01em; }
+  @media(max-width:479px) {
+    .future-stage { padding:.7rem; border-radius:1rem 1rem .7rem .7rem; }
+    .future-depth-plane--one { transform:translate3d(calc(.55rem + var(--depth-shift-x,0px)),calc(.6rem + var(--depth-shift-y,0px)),-30px) rotateZ(3deg); }
+    .future-depth-plane--two { transform:translate3d(calc(-.25rem - var(--depth-shift-x,0px)),calc(.6rem - var(--depth-shift-y,0px)),-50px) rotateZ(-2deg); }
+    .future-index,.future-mono { font-size:.57rem; letter-spacing:.025em; }
+    .future-view { aspect-ratio:1.82; border-radius:.75rem; }
+    .future-image img { object-position:center 32%; }
+    .future-info { padding-top:.65rem; align-items:center; gap:.6rem; }
+    .future-action { padding:.55rem .7rem; font-size:.76rem; }
+    .future-product-title { font-size:1.55rem; }
+    .future-specs { font-size:.66rem; margin-top:.35rem; }
+    .future-tab { min-height:2.85rem; padding:.35rem .45rem; font-size:.66rem; gap:.25rem; }
+    .future-tab svg { width:.9rem;height:.9rem; }
+    .future-detail { font-size:.62rem; }
   }
 </style>

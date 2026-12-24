@@ -11,7 +11,7 @@ import MisteriosNovixa from '@/components/home/MisteriosNovixa.astro';
 import FutureProductShowcase from '@/components/home/FutureProductShowcase.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
-import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift } from 'lucide-astro';
+import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift, ArrowDownRight, ArrowUpRight, Grid2X2, Sparkles, Clapperboard, Code2 } from 'lucide-astro';
 
 const featured = getFeaturedProducts();
 const whatsappHref = generateGeneralWhatsappLink();
@@ -54,6 +54,8 @@ const valueProps = [
       <img class="navidad-emblema" src="/seasonal/novixa-navidad-logo.webp" alt="" width="320" height="320" decoding="async" />
     </div>
     <div class="nova-grid" aria-hidden="true"></div>
+    <div class="nova-future-word" aria-hidden="true">NOVIXA</div>
+    <div class="nova-horizon" aria-hidden="true"></div>
     <svg class="nova-orbit" viewBox="0 0 440 352" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="nova-stroke" x1="0" y1="0" x2="1" y2="1">
@@ -82,7 +84,7 @@ const valueProps = [
         <circle cx="222" cy="62" r="2" />
       </g>
     </svg>
-    <div class="nova-hero-layout container-app relative grid items-center gap-5 py-7 sm:gap-8 sm:py-12 lg:grid-cols-[1.04fr_.96fr] lg:gap-12 lg:py-16">
+    <div class="nova-hero-layout container-app relative grid items-center gap-6 py-7 sm:gap-9 sm:py-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-9 lg:py-14">
       <div class="nova-hero-copy flex min-w-0 flex-col items-start gap-3.5 sm:gap-5">
       <div class="navidad-saludo">
         <Gift class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -92,7 +94,8 @@ const valueProps = [
         Envíos a toda Colombia
       </span>
 
-      <h1 class="nova-hero-title max-w-3xl font-heading text-3xl font-black leading-[1.04] text-foreground sm:text-5xl xl:text-6xl">
+      <div class="nova-editorial-kicker" aria-hidden="true"><span></span> EXPERIENCIA NOVIXA <span class="nova-kicker-divider"></span> 01 / INICIO</div>
+      <h1 class="nova-hero-title max-w-3xl font-heading font-black text-foreground">
         Tecnología que te conecta
         <span class="block text-gradient-brand">al alcance de todos</span>
       </h1>
@@ -116,10 +119,19 @@ const valueProps = [
         <FutureProductShowcase />
       </div>
     </div>
+    <div class="container-app relative pb-6 sm:pb-8">
+      <div class="nova-console-nav" aria-label="Explora NOVIXA">
+        <div class="nova-console-brand"><span aria-hidden="true">↘</span><div>EXPLORA NOVIXA<small>Elige tu experiencia</small></div></div>
+        <a href="#productos"><Grid2X2 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>01 / CATÁLOGO</small>Productos</span><ArrowDownRight class="nova-console-arrow h-4 w-4 shrink-0" aria-hidden="true" /></a>
+        <a href="#novedades-bajo-pedido"><Sparkles class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>02 / NUEVO</small>Novedades</span><ArrowDownRight class="nova-console-arrow h-4 w-4 shrink-0" aria-hidden="true" /></a>
+        <a href="#misterios-novixa"><Clapperboard class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>03 / HISTORIAS</small>Misterios</span><ArrowDownRight class="nova-console-arrow h-4 w-4 shrink-0" aria-hidden="true" /></a>
+        <a href="/desarrollo-web/"><Code2 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>04 / ESTUDIO</small>Diseño web</span><ArrowUpRight class="nova-console-arrow h-4 w-4 shrink-0" aria-hidden="true" /></a>
+      </div>
+    </div>
   </section>
 
   <!-- Ruta de entrega NOVIXA -->
-  <section id="ruta-pedido" class="container-app py-5 sm:py-8" aria-labelledby="ruta-pedido-title">
+  <section id="ruta-pedido" data-future-reveal class="container-app py-5 sm:py-8" aria-labelledby="ruta-pedido-title">
     <div class="delivery-route">
       <div class="delivery-top">
         <span class="delivery-kicker"><span></span> CONEXIÓN GLOBAL · ENTREGA NACIONAL</span>
@@ -150,7 +162,7 @@ const valueProps = [
   </section>
 
   <!-- GRID DE PRODUCTOS -->
-  <section id="productos" class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
+  <section id="productos" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
     <div class="container-app">
       <div class="mb-5 flex flex-col gap-1 sm:mb-7">
         <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Productos destacados</h2>
@@ -185,7 +197,7 @@ const valueProps = [
   <SupportPromo />
 
   <!-- CATEGORÍAS -->
-  <section id="categorias" class="scroll-mt-20 border-t border-ui-line/5 py-9 sm:py-14">
+  <section id="categorias" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-9 sm:py-14">
     <div class="container-app">
       <h2 class="mb-8 font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Explora por categoría</h2>
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -206,7 +218,7 @@ const valueProps = [
   </section>
 
   <!-- CONFIANZA -->
-  <section id="confianza" class="scroll-mt-20 border-t border-ui-line/5 bg-surface/40 py-9 sm:py-14">
+  <section id="confianza" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 bg-surface/40 py-9 sm:py-14">
     <div class="container-app">
       <h2 class="mb-6 font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Compra con confianza</h2>
       <div class="grid gap-3 sm:grid-cols-3 sm:gap-5">
@@ -228,7 +240,7 @@ const valueProps = [
       </Button>
     </div>
   </section>
-  <section id="arcade" class="container-app py-8 sm:py-12" aria-labelledby="arcade-title" data-novixa-arcade="lower-banner">
+  <section id="arcade" data-future-reveal class="container-app py-8 sm:py-12" aria-labelledby="arcade-title" data-novixa-arcade="lower-banner">
     <h2 id="arcade-title" class="mb-4 font-heading text-2xl font-extrabold sm:text-3xl">Novixa Arcade</h2>
     <div class="grid gap-4 md:grid-cols-2">
     <div class="arcade-banner relative isolate overflow-hidden rounded-2xl border border-brand-blue/30 px-5 py-6 text-white sm:px-8 sm:py-9">
@@ -346,12 +358,35 @@ const valueProps = [
   .tower-banner { background: radial-gradient(ellipse at 86% 24%, #3c275f, #1c1737 55%, #11162b 100%); }
   .nova-hero {
     background:
-      radial-gradient(ellipse at 83% 40%, rgb(var(--nova-blue) / .1), transparent 48%),
-      radial-gradient(ellipse at 57% 92%, rgb(var(--nova-purple) / .11), transparent 48%),
+      radial-gradient(ellipse at 83% 40%, rgb(var(--nova-blue) / .16), transparent 50%),
+      radial-gradient(ellipse at 57% 92%, rgb(var(--nova-purple) / .18), transparent 52%),
       rgb(var(--nova-bg));
   }
-  .nova-hero-title { letter-spacing: -.055em; }
-  .nova-hero-product { max-width: 41rem; width: 100%; margin-inline: auto; }
+  .nova-hero-title { font-size:clamp(2.05rem,4.5vw,4.85rem); line-height:.99; letter-spacing:-.06em; }
+  .nova-editorial-kicker { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; color:rgb(var(--nova-muted)); font:700 .67rem ui-monospace,monospace; letter-spacing:.075em; }
+  .nova-editorial-kicker>span:first-child { width:1.6rem; height:2px; background:linear-gradient(90deg,rgb(var(--nova-blue)),rgb(var(--nova-purple))); }
+  .nova-kicker-divider { width:.25rem;height:.25rem;border-radius:50%;background:rgb(var(--nova-blue)); }
+  .nova-future-word { position:absolute; z-index:-1; pointer-events:none; left:50%; top:-.1em; transform:translateX(-50%); font-family:Montserrat,Inter,sans-serif; font-size:clamp(6rem,21vw,22rem); line-height:.9; font-weight:900; letter-spacing:-.105em; color:transparent; -webkit-text-stroke:1px rgb(var(--nova-blue) / .15); white-space:nowrap; opacity:.75; }
+  .nova-horizon { position:absolute; z-index:-1; pointer-events:none; width:160%; height:52%; left:-30%; bottom:-6%; transform:perspective(660px) rotateX(55deg); transform-origin:50% 100%; background:linear-gradient(rgb(var(--nova-blue) / .13) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--nova-purple) / .14) 1px,transparent 1px); background-size:55px 36px; mask-image:linear-gradient(transparent,#000 55%,transparent); opacity:.62; }
+  .nova-console-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; padding:.55rem; border:1px solid rgb(var(--nova-border)); background:rgb(var(--nova-surface) / .88); border-radius:1rem; box-shadow:0 14px 46px -40px rgb(var(--nova-blue)); }
+  .nova-console-brand { display:none; min-width:0; align-items:center; gap:.7rem; padding:.65rem .75rem; color:rgb(var(--nova-text)); font-size:.75rem;font-weight:800; letter-spacing:.06em; }
+  .nova-console-brand>span { font-size:1.5rem;color:rgb(var(--nova-blue)); }
+  .nova-console-brand small,.nova-console-nav a small { display:block; color:rgb(var(--nova-muted)); font:.63rem ui-monospace,monospace; letter-spacing:.04em; line-height:1.2; }
+  .nova-console-nav a { display:flex; min-width:0; min-height:3.25rem; align-items:center; gap:.55rem; background:rgb(var(--nova-bg)); border:1px solid rgb(var(--nova-border)); border-radius:.7rem; padding:.5rem .65rem; color:rgb(var(--nova-text)); font-size:.82rem; font-weight:700; }
+  .nova-console-nav a>svg:first-child { color:rgb(var(--nova-blue)); }
+  .nova-console-nav a:hover { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .08); }
+  .nova-console-arrow { margin-left:auto;color:rgb(var(--nova-muted)); }
+  @media(min-width:1024px) { .nova-console-nav { grid-template-columns:.95fr repeat(4,minmax(0,1fr)); gap:.65rem; } .nova-console-brand { display:flex; } }
+  @media(max-width:479px) { .nova-editorial-kicker { font-size:.57rem; letter-spacing:.035em; } .nova-console-nav a { min-height:3rem; padding:.35rem .5rem; font-size:.76rem; gap:.4rem; } .nova-console-nav a small { font-size:.54rem; } .nova-console-nav a>svg:first-child { width:.9rem;height:.9rem; } .nova-console-arrow { width:.78rem;height:.78rem; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .nova-hero-copy { animation:nova-hero-copy-in .5s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes nova-hero-copy-in { from { transform:translateY(12px); opacity:.82; } to { transform:none; opacity:1; } }
+    .nova-console-nav a { transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+    @media(hover:hover) { .nova-console-nav a:hover { transform:translateY(-2px); } }
+    [data-future-reveal][data-future-entered] { animation:nova-scroll-enter .65s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes nova-scroll-enter { from { transform:translateY(17px);opacity:.78; } to { transform:none;opacity:1; } }
+  }
+  .nova-hero-product { max-width: 49rem; width: 100%; margin-inline: auto; }
   @media (min-width: 1024px) { .nova-hero-product { margin: 0; } }
   @media (min-width: 640px) and (max-width: 1023px) { .nova-hero-copy { align-items: center; text-align: center; } }
   @media (max-width: 639px) { .nova-hero-title { max-width: 25rem; } }
@@ -371,7 +406,7 @@ const valueProps = [
   .nova-orbit {
     position: absolute;
     z-index: -1;
-    width: min(34rem, 52vw);
+    width: min(47rem, 65vw);
     height: auto;
     right: max(-4rem, calc((100vw - 91rem) / 2));
     top: 50%;
@@ -561,3 +596,19 @@ const valueProps = [
 @media(max-width:520px){.delivery-route{padding:18px 11px}.delivery-steps{gap:7px}.delivery-steps:before,.delivery-steps:after{top:26px}.delivery-icon{width:52px;height:52px}.delivery-icon svg{width:25px;height:25px}.delivery-number{font-size:.57rem}.delivery-step strong{font-size:.79rem}.delivery-desc{font-size:.69rem}.delivery-bottom{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.delivery-steps:after,.delivery-icon{animation:none}}
 </style>
+
+<script>
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!motionPreference.matches && 'IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-future-entered', '');
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-future-reveal]').forEach((section) => revealObserver.observe(section));
+    motionPreference.addEventListener('change', (event) => { if (event.matches) revealObserver.disconnect(); });
+  }
+</script>
