@@ -1,0 +1,215 @@
+---
+export const prerender = true;
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ArrowUpRight, ArrowRight, Code2, Globe2, Smartphone, MessageCircle, ExternalLink, LayoutGrid, Sparkles, MonitorSmartphone } from 'lucide-astro';
+
+const supportPhone = '573334015921';
+const supportHref = `https://wa.me/${supportPhone}?text=${encodeURIComponent('Hola, NOVIXA. Quiero crear una página web para mi negocio. Tipo de sitio: ____. Nombre del proyecto: ____. ¿Me pueden orientar y cotizar?')}`;
+const supportGeneric = `https://wa.me/${supportPhone}?text=${encodeURIComponent('Hola, NOVIXA. Quiero conocer el servicio de diseño y desarrollo de páginas web.')}`;
+const benefits = [
+  {icon: LayoutGrid, title: 'Una identidad que se nota', text: 'Composición, tipografía, imágenes y una experiencia coherente con tu marca.'},
+  {icon: Smartphone, title: 'Diseño para móvil y escritorio', text: 'Una estructura clara que se adapta a pantallas diferentes y mantiene visibles las acciones importantes.'},
+  {icon: Globe2, title: 'Una web pensada a tu medida', text: 'Definimos contigo el propósito, contenido y funcionalidades; cotizamos según el alcance real.'},
+];
+---
+<BaseLayout
+  title="Diseño y desarrollo de páginas web | NOVIXA"
+  description="Diseño y desarrollo web con NOVIXA. Explora conceptos interactivos para tiendas, servicios y portafolios; solicita una cotización según las necesidades de tu negocio."
+  path="/desarrollo-web/"
+  image="/soporte-assets/novixa-soporte-1440.webp"
+  supportWhatsappHref={supportGeneric}
+>
+  <section class="studio-hero relative isolate overflow-hidden">
+    <div class="studio-grid" aria-hidden="true"></div>
+    <div class="container-app relative grid items-center gap-9 py-10 sm:py-16 lg:grid-cols-[.94fr_1.06fr] lg:gap-12 lg:py-20">
+      <div class="min-w-0">
+        <a href="/soporte-tecnico/" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-foreground">← Volver a soporte técnico</a>
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="studio-tag"><Code2 class="h-4 w-4 shrink-0" aria-hidden="true" /> NOVIXA / DISEÑO WEB</span>
+          <span class="studio-tag studio-tag--muted">Servicio de tecnología</span>
+        </div>
+        <h1 class="studio-title mt-5 font-heading text-4xl font-black leading-[.99] text-foreground sm:text-6xl xl:text-7xl">
+          Tu idea.<br />Una web que <span class="text-gradient-brand">se recuerde.</span>
+        </h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          Diseñamos y desarrollamos páginas web con una identidad visual propia. De una landing o portafolio a una tienda, construimos una experiencia según lo que tu negocio necesita.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-2.5">
+          <a href={supportHref} target="_blank" rel="noopener noreferrer" class="studio-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold text-white">
+            <MessageCircle class="h-5 w-5 shrink-0" aria-hidden="true" /> Cotizar mi página web <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="#laboratorio-web" class="studio-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-semibold text-foreground">
+            Explorar demostración <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+        <p class="mt-3 text-xs text-muted">WhatsApp de soporte: +57 333 401 5921 · Cotización según alcance.</p>
+      </div>
+      <div class="studio-visual min-w-0">
+        <div class="studio-orbit studio-orbit--one" aria-hidden="true"></div><div class="studio-orbit studio-orbit--two" aria-hidden="true"></div>
+        <div class="studio-window relative isolate overflow-hidden rounded-[1.7rem] border bg-[#0b1120] text-white">
+          <div class="studio-browser flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+            <div class="flex gap-1.5" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="min-w-0 truncate rounded-full border border-[#647c9b58] px-3 py-1 text-center font-mono text-[11px] text-[#cbd5e1]">novixa.lat <span aria-hidden="true">/</span> concepto</div>
+            <span class="hidden text-xs font-semibold text-[#a4edff] sm:inline">WEB 01</span>
+          </div>
+          <div class="studio-window-body grid min-w-0 items-center gap-4 p-5 sm:grid-cols-[1fr_1.25fr] sm:p-7">
+            <div>
+              <span class="studio-micro">TECNOLOGÍA / NOVIXA</span>
+              <p class="mt-3 font-heading text-[clamp(1.85rem,3.1vw,3.5rem)] font-black leading-[1.03] tracking-[-.06em]">Diseño que<br />toma vuelo.</p>
+              <p class="mt-3 text-sm leading-relaxed text-[#c8d8ed]">Una presentación editorial para un producto del catálogo real.</p>
+              <a href="/productos/dron-novixa/" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#75b8d1] bg-[#163755] px-3 py-2 text-xs font-bold hover:bg-[#21496d]">Ver tecnología <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+            </div>
+            <div class="studio-image-wrap relative min-w-0 overflow-hidden rounded-2xl">
+              <img src="/products/responsive/dron-novixa-544.webp" srcset="/products/responsive/dron-novixa-384.webp 384w, /products/responsive/dron-novixa-544.webp 544w, /products/responsive/dron-novixa-647.webp 647w" sizes="(min-width: 1024px) 32vw, 70vw" width="647" height="431" alt="Dron NOVIXA y control remoto en una fotografía real del catálogo" decoding="async" fetchpriority="high" class="studio-product-img w-full object-cover" />
+              <div class="studio-image-glow" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="studio-window-foot flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 sm:px-5">
+            <span class="studio-micro">CONCEPTO VISUAL · SIN COMPRA EN DEMO</span>
+            <span class="text-xs text-[#cfddf2]">Diseño adaptable</span>
+          </div>
+        </div>
+        <div class="studio-capsule relative mx-auto -mt-3 flex w-fit items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold text-[#d9f5ff]"><Sparkles class="h-4 w-4 text-[#83dfff]" aria-hidden="true" /> Un ejemplo basado en el catálogo real de NOVIXA</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="laboratorio-web" class="container-app scroll-mt-24 py-10 sm:py-16" aria-labelledby="laboratorio-title">
+    <div class="mb-5 grid gap-3 lg:grid-cols-[1fr_.75fr] lg:items-end">
+      <div>
+        <p class="studio-kicker">LABORATORIO VISUAL / 01—03</p>
+        <h2 id="laboratorio-title" class="mt-2 font-heading text-3xl font-black leading-tight text-foreground sm:text-5xl">El mismo concepto.<br class="hidden sm:block" /> Tres formas de vivirlo.</h2>
+      </div>
+      <p class="max-w-xl text-sm leading-relaxed text-muted sm:text-base">Elige un tipo de web y prueba cómo cambia la composición. Son demostraciones originales con elementos de NOVIXA, no proyectos de clientes ni tiendas activas.</p>
+    </div>
+    <fieldset class="studio-lab min-w-0 rounded-[1.8rem] border border-border bg-surface p-3 sm:p-5">
+      <legend class="sr-only">Selecciona un concepto de página web</legend>
+      <input class="demo-radio sr-only" type="radio" name="studio-demo" id="demo-tienda" checked />
+      <input class="demo-radio sr-only" type="radio" name="studio-demo" id="demo-servicios" />
+      <input class="demo-radio sr-only" type="radio" name="studio-demo" id="demo-portafolio" />
+      <div class="demo-controls grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <label for="demo-tienda" class="demo-control"><span class="demo-num">01</span><span>Tienda digital <small>Producto protagonista</small></span></label>
+        <label for="demo-servicios" class="demo-control"><span class="demo-num">02</span><span>Servicios <small>Propuesta de valor</small></span></label>
+        <label for="demo-portafolio" class="demo-control"><span class="demo-num">03</span><span>Portafolio <small>Identidad editorial</small></span></label>
+      </div>
+      <div class="demo-panels mt-3">
+        <article id="panel-tienda" class="demo-panel demo-store" aria-labelledby="demo-store-title">
+          <div class="demo-mini-nav"><span>NOVIXA / STORE</span><span class="demo-mini-index">01 / TIENDA</span></div>
+          <div class="demo-store-body grid min-w-0 items-center gap-5 p-5 sm:grid-cols-[1fr_1.18fr] sm:p-8">
+            <div>
+              <p class="studio-micro text-[#a7e9ff]">PRODUCTOS / DESCUBRIR</p>
+              <h3 id="demo-store-title" class="mt-3 text-3xl font-black leading-[1.04] tracking-[-.04em] text-white sm:text-5xl">Tecnología desde otra perspectiva.</h3>
+              <p class="mt-3 max-w-md text-sm leading-relaxed text-[#c8d8ed] sm:text-base">Un hero de producto, información concisa y una acción clara para explorar el catálogo.</p>
+              <a href="/productos/dron-novixa/" class="demo-action">Ver ficha real <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
+            </div>
+            <img src="/products/responsive/dron-novixa-647.webp" width="647" height="431" alt="Dron real del catálogo NOVIXA" loading="lazy" decoding="async" class="demo-product w-full rounded-2xl object-cover" />
+          </div>
+        </article>
+        <article id="panel-servicios" class="demo-panel demo-services" aria-labelledby="demo-services-title">
+          <div class="demo-mini-nav"><span>NOVIXA / SOLUCIONES</span><span class="demo-mini-index">02 / SERVICIOS</span></div>
+          <div class="demo-services-body grid min-w-0 items-center gap-5 p-5 sm:grid-cols-[1fr_.85fr] sm:p-8">
+            <div>
+              <p class="studio-micro text-[#344a74]">PERSONAS / TECNOLOGÍA</p>
+              <h3 id="demo-services-title" class="mt-3 text-3xl font-black leading-[1.06] tracking-[-.045em] text-[#142038] sm:text-5xl">Tu tecnología, sin complicaciones.</h3>
+              <p class="mt-3 max-w-sm text-sm leading-relaxed text-[#435470] sm:text-base">Un sitio de servicios que explica qué haces y facilita que las personas contacten contigo.</p>
+              <a href="/soporte-tecnico/" class="demo-action demo-action--light">Conoce soporte real <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
+            </div>
+            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-[#d2def5] bg-[#0a1329]">
+              <img src="/soporte-assets/soporte-portada-480.webp" width="480" height="320" alt="Imagen de la sección real de soporte NOVIXA" loading="lazy" decoding="async" class="w-full object-cover" />
+            </div>
+          </div>
+        </article>
+        <article id="panel-portafolio" class="demo-panel demo-portfolio" aria-labelledby="demo-portfolio-title">
+          <div class="demo-mini-nav"><span>NOVIXA / PROYECTO</span><span class="demo-mini-index">03 / PORTAFOLIO</span></div>
+          <div class="demo-portfolio-body grid min-w-0 items-center gap-6 p-5 sm:grid-cols-[1.15fr_.85fr] sm:p-8">
+            <div>
+              <p class="studio-micro text-[#b8a5ff]">DISEÑO / IDENTIDAD DIGITAL</p>
+              <h3 id="demo-portfolio-title" class="mt-3 text-3xl font-black leading-[1.02] tracking-[-.055em] text-white sm:text-5xl">Una marca.<br />Una experiencia.</h3>
+              <p class="mt-3 max-w-sm text-sm leading-relaxed text-[#d6d4ef] sm:text-base">Espacios generosos, jerarquía editorial y un proyecto real: la tienda NOVIXA.</p>
+              <a href="/" class="demo-action">Explorar NOVIXA <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
+            </div>
+            <div class="demo-brand-frame"><img src="/novixa-lockup-2026.svg" width="162" height="40" alt="Logotipo NOVIXA" loading="lazy" decoding="async" /></div>
+          </div>
+        </article>
+      </div>
+      <p class="mt-3 text-xs text-muted">Prueba visual: los botones abren páginas reales de NOVIXA; este laboratorio no realiza cobros ni pedidos.</p>
+    </fieldset>
+  </section>
+
+  <section class="container-app pb-10 sm:pb-16" aria-labelledby="caso-title">
+    <div class="studio-case grid items-center gap-6 rounded-[1.8rem] border border-border bg-surface p-5 sm:p-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-12">
+      <div>
+        <span class="studio-tag"><MonitorSmartphone class="h-4 w-4" aria-hidden="true" /> CASO REAL / NOVIXA</span>
+        <h2 id="caso-title" class="mt-3 text-3xl font-black text-foreground sm:text-4xl">Nuestra tienda es el ejemplo.</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">Explora NOVIXA para conocer una experiencia que combina identidad de marca, catálogo, fichas de producto, novedades y atención a través de WhatsApp.</p>
+        <a href="/" class="studio-secondary mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold text-foreground">Visitar la tienda NOVIXA <ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
+      </div>
+      <div class="studio-case-grid grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {benefits.map(({icon:Icon,title,text}) => (
+          <div class="rounded-2xl border border-border bg-background p-4">
+            <Icon class="h-7 w-7 text-brand-blue" aria-hidden="true" />
+            <h3 class="mt-3 text-base font-bold text-foreground">{title}</h3>
+            <p class="mt-2 text-xs leading-relaxed text-muted">{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="studio-cta mt-8 rounded-[1.7rem] border p-6 sm:p-9">
+      <div class="grid items-center gap-5 lg:grid-cols-[1fr_auto]">
+        <div><p class="studio-micro text-[#9fe5ff]">PLAN / SIGUIENTE PASO</p><h2 class="mt-2 text-2xl font-extrabold text-white sm:text-3xl">Cuéntanos qué página tienes en mente.</h2><p class="mt-2 max-w-xl text-sm leading-relaxed text-[#d2ddeb]">Comparte tu idea, tipo de negocio y qué necesitas mostrar. Revisamos posibilidades y te orientamos con una cotización.</p></div>
+        <a href={supportHref} target="_blank" rel="noopener noreferrer" class="studio-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-white"><MessageCircle class="h-5 w-5" aria-hidden="true" /> Hablar con soporte web</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .studio-hero { background: radial-gradient(ellipse at 83% 22%,rgb(var(--nova-blue) / .12),transparent 45%),radial-gradient(ellipse at 56% 92%,rgb(var(--nova-purple) / .15),transparent 46%),rgb(var(--nova-bg)); border-bottom: 1px solid rgb(var(--nova-border)); }
+  .studio-grid { pointer-events:none; position:absolute; inset:0; z-index:-1; opacity:.35; background:linear-gradient(rgb(var(--nova-blue) / .14) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--nova-purple) / .13) 1px,transparent 1px); background-size:44px 44px; mask-image:radial-gradient(ellipse at 82% 40%,#000,transparent 65%); }
+  .studio-title { letter-spacing:-.055em; }
+  .studio-tag { display:inline-flex; align-items:center; gap:.4rem; border:1px solid rgb(var(--nova-blue) / .32); padding:.42rem .7rem; border-radius:999px; background:rgb(var(--nova-blue) / .08); color:rgb(var(--nova-blue)); font-size:.7rem; font-weight:800; letter-spacing:.08em; }
+  .studio-tag--muted { border-color:rgb(var(--nova-border)); color:rgb(var(--nova-muted)); background:rgb(var(--nova-surface)); letter-spacing:0; }
+  .studio-primary { background:linear-gradient(125deg,#075990,#5042a5 80%); border:1px solid #70b8df; box-shadow:0 12px 30px -24px #37bafe; }
+  .studio-primary:hover { background:linear-gradient(125deg,#116aa1,#6350c0 80%); }
+  .studio-secondary { background:rgb(var(--nova-surface)); border-color:rgb(var(--nova-border)); }
+  .studio-secondary:hover { border-color:rgb(var(--nova-blue) / .8); }
+  .studio-visual { position:relative; isolation:isolate; }
+  .studio-orbit { position:absolute; z-index:-1; pointer-events:none; border-radius:50%; border:1px solid rgb(var(--nova-blue) / .3); }
+  .studio-orbit--one { inset: -5% -4%; transform:rotate(-6deg); }
+  .studio-orbit--two { inset: 6% -8% 0; border-color:rgb(var(--nova-purple) / .27); transform:rotate(9deg); }
+  .studio-window { border-color:#4278a1; box-shadow:0 35px 80px -48px #149fff,0 0 0 1px #c4e4ff10 inset; }
+  .studio-browser,.studio-window-foot { border-color:#58779648; background:#101b2d; }
+  .studio-browser i { width:.52rem; height:.52rem; border-radius:50%; background:#4d6f90; }
+  .studio-browser i:nth-child(2) { background:#7a6cdb; }.studio-browser i:nth-child(3) { background:#6bddf3; }
+  .studio-window-body { background:radial-gradient(ellipse at 77% 26%,#182d55 0%,transparent 65%),#0b1223; }
+  .studio-micro { font-family:monospace; font-size:.69rem; font-weight:700; line-height:1.45; letter-spacing:.065em; color:#a4edff; }
+  .studio-image-wrap { border:1px solid #5492bf58; }
+  .studio-product-img,.demo-product { aspect-ratio:1.72; object-position:center 38%; }
+  .studio-image-glow { position:absolute; inset:0; pointer-events:none; box-shadow: inset 0 0 20px #0b1120b3; }
+  .studio-capsule { background:#10263a; border-color:#4f829e; box-shadow:0 8px 22px #0004; }
+  .studio-kicker { color:rgb(var(--nova-blue)); font-size:.73rem; font-weight:800; letter-spacing:.12em; }
+  .demo-radio { pointer-events:none; }
+  .demo-control { display:flex; gap:.75rem; align-items:center; cursor:pointer; padding:.75rem .9rem; min-height:3.8rem; border:1px solid rgb(var(--nova-border)); border-radius:1rem; color:rgb(var(--nova-text)); font-weight:800; background:rgb(var(--nova-bg)); }
+  .demo-control small { display:block; font-size:.72rem; font-weight:500; color:rgb(var(--nova-muted)); }
+  .demo-num { display:grid; place-items:center; width:2rem; height:2rem; flex-shrink:0; border-radius:.75rem; color:rgb(var(--nova-blue)); border:1px solid rgb(var(--nova-blue) / .25); background:rgb(var(--nova-blue) / .09); font-family:monospace; font-weight:700; }
+  #demo-tienda:checked ~ .demo-controls label[for="demo-tienda"],#demo-servicios:checked ~ .demo-controls label[for="demo-servicios"],#demo-portafolio:checked ~ .demo-controls label[for="demo-portafolio"] { border-color:rgb(var(--nova-blue)); background:rgb(var(--nova-blue) / .09); }
+  #demo-tienda:focus-visible ~ .demo-controls label[for="demo-tienda"],#demo-servicios:focus-visible ~ .demo-controls label[for="demo-servicios"],#demo-portafolio:focus-visible ~ .demo-controls label[for="demo-portafolio"] { outline:2px solid rgb(var(--nova-blue)); outline-offset:2px; }
+  .demo-panel { display:none; border-radius:1.35rem; overflow:hidden; border:1px solid #416584; min-width:0; }
+  #demo-tienda:checked ~ .demo-panels #panel-tienda,#demo-servicios:checked ~ .demo-panels #panel-servicios,#demo-portafolio:checked ~ .demo-panels #panel-portafolio { display:block; }
+  .demo-mini-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.85rem 1.2rem; color:#d9ebf9; border-bottom:1px solid #7595b24a; background:#14233b; font-family:monospace; font-size:.7rem; font-weight:700; letter-spacing:.07em; }
+  .demo-mini-index { color:#9bdff7; }.demo-store { background:radial-gradient(ellipse at 90% 32%,#244365,transparent 50%),#0d1423; }
+  .demo-services { background:#e8effa; border-color:#b8c8e2; }.demo-services .demo-mini-nav { color:#142038; background:#d8e3f4; border-color:#c5d3ea; }.demo-services .demo-mini-index { color:#334c7c; }.demo-services .studio-micro { color:#344a74; }
+  .demo-portfolio { background:radial-gradient(ellipse at 85% 46%,#392453,transparent 55%),#120f1d; border-color:#725a8f; }.demo-portfolio .demo-mini-nav { background:#211934; border-color:#715d924c; }
+  .demo-action { display:inline-flex; align-items:center; gap:.5rem; margin-top:1rem; min-height:2.75rem; padding:.65rem .9rem; border:1px solid #75a9c9; border-radius:.75rem; color:white; font-size:.85rem; font-weight:700; background:#1e3856; }
+  .demo-action:hover { background:#2e537d; }.demo-action--light { color:#fff; background:#294875; border-color:#294875; }.demo-action--light:hover { background:#3e5d91; }
+  .demo-brand-frame { aspect-ratio:1.5; border-radius:1.2rem; border:1px solid #866fb1; display:grid; place-items:center; background:radial-gradient(ellipse,#30245d,#100d1b 75%); box-shadow:inset 0 0 35px #9e71f327; }
+  .demo-brand-frame img { width:min(75%,15rem); height:auto; mix-blend-mode:screen; }
+  .studio-cta { background:radial-gradient(ellipse at 90% 30%,#293f6f,transparent 55%),#111b30; border-color:#486688; }
+  .studio-primary:focus-visible,.studio-secondary:focus-visible,.demo-action:focus-visible { outline:2px solid #56b6e0; outline-offset:3px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .studio-window { transition:transform .35s ease,box-shadow .35s ease; }
+    .studio-visual:hover .studio-window { transform:translateY(-4px); box-shadow:0 38px 80px -42px #149fffa0; }
+    .studio-primary,.studio-secondary,.demo-control,.demo-action { transition:background .2s ease,border-color .2s ease; }
+    .demo-panel { animation:studio-reveal .25s ease both; } @keyframes studio-reveal { from {opacity:.65; transform:translateY(4px)} to {opacity:1;transform:translateY(0)} }
+  }
+</style>

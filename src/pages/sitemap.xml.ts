@@ -13,6 +13,7 @@ export const GET: APIRoute = ({ site }) => {
   const paths = [
     '/',
     '/soporte-tecnico/',
+    '/desarrollo-web/',
     ...categories.map(({ slug }) => `/categorias/${encodeURIComponent(slug)}/`),
     ...products.map(({ slug }) => `/productos/${encodeURIComponent(slug)}/`),
   ];

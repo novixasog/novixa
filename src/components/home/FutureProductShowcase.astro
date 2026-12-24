@@ -1,0 +1,74 @@
+---
+import { ArrowUpRight, Camera, Radio } from 'lucide-astro';
+---
+<figure class="future-product group relative min-w-0" aria-labelledby="future-product-title">
+  <div class="future-frame relative isolate overflow-hidden rounded-[1.8rem] border">
+    <div class="future-grid" aria-hidden="true"></div>
+    <div class="future-meta flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
+      <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#a4edff]"><span class="future-signal" aria-hidden="true"></span> Tecnología destacada</span>
+      <span class="font-mono text-[10px] font-semibold tracking-wider text-[#b2bad0]">NOVIXA / 01</span>
+    </div>
+    <div class="future-image relative overflow-hidden">
+      <img
+        src="/products/responsive/dron-novixa-544.webp"
+        srcset="/products/responsive/dron-novixa-384.webp 384w, /products/responsive/dron-novixa-544.webp 544w, /products/responsive/dron-novixa-647.webp 647w"
+        sizes="(min-width: 1024px) 47vw, (min-width: 640px) 67vw, calc(100vw - 72px)"
+        width="647"
+        height="431"
+        alt="Dron NOVIXA plegable con cámara y su control remoto"
+        decoding="async"
+        fetchpriority="high"
+        class="h-full w-full object-cover"
+      />
+      <div class="future-image-shade" aria-hidden="true"></div>
+      <span class="future-corner future-corner--tl" aria-hidden="true"></span>
+      <span class="future-corner future-corner--br" aria-hidden="true"></span>
+    </div>
+    <figcaption class="relative flex flex-wrap items-center justify-between gap-3 px-4 pb-4 pt-2 sm:px-5 sm:pb-5">
+      <div class="min-w-0">
+        <h2 id="future-product-title" class="font-heading text-xl font-black leading-tight text-white sm:text-2xl">Dron NOVIXA</h2>
+        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#cbd5e1]">
+          <span class="inline-flex items-center gap-1.5"><Camera class="h-3.5 w-3.5 text-[#7edfff]" aria-hidden="true" /> Cámara HD</span>
+          <span class="inline-flex items-center gap-1.5"><Radio class="h-3.5 w-3.5 text-[#b6a1ff]" aria-hidden="true" /> Control con pantalla</span>
+        </p>
+      </div>
+      <a href="/productos/dron-novixa/" class="future-action inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold text-white">
+        Explorar <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </figcaption>
+  </div>
+</figure>
+
+<style>
+  .future-product { width: 100%; }
+  .future-frame {
+    color: white;
+    border-color: #466a934d;
+    background:
+      radial-gradient(ellipse at 72% 18%, #1b2e54 0%, transparent 66%),
+      radial-gradient(ellipse at 8% 85%, #16384c 0%, transparent 56%),
+      #0b1020;
+    box-shadow: 0 28px 72px -44px #007cdd, 0 1px 0 #92deff35 inset;
+  }
+  .future-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .22; background: repeating-linear-gradient(90deg, transparent 0 39px,#9dd8ff30 40px), repeating-linear-gradient(0deg, transparent 0 39px,#9dd8ff25 40px); mask-image: linear-gradient(transparent 8%,black 52%,transparent 100%); }
+  .future-signal { width: .45rem; height: .45rem; border-radius: 50%; background: #7ee7ff; box-shadow: 0 0 12px #55defd; }
+  .future-image { aspect-ratio: 1.85; margin: .6rem .8rem .2rem; border-radius: 1.2rem; background: #080e18; }
+  .future-image img { object-position: center 38%; transform: scale(1.045); }
+  .future-image-shade { position: absolute; inset: 0; background: linear-gradient(0deg,#080d1b8c 0%,transparent 17%,transparent 90%,#080d1b55); pointer-events: none; }
+  .future-corner { width: 1.2rem; height: 1.2rem; position: absolute; border-color: #8ce6ff; opacity: .77; }
+  .future-corner--tl { top: .6rem; left: .6rem; border-left: 1px solid; border-top: 1px solid; }
+  .future-corner--br { bottom: .6rem; right: .6rem; border-right: 1px solid; border-bottom: 1px solid; }
+  .future-action { background: #162a46; border-color: #5498bd; }
+  .future-action:hover { background: #244d78; border-color:#82dcff; }
+  .future-action:focus-visible { outline: 2px solid #98edff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .future-frame { transition: transform .3s ease, box-shadow .35s ease; }
+    .future-image img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+    .future-action { transition: background .2s ease, border-color .2s ease; }
+    @media (hover:hover) { .future-product:hover .future-frame { transform: translateY(-3px); box-shadow:0 32px 64px -40px #168ef8a3,0 1px 0 #92deff35 inset; } .future-product:hover img { transform:scale(1.075); } }
+  }
+  @media (max-width:450px) {
+    .future-image { aspect-ratio: 1.95; margin: .45rem .55rem .15rem; }
+    .future-meta { letter-spacing: -.01em; }
+  }
+</style>

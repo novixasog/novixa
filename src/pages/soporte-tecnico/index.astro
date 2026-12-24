@@ -3,12 +3,13 @@ export const prerender = true;
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
-import { Laptop, Smartphone, Mail, Cloud, MapPin, MessageCircle, ChevronDown, ArrowRight, ShieldCheck } from 'lucide-astro';
+import { Laptop, Smartphone, Mail, Cloud, MapPin, MessageCircle, ChevronDown, ArrowRight, ShieldCheck, Code2, Sparkles } from 'lucide-astro';
 
 const banner = '/soporte-assets/novixa-soporte-1440.webp';
 const supportPhone = '573334015921';
 const toSupport = (message: string) => `https://wa.me/${supportPhone}?text=${encodeURIComponent(message)}`;
 const supportHref = toSupport('Hola, NOVIXA. Necesito ayuda con soporte técnico. ¿Me pueden orientar?');
+const webHref = toSupport('Hola, NOVIXA. Quiero cotizar el diseño y desarrollo de una página web. Tipo de sitio: ____. Proyecto: ____.');
 
 const services = [
   { icon: Laptop, title: 'Soporte y mantenimiento de computadores', description: 'Ayuda si tu portátil o computador de escritorio está lento o presenta fallos.', example: 'Cuéntanos si es portátil o de escritorio y qué sucede al encenderlo o usarlo.', message: 'Hola, NOVIXA. Necesito soporte para un computador. Equipo: ____. Problema: ____.' },
@@ -26,7 +27,7 @@ const steps = [
 
 <BaseLayout
   title="Soporte técnico en Itagüí y remoto | NOVIXA"
-  description="Soporte técnico en Itagüí para computadores, celulares, correo y nube. Consulta por WhatsApp y coordina atención presencial o remota con NOVIXA."
+  description="Soporte técnico en Itagüí y remoto para computadores, celulares, correo y nube, además de diseño y desarrollo de páginas web. Consulta por WhatsApp con NOVIXA."
   path="/soporte-tecnico/"
   image={banner}
   supportWhatsappHref={supportHref}
@@ -38,7 +39,7 @@ const steps = [
           Soporte técnico
         </span>
         <h1 class="mt-4 text-3xl font-black leading-tight text-foreground sm:text-5xl">Soporte técnico en Itagüí y remoto</h1>
-        <p class="mt-3 font-body text-base text-muted">¿Tu computador está lento o necesitas configurar tu celular, correo o respaldo en la nube? En NOVIXA te ayudamos a encontrar una solución para tu casa o negocio.</p>
+        <p class="mt-3 font-body text-base text-muted">¿Tu computador está lento o necesitas configurar tu celular, correo o respaldo en la nube? En NOVIXA te ayudamos a encontrar una solución para tu casa o negocio. También diseñamos y desarrollamos páginas web.</p>
         <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <Button href="#servicios-soporte" variant="primary" size="md">Elegir un servicio</Button>
           <Button href={supportHref} variant="cta" size="md" target="_blank" ariaLabel="Escribir a soporte técnico por WhatsApp">
@@ -88,6 +89,20 @@ const steps = [
         </li>
       ))}
     </ul>
+    <div class="mt-5 relative isolate overflow-hidden rounded-[1.6rem] border border-[#4e7a9d] bg-[#0d1729] p-5 text-white sm:p-8" id="servicio-diseno-web">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_90%_25%,_#233f68,_transparent_65%)]" aria-hidden="true"></div>
+      <div class="grid items-center gap-4 lg:grid-cols-[1fr_auto]">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full border border-[#6198c3] bg-[#132e43] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#b6eaff]"><Code2 class="h-4 w-4" aria-hidden="true" /> Nuevo servicio · Diseño web</span>
+          <h2 class="mt-3 text-2xl font-black text-white sm:text-3xl">Diseño y desarrollo de páginas web</h2>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-[#d3e1f0] sm:text-base">¿Quieres una página para tu negocio? Explora nuestros conceptos para tiendas, servicios y portafolios; el alcance y la cotización se definen contigo.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/desarrollo-web/" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#82d5f3] bg-[#18416a] px-4 py-2 text-sm font-bold text-white hover:bg-[#255784]"><Sparkles class="h-4 w-4 shrink-0" aria-hidden="true" /> Ver concepto y demostración</a>
+          <a href={webHref} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-4 py-2 text-sm font-semibold text-black hover:bg-cta-hover"><MessageCircle class="h-4 w-4 shrink-0" aria-hidden="true" /> Cotizar web por WhatsApp</a>
+        </div>
+      </div>
+    </div>
     <div class="mt-9">
       <h2 class="text-2xl font-extrabold text-foreground">Así funciona</h2>
       <ol class="mt-4 grid gap-3 md:grid-cols-3">

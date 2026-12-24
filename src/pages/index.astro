@@ -8,6 +8,7 @@ import ProductCard from '@/components/product/ProductCard.astro';
 import SupportPromo from '@/components/home/SupportPromo.astro';
 import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
 import MisteriosNovixa from '@/components/home/MisteriosNovixa.astro';
+import FutureProductShowcase from '@/components/home/FutureProductShowcase.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift } from 'lucide-astro';
@@ -81,7 +82,8 @@ const valueProps = [
         <circle cx="222" cy="62" r="2" />
       </g>
     </svg>
-    <div class="container-app relative flex flex-col items-start gap-3.5 py-6 sm:items-center sm:gap-5 sm:py-12 sm:text-center">
+    <div class="nova-hero-layout container-app relative grid items-center gap-5 py-7 sm:gap-8 sm:py-12 lg:grid-cols-[1.04fr_.96fr] lg:gap-12 lg:py-16">
+      <div class="nova-hero-copy flex min-w-0 flex-col items-start gap-3.5 sm:gap-5">
       <div class="navidad-saludo">
         <Gift class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>Navidad NOVIXA <span aria-hidden="true">·</span> Regala tecnología</span>
@@ -90,7 +92,7 @@ const valueProps = [
         Envíos a toda Colombia
       </span>
 
-      <h1 class="max-w-3xl font-heading text-3xl font-black leading-tight text-foreground sm:text-5xl">
+      <h1 class="nova-hero-title max-w-3xl font-heading text-3xl font-black leading-[1.04] text-foreground sm:text-5xl xl:text-6xl">
         Tecnología que te conecta
         <span class="block text-gradient-brand">al alcance de todos</span>
       </h1>
@@ -109,6 +111,10 @@ const valueProps = [
       <a href="#soporte-destacado" class="w-fit rounded-sm text-sm font-semibold text-brand-blue underline decoration-brand-blue/40 underline-offset-4 hover:decoration-brand-blue">
         ¿Necesitas ayuda? Conoce Soporte técnico
       </a>
+      </div>
+      <div class="nova-hero-product min-w-0">
+        <FutureProductShowcase />
+      </div>
     </div>
   </section>
 
@@ -300,7 +306,7 @@ const valueProps = [
   .navidad-pino--right { right: 0; transform: scaleX(-1); }
   .navidad-emblema { display: none; }
   @media (min-width: 1100px) {
-    .navidad-emblema { display: block; position: absolute; right: max(3vw, calc((100vw - 1220px) / 2)); bottom: 1rem; width: clamp(7rem, 11vw, 10rem); height: auto; border-radius: 50%; box-shadow: 0 0 25px rgb(222 170 77 / 12%); }
+    .navidad-emblema { display: block; position: absolute; right: .7rem; top: .65rem; width: 5.4rem; height: auto; border-radius: 50%; box-shadow: 0 0 25px rgb(222 170 77 / 12%); }
   }
   .navidad-bokeh {
     position: absolute;
@@ -338,6 +344,17 @@ const valueProps = [
   }
   .arcade-banner { background: radial-gradient(ellipse at 85% 30%, #253358, #101931 58%, #0c1328 100%); }
   .tower-banner { background: radial-gradient(ellipse at 86% 24%, #3c275f, #1c1737 55%, #11162b 100%); }
+  .nova-hero {
+    background:
+      radial-gradient(ellipse at 83% 40%, rgb(var(--nova-blue) / .1), transparent 48%),
+      radial-gradient(ellipse at 57% 92%, rgb(var(--nova-purple) / .11), transparent 48%),
+      rgb(var(--nova-bg));
+  }
+  .nova-hero-title { letter-spacing: -.055em; }
+  .nova-hero-product { max-width: 41rem; width: 100%; margin-inline: auto; }
+  @media (min-width: 1024px) { .nova-hero-product { margin: 0; } }
+  @media (min-width: 640px) and (max-width: 1023px) { .nova-hero-copy { align-items: center; text-align: center; } }
+  @media (max-width: 639px) { .nova-hero-title { max-width: 25rem; } }
   .nova-grid {
     position: absolute;
     inset: 0;
