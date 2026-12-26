@@ -422,4 +422,29 @@ const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa'
     .future-tab svg { width:.9rem;height:.9rem; }
     .future-detail { font-size:.62rem; }
   }
+
+  /* Editorial product studio. The existing selector, image detail and motion controls are unchanged. */
+  .future-catalog-selector{border-radius:.45rem;background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border));padding:.65rem}
+  .future-catalog-tab{min-height:3rem;border-radius:.3rem;box-shadow:none;background:transparent}
+  .future-catalog-tab:hover{background:rgb(var(--nova-blue)/.10)}
+  #showroom-product-dron-novixa:checked ~ .future-catalog-selector label[for="showroom-product-dron-novixa"],
+  #showroom-product-audifonos-enc-hifi:checked ~ .future-catalog-selector label[for="showroom-product-audifonos-enc-hifi"],
+  #showroom-product-beats-solo-4:checked ~ .future-catalog-selector label[for="showroom-product-beats-solo-4"],
+  #showroom-product-lanzador-hidrogel:checked ~ .future-catalog-selector label[for="showroom-product-lanzador-hidrogel"],
+  #showroom-product-pocketprint-mini-impresora:checked ~ .future-catalog-selector label[for="showroom-product-pocketprint-mini-impresora"]{background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));border-color:rgb(var(--nova-blue));box-shadow:none}
+  .future-catalog-tab small{color:inherit;opacity:.83}
+  .future-stage{--base-tilt-x:0deg;--base-tilt-y:0deg;padding:.75rem;background:rgb(var(--nova-surface));border:1px solid rgb(var(--nova-border));border-radius:.55rem}
+  .future-stage::after,.future-stage-grid,.future-stage-type,.future-depth-world,.future-ruler,.future-target{display:none}
+  [data-depth-active] .future-depth-world{display:block}
+  .future-view{aspect-ratio:1.57;background:#080b11;clip-path:none;border-radius:.25rem;box-shadow:none}
+  .future-image,.future-catalog-image{mask-image:none}
+  .future-view-shade{opacity:.45}
+  .future-info{padding:.95rem .25rem .35rem;border-bottom:0}
+  .future-product-title{font-family:'Saira Condensed',Impact,'Arial Narrow',Montserrat,sans-serif;font-size:clamp(1.75rem,3.4vw,3.1rem);line-height:.96;text-transform:uppercase;letter-spacing:-.012em}
+  .future-action{background:rgb(var(--nova-blue));border:1px solid rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));border-radius:.35rem;box-shadow:none}
+  .future-action:hover{background:rgb(var(--nova-blue)/.88);border-color:rgb(var(--nova-blue))}
+  .future-tab,.future-depth-toggle{border-radius:.3rem;border-color:rgb(var(--nova-border));background:rgb(var(--nova-surface))}
+  .future-depth-toggle svg{color:rgb(var(--nova-blue))}
+  .future-native-detail,.future-neutral-content{background:#111820}
+  @media(max-width:479px){.future-stage{padding:.5rem}.future-view{aspect-ratio:1.57}.future-catalog-tab{min-height:2.6rem}.future-product-title{font-size:1.85rem}}
 </style>

@@ -197,3 +197,26 @@ main [data-novedad-detail] > div{border:1px solid rgb(var(--nova-blue)/.18);bord
 main [data-novedad-detail] > div > p.font-heading{letter-spacing:-.05em;font-variant-numeric:tabular-nums;padding:.75rem 1rem;background:linear-gradient(120deg,rgb(var(--nova-blue)/.09),rgb(var(--nova-purple)/.07));border-radius:.9rem;border-left:2px solid rgb(var(--nova-blue))}
 main [data-novedad-detail] > div > ul{width:100%;display:grid;gap:.65rem}
 main [data-novedad-detail] > div > ul li{border:1px solid rgb(var(--nova-blue)/.17);border-radius:.75rem;padding:.75rem;background:rgb(var(--nova-blue)/.04)}
+
+
+/* NOVIXA / Editorial system 2026 — graphite, paper, electric cyan. */
+:root{--nova-bg:10 13 17;--nova-surface:19 25 31;--nova-text:245 248 250;--nova-muted:174 186 198;--nova-border:43 55 65;--nova-blue:76 223 255;--nova-purple:152 119 233;--nova-button-ink:7 21 29}
+:root[data-theme='light']{--nova-bg:248 249 247;--nova-surface:255 255 255;--nova-text:17 26 34;--nova-muted:65 81 94;--nova-border:210 220 225;--nova-blue:0 103 133;--nova-purple:100 75 160;--nova-button-ink:255 255 255}
+main h1,main h2{font-family:'Saira Condensed',Montserrat,'Arial Narrow',sans-serif;font-weight:800;letter-spacing:-.025em}
+main h1{line-height:1.02}
+main h2{line-height:1.07}
+main .text-gradient-brand{background:none;color:rgb(var(--nova-blue));-webkit-text-fill-color:currentColor}
+#navbar{background-image:none;border-bottom:1px solid rgb(var(--nova-border));box-shadow:none}
+#navbar nav ul a::after{background:rgb(var(--nova-blue))}
+main > section.bg-brand-gradient-radial{background-image:none;background-color:rgb(var(--nova-bg))}
+main article.group.rounded-2xl{border-radius:.65rem;border-color:rgb(var(--nova-border));background:rgb(var(--nova-surface));box-shadow:none}
+main article.group.rounded-2xl:hover{border-color:rgb(var(--nova-blue)/.8);box-shadow:0 12px 35px #0002}
+main article.group.rounded-2xl > a:first-of-type > div:first-child{border:0;border-radius:.3rem;box-shadow:none;overflow:hidden}
+main article.group.rounded-2xl [data-product-base-price]{letter-spacing:-.035em}
+main article.group.rounded-2xl a.bg-brand-gradient,main a[data-card-checkout]{border-radius:.4rem;background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));box-shadow:none}
+main article.group.rounded-2xl span.bg-brand-gradient{background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink))}
+main nav[aria-label="Categorías"] a[aria-current="page"]{background:rgb(var(--nova-blue)/.11);box-shadow:none;border-color:rgb(var(--nova-blue))}
+main details.rounded-xl.border-border{background-image:none;border-color:rgb(var(--nova-border))}
+main [data-novedad-detail] > div{border-radius:.65rem;background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border))}
+main [data-novedad-detail] > div > p.font-heading{background:rgb(var(--nova-blue)/.08)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
