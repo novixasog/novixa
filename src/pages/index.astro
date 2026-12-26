@@ -10,7 +10,6 @@ import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
 import MisteriosNovixa from '@/components/home/MisteriosNovixa.astro';
 import FutureProductShowcase from '@/components/home/FutureProductShowcase.astro';
 import ShowroomPortal from '@/components/home/ShowroomPortal.astro';
-import NexoExperience from '@/components/home/NexoExperience.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 import { Truck, MessageCircle, ShieldCheck, Gamepad2, Gift, ArrowDownRight, ArrowUpRight, Grid2X2, Sparkles, Clapperboard, Code2 } from 'lucide-astro';
@@ -48,73 +47,42 @@ const valueProps = [
   path="/"
 >
   <!-- HERO -->
-  <section class="nova-hero relative isolate overflow-hidden bg-brand-gradient-radial" data-showroom-hero>
+  <section class="nova-hero relative isolate overflow-hidden" data-showroom-hero>
     <div class="navidad-decor" aria-hidden="true">
       <img class="navidad-pino navidad-pino--left" src="/seasonal/novixa-navidad-pino.svg" alt="" width="330" height="220" />
       <img class="navidad-pino navidad-pino--right" src="/seasonal/novixa-navidad-pino.svg" alt="" width="330" height="220" />
       <span class="navidad-bokeh"></span>
       <img class="navidad-emblema" src="/seasonal/novixa-navidad-logo.webp" alt="" width="320" height="320" decoding="async" />
     </div>
-    <div class="nova-grid" aria-hidden="true"></div>
-    <div class="nova-future-word" aria-hidden="true">NOVIXA</div>
-    <div class="nova-horizon" aria-hidden="true"></div>
-    <svg class="nova-orbit" viewBox="0 0 440 352" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="nova-stroke" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="rgb(var(--nova-gradient-start))" />
-          <stop offset="1" stop-color="rgb(var(--nova-gradient-end))" />
-        </linearGradient>
-        <radialGradient id="nova-halo">
-          <stop stop-color="rgb(var(--nova-blue))" stop-opacity=".25" />
-          <stop offset="1" stop-color="rgb(var(--nova-purple))" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="221" cy="174" r="154" fill="url(#nova-halo)" />
-      <g fill="none" stroke="url(#nova-stroke)">
-        <circle cx="221" cy="174" r="78" stroke-width="1" opacity=".3" stroke-dasharray="2 6" />
-        <circle cx="221" cy="174" r="112" stroke-width="1" opacity=".45" stroke-dasharray="48 10 5 9" />
-        <circle cx="221" cy="174" r="139" stroke-width="1" opacity=".24" />
-        <ellipse cx="221" cy="174" rx="197" ry="58" transform="rotate(-24 221 174)" stroke-width="1.4" opacity=".78" />
-        <ellipse cx="221" cy="174" rx="189" ry="47" transform="rotate(29 221 174)" stroke-width="1" opacity=".43" />
-        <path d="M193 122l70 70v-68l-13 13v29l-57-57v91l14-13v-42l56 56v27l-70-70z" stroke-width="2.4" stroke-linejoin="round" />
-      </g>
-      <g class="nova-nodes" fill="url(#nova-stroke)">
-        <circle cx="341" cy="76" r="4" />
-        <circle cx="305" cy="240" r="3.5" />
-        <circle cx="112" cy="96" r="3" />
-        <circle cx="85" cy="228" r="4.5" />
-        <circle cx="222" cy="62" r="2" />
-      </g>
-    </svg>
-    <div class="nova-hero-layout container-app relative grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[.88fr_1.12fr] lg:gap-10 lg:py-12">
+    <div class="nova-editorial-mark" aria-hidden="true">N<span>×</span></div>
+    <div class="nova-hero-layout container-app relative grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-12 lg:py-20">
       <div class="nova-hero-copy flex min-w-0 flex-col items-start gap-3.5 sm:gap-5">
       <div class="navidad-saludo">
         <Gift class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>Navidad NOVIXA <span aria-hidden="true">·</span> Regala tecnología</span>
       </div>
-      <span class="rounded-full border border-brand-blue/30 bg-brand-blue/10 px-3 py-1 font-subheading text-xs font-semibold uppercase tracking-wider text-brand-blue">
-        Envíos a toda Colombia
-      </span>
+      <div class="novixa-edition"><span class="novixa-edition-dot"></span> COLOMBIA <span aria-hidden="true">/</span> TECNOLOGÍA &amp; SOPORTE</div>
 
       <div class="showroom-identity">
         <ShowroomPortal />
         <div class="min-w-0">
-          <div class="showroom-serial">NOVIXA / EXPERIENCE <span>01</span></div>
-          <p class="showroom-name">Showroom tecnológico</p>
-          <p class="showroom-hint">Explora una nueva perspectiva</p>
+          <div class="showroom-serial">NOVIXA / ESTUDIO <span>01</span></div>
+          <p class="showroom-name">Tecnología que sorprende</p>
+          <p class="showroom-hint">Explora nuestro catálogo</p>
         </div>
       </div>
       <h1 class="nova-hero-title max-w-3xl font-heading font-black text-foreground">
-        Tecnología que te conecta
-        <span class="block text-gradient-brand">al alcance de todos</span>
+        <span>Tecnología</span>
+        <span>que te conecta<span class="nova-title-dot">.</span></span>
+        <span class="nova-hero-subtitle">Al alcance de todos.</span>
       </h1>
 
       <p class="max-w-lg font-body text-sm leading-relaxed text-muted sm:text-base">
-        Tecnología al alcance de todos: audífonos, drones, mini impresoras y soporte técnico en Itagüí y remoto. Pide por WhatsApp.
+        Descubre tecnología para tu día a día: audífonos, drones, mini impresoras y soporte técnico en Itagüí y remoto.
       </p>
 
-      <div class="flex w-full flex-wrap gap-2 sm:w-auto sm:gap-3">
-        <Button href="#productos" variant="primary" size="md" class="flex-1 whitespace-nowrap px-2.5 text-xs min-[360px]:px-3 min-[360px]:text-sm sm:flex-none sm:px-6 sm:text-base">Ver productos</Button>
+      <div class="nova-hero-actions flex w-full flex-wrap gap-2 sm:w-auto sm:gap-3">
+        <Button href="#productos" variant="primary" size="md" class="nova-shop-button flex-1 whitespace-nowrap px-2.5 text-xs min-[360px]:px-3 min-[360px]:text-sm sm:flex-none sm:px-6 sm:text-base">Explorar catálogo <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" /></Button>
         <Button href={whatsappHref} variant="cta" size="md" target="_blank" class="whitespace-nowrap px-2.5 text-xs min-[360px]:px-3 min-[360px]:text-sm sm:px-6 sm:text-base" ariaLabel="Pedir por WhatsApp a NOVIXA">
           <MessageCircle class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2} aria-hidden="true" />
           Pedir por WhatsApp
@@ -123,6 +91,10 @@ const valueProps = [
       <a href="#soporte-destacado" class="w-fit rounded-sm text-sm font-semibold text-brand-blue underline decoration-brand-blue/40 underline-offset-4 hover:decoration-brand-blue">
         ¿Necesitas ayuda? Conoce Soporte técnico
       </a>
+      <div class="nova-proof" aria-label="Servicios NOVIXA">
+        <span><Truck class="h-4 w-4" aria-hidden="true" /> Envíos a Colombia</span>
+        <span><ShieldCheck class="h-4 w-4" aria-hidden="true" /> Garantía por producto</span>
+      </div>
       </div>
       <div class="nova-hero-product min-w-0">
         <FutureProductShowcase />
@@ -139,9 +111,38 @@ const valueProps = [
     </div>
   </section>
 
-  <NexoExperience />
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">01</span><span>MÓDULO / CATÁLOGO</span><i></i><span class="showroom-separator-node">✦</span></div>
+  <!-- GRID DE PRODUCTOS -->
+  <section id="productos" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
+    <div class="container-app">
+      <div class="nova-section-head mb-5 flex flex-col gap-1 sm:mb-7">
+        <div class="nova-editorial-label">01 / SELECCIÓN NOVIXA</div>
+        <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Tecnología <span>destacada.</span></h2>
+        <p class="font-body text-sm text-muted">Elige un producto. Si tiene el botón «Comprar en línea», puedes pedirlo directamente.</p>
+        <a href="#novedades-bajo-pedido" class="w-fit text-sm font-semibold text-brand-blue underline underline-offset-4">Explora nuestras novedades innovadoras bajo pedido</a>
+      </div>
+      <novixa-orbit role="region" aria-label="Carrusel de productos destacados">
+        <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track>
+          {featured.map((product, index) => (
+            <div class="orbit-slide" role="group" aria-label={`${index + 1} de ${featured.length}: ${product.name}`}>
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+        {featured.length > 1 && (
+          <div class="orbit-controls" data-orbit-controls hidden>
+            <button type="button" data-orbit-prev aria-label="Producto anterior">‹</button>
+            <span data-orbit-count aria-hidden="true"></span>
+            <button type="button" data-orbit-next aria-label="Producto siguiente">›</button>
+            <button type="button" data-orbit-play aria-label="Pausar giro automático">Pausar</button>
+            <span class="sr-only" data-orbit-status aria-live="polite"></span>
+          </div>
+        )}
+      </novixa-orbit>
+    </div>
+  </section>
 
-  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">01</span><span>MÓDULO / RUTA DE ENTREGA</span><i></i><span class="showroom-separator-node">✦</span></div>
+  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">02</span><span>MÓDULO / RUTA DE ENTREGA</span><i></i><span class="showroom-separator-node">✦</span></div>
   <!-- Ruta de entrega NOVIXA -->
   <section id="ruta-pedido" data-future-reveal class="container-app py-5 sm:py-8" aria-labelledby="ruta-pedido-title">
     <div class="delivery-route">
@@ -173,36 +174,6 @@ const valueProps = [
     </div>
   </section>
 
-  <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">02</span><span>MÓDULO / CATÁLOGO</span><i></i><span class="showroom-separator-node">✦</span></div>
-  <!-- GRID DE PRODUCTOS -->
-  <section id="productos" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
-    <div class="container-app">
-      <div class="mb-5 flex flex-col gap-1 sm:mb-7">
-        <h2 class="font-heading text-2xl font-extrabold text-foreground sm:text-3xl">Productos destacados</h2>
-        <p class="font-body text-sm text-muted">Elige un producto. Si tiene el botón «Comprar en línea», puedes pedirlo directamente.</p>
-        <a href="#novedades-bajo-pedido" class="w-fit text-sm font-semibold text-brand-blue underline underline-offset-4">Explora nuestras novedades innovadoras bajo pedido</a>
-      </div>
-      <novixa-orbit role="region" aria-label="Carrusel de productos destacados">
-        <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track>
-          {featured.map((product, index) => (
-            <div class="orbit-slide" role="group" aria-label={`${index + 1} de ${featured.length}: ${product.name}`}>
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
-        {featured.length > 1 && (
-          <div class="orbit-controls" data-orbit-controls hidden>
-            <button type="button" data-orbit-prev aria-label="Producto anterior">‹</button>
-            <span data-orbit-count aria-hidden="true"></span>
-            <button type="button" data-orbit-next aria-label="Producto siguiente">›</button>
-            <button type="button" data-orbit-play aria-label="Pausar giro automático">Pausar</button>
-            <span class="sr-only" data-orbit-status aria-live="polite"></span>
-          </div>
-        )}
-      </novixa-orbit>
-    </div>
-  </section>
-
   <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">03</span><span>MÓDULO / NOVEDADES</span><i></i><span class="showroom-separator-node">✦</span></div>
   <NovedadesCards />
 
@@ -221,7 +192,7 @@ const valueProps = [
         {categoryCards.map((cat) => (
           <a
             href={`/categorias/${cat.slug}/`}
-            class="group flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-6 text-center transition-all hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-glow-blue"
+            class="nova-category group flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-6 text-center transition-all hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-glow-blue"
           >
             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white transition-transform group-hover:scale-110">
               <ProductIcon icon={cat.icon} class="w-7 h-7" strokeWidth={1.75} />
@@ -373,12 +344,7 @@ const valueProps = [
   }
   .arcade-banner { background: radial-gradient(ellipse at 85% 30%, #253358, #101931 58%, #0c1328 100%); }
   .tower-banner { background: radial-gradient(ellipse at 86% 24%, #3c275f, #1c1737 55%, #11162b 100%); }
-  .nova-hero {
-    background:
-      radial-gradient(ellipse at 85% 28%, rgb(var(--nova-blue) / .21), transparent 52%),
-      radial-gradient(ellipse at 55% 85%, rgb(var(--nova-purple) / .24), transparent 58%),
-      rgb(var(--nova-bg));
-  }
+  .nova-hero { background:rgb(var(--nova-bg)); border-bottom:1px solid rgb(var(--nova-border)); }
   .nova-hero-title { font-size:clamp(2.15rem,4.6vw,4.9rem); line-height:.98; letter-spacing:-.064em; }
   .showroom-identity { display:flex; align-items:center; gap:clamp(.55rem,1.7vw,1.2rem); margin-block:-.4rem -.2rem; }
   .showroom-serial { display:flex; align-items:center; gap:.4rem; color:rgb(var(--nova-blue)); font:700 .68rem ui-monospace,monospace; letter-spacing:.065em; }
@@ -465,6 +431,42 @@ const valueProps = [
     .nova-orbit { width: 83vw; right: -33%; top: 32%; opacity: .24; }
     .nova-grid { opacity: .4; }
   }
+
+  /* Referencia visual: dirección editorial propia, fotografía protagonista y contraste sólido. */
+  .nova-hero-layout{min-height:min(38rem,calc(100svh - 6rem))}
+  .nova-editorial-mark{position:absolute;right:-.08em;top:-.26em;z-index:-1;font:900 clamp(15rem,56vw,57rem)/1 'Saira Condensed',Impact,sans-serif;letter-spacing:-.15em;color:transparent;-webkit-text-stroke:1px rgb(var(--nova-line)/.08);pointer-events:none}
+  .nova-editorial-mark span{color:rgb(var(--nova-purple)/.11);-webkit-text-stroke:0}
+  .novixa-edition{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font:700 .68rem/1.4 ui-monospace,monospace;letter-spacing:.09em;color:rgb(var(--nova-muted))}
+  .novixa-edition-dot{width:.55rem;height:.55rem;background:rgb(var(--nova-blue));border-radius:50%;flex:none}
+  .nova-hero-title{font-family:'Saira Condensed',Impact,'Arial Narrow',Montserrat,sans-serif;font-size:clamp(3.45rem,6.05vw,6.55rem);font-weight:900;line-height:.90;letter-spacing:-.031em;text-transform:uppercase;text-wrap:initial;margin-top:.25rem}
+  .nova-hero-title>span{display:block}
+  .nova-hero-title>span:nth-child(2){white-space:normal}
+  .nova-title-dot{color:rgb(var(--nova-purple))}
+  .nova-hero-title .nova-hero-subtitle{font-size:.53em;color:rgb(var(--nova-blue));letter-spacing:-.015em;margin-top:.3em;line-height:1.02}
+  .nova-hero-copy>p{max-width:32rem;font-size:clamp(.92rem,1.3vw,1.09rem);line-height:1.65}
+  .nova-hero-actions :global(a){min-height:3.25rem;border-radius:.48rem;font-weight:800}
+  .nova-hero-actions :global(.nova-shop-button){background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));box-shadow:none}
+  .nova-proof{display:flex;flex-wrap:wrap;gap:.65rem 1.3rem;width:100%;padding-top:.9rem;border-top:1px solid rgb(var(--nova-border));font-size:.75rem;color:rgb(var(--nova-muted));font-weight:600}
+  .nova-proof>span{display:inline-flex;align-items:center;gap:.35rem}
+  .nova-proof>span>svg{color:rgb(var(--nova-blue))}
+  .showroom-identity{margin:0}
+  .showroom-name{font-size:.97rem}
+  .showroom-hint{font-size:.69rem}
+  .nova-console-nav{border-radius:0;background:transparent;border-width:1px 0 0;box-shadow:none;padding:.7rem 0 0;gap:1px}
+  .nova-console-nav a{border-radius:0;background:transparent;border:0;border-left:1px solid rgb(var(--nova-border));min-height:3.6rem;padding:.65rem .85rem}
+  .nova-console-nav a:hover{background:rgb(var(--nova-blue)/.10)}
+  .nova-console-brand{padding-inline:0}
+  .nova-section-head h2{font-family:'Saira Condensed',Impact,'Arial Narrow',Montserrat,sans-serif;font-size:clamp(2.7rem,5.8vw,5.5rem);line-height:.93;letter-spacing:-.025em;text-transform:uppercase}
+  .nova-section-head h2 span{color:rgb(var(--nova-blue))}
+  .nova-editorial-label{font:800 .72rem/1.5 ui-monospace,monospace;letter-spacing:.12em;color:rgb(var(--nova-muted));margin-bottom:.55rem}
+  .nova-category{border-radius:.65rem;text-align:left;align-items:flex-start;box-shadow:none}
+  .nova-category>div{border-radius:.45rem;background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink))}
+  .showroom-separator{padding-top:.8rem}
+  .showroom-separator-index{border-radius:.2rem;border-color:rgb(var(--nova-purple)/.55)}
+  .showroom-separator i{background:rgb(var(--nova-border))}
+  @media(max-width:1023px){.nova-hero-layout{min-height:auto}.nova-hero-copy{align-items:flex-start;text-align:left}.nova-hero-title{font-size:clamp(3.1rem,9vw,5.6rem)}}
+  @media(max-width:479px){.nova-hero-layout{padding-top:1.35rem;padding-bottom:1.4rem;gap:1.7rem}.nova-hero-title{font-size:clamp(2.9rem,11.6vw,4.6rem)}.nova-hero-title .nova-hero-subtitle{font-size:.53em}.nova-hero-actions{gap:.5rem}.nova-hero-actions :global(a){min-height:2.85rem}.nova-console-nav a{padding:.45rem .5rem;min-height:3rem}.nova-proof{gap:.65rem}}
+  @media(prefers-reduced-motion:reduce){.nova-hero-copy{animation:none}}
 </style>
 
 <style>
