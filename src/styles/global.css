@@ -199,9 +199,9 @@ main [data-novedad-detail] > div > ul{width:100%;display:grid;gap:.65rem}
 main [data-novedad-detail] > div > ul li{border:1px solid rgb(var(--nova-blue)/.17);border-radius:.75rem;padding:.75rem;background:rgb(var(--nova-blue)/.04)}
 
 
-/* NOVIXA / Editorial system 2026 — graphite, paper, electric cyan. */
-:root{--nova-bg:10 13 17;--nova-surface:19 25 31;--nova-text:245 248 250;--nova-muted:174 186 198;--nova-border:43 55 65;--nova-blue:76 223 255;--nova-purple:152 119 233;--nova-button-ink:7 21 29}
-:root[data-theme='light']{--nova-bg:248 249 247;--nova-surface:255 255 255;--nova-text:17 26 34;--nova-muted:65 81 94;--nova-border:210 220 225;--nova-blue:0 103 133;--nova-purple:100 75 160;--nova-button-ink:255 255 255}
+/* NOVIXA / Editorial system 2026 — original NOVIXA electric blue and violet. */
+:root{--nova-bg:10 13 17;--nova-surface:19 25 31;--nova-text:245 248 250;--nova-muted:174 186 198;--nova-border:43 55 65;--nova-blue:0 184 255;--nova-purple:138 46 255;--nova-button-ink:7 21 29}
+:root[data-theme='light']{--nova-bg:248 249 247;--nova-surface:255 255 255;--nova-text:17 26 34;--nova-muted:65 81 94;--nova-border:210 220 225;--nova-blue:0 90 143;--nova-purple:100 42 196;--nova-button-ink:255 255 255}
 main h1,main h2{font-family:'Saira Condensed',Montserrat,'Arial Narrow',sans-serif;font-weight:800;letter-spacing:-.025em}
 main h1{line-height:1.02}
 main h2{line-height:1.07}
@@ -220,3 +220,6 @@ main details.rounded-xl.border-border{background-image:none;border-color:rgb(var
 main [data-novedad-detail] > div{border-radius:.65rem;background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border))}
 main [data-novedad-detail] > div > p.font-heading{background:rgb(var(--nova-blue)/.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+/* Original NOVIXA signature: blue surfaces and violet detail, no generic full-page gradient. */
+main [data-future-viewer] .future-stage{border-top:3px solid rgb(var(--nova-blue));border-right-color:rgb(var(--nova-purple)/.55)}
