@@ -49,14 +49,29 @@ const imageAlt = product?.name ?? 'NOVIXA, tecnología que te conecta';
 const fullTitle = title.includes('NOVIXA') ? title : `${title} | NOVIXA`;
 
 // Schema.org: Organization (siempre) + Product (solo en ficha de producto)
+const siteHome = new URL('/', siteUrl).toString();
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': siteHome + '#website',
+  name: 'NOVIXA Store',
+  alternateName: ['NOVIXA', 'NOVIXA.lat'],
+  url: siteHome,
+  publisher: { '@id': siteHome + '#organization' },
+};
+
 const organizationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'NOVIXA',
-  url: siteUrl.origin,
+  '@type': 'OnlineStore',
+  '@id': siteHome + '#organization',
+  name: 'NOVIXA Store',
+  alternateName: 'NOVIXA',
+  url: siteHome,
+  description: 'Tienda de tecnología y accesorios con soporte técnico en Itagüí y atención remota.',
+  areaServed: { '@type': 'Country', name: 'Colombia' },
   logo: new URL('/novixa-logo-2026.jpg', siteUrl).toString(),
   slogan: 'Tecnología que te conecta al alcance de todos.',
-  sameAs: ['https://instagram.com/novixa'],
+  sameAs: ['https://www.instagram.com/novixa.lat/', 'https://www.tiktok.com/@novixa.lat'],
 };
 
 const productSchema = product
@@ -100,7 +115,7 @@ const productSchema = product
 {imageType && <meta property="og:image:type" content={imageType} />}
 <meta property="og:image:alt" content={imageAlt} />
 <meta property="og:locale" content="es_CO" />
-<meta property="og:site_name" content="NOVIXA" />
+<meta property="og:site_name" content="NOVIXA Store" />
 {product && <meta property="product:price:amount" content={String(product.price)} />}
 {product && <meta property="product:price:currency" content="COP" />}
 
@@ -112,5 +127,6 @@ const productSchema = product
 <meta name="twitter:image:alt" content={imageAlt} />
 
 <!-- Schema Markup -->
+{canonicalURL === siteHome && !noindex && <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />}
 <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
 {productSchema && <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />}
