@@ -93,10 +93,9 @@ const related = getRelatedProducts(product);
           </div>
         </div>
         <div class="nx-view-controls"><span><Layers3 class="h-4 w-4" aria-hidden="true" /> Perspectiva interactiva</span><div>
-          <button type="button" data-nx-motion hidden aria-pressed="false" class="nx-small-button"><Smartphone class="h-4 w-4" aria-hidden="true" /><span>Movimiento</span></button>
           {heroImage && <button type="button" data-nx-expand class="nx-small-button" aria-label="Ampliar foto del producto"><Maximize2 class="h-4 w-4" aria-hidden="true" /> Ampliar</button>}
         </div></div>
-        <p data-nx-feedback class="nx-caption" aria-live="polite">Mueve el cursor sobre la fotografía para explorar la profundidad.</p>
+        <p data-nx-feedback class="nx-caption" aria-live="polite">Perspectiva automática · mueve el cursor o inclina tu celular.</p>
       </div>
       {heroImage && <dialog data-nx-dialog class="nx-dialog" aria-label={`Fotografía de ${product.name}`}>
         <div class="nx-dialog-head"><span>{product.name}</span><button type="button" data-nx-close class="nx-small-button" aria-label="Cerrar fotografía"><X class="h-5 w-5" aria-hidden="true" /> Cerrar</button></div>
@@ -202,43 +201,15 @@ const related = getRelatedProducts(product);
 </BaseLayout>
 
 <script>
+ import { enableImmersive } from '@/lib/immersive-motion';
  const viewer=document.querySelector<HTMLElement>('[data-nx-viewer]');
  if(viewer){
    const photo=viewer.querySelector<HTMLElement>('[data-nx-photo]');
-   const motion=viewer.querySelector<HTMLButtonElement>('[data-nx-motion]');
    const feedback=viewer.querySelector<HTMLElement>('[data-nx-feedback]');
-   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-   const touch=window.matchMedia('(pointer: coarse)');
-   let enabled=false; let base:{beta:number,gamma:number}|null=null;
-   const clamp=(v:number)=>Math.max(-9,Math.min(9,v));
-   const tilt=(x:number,y:number)=>{if(!photo||reduced.matches)return;photo.style.setProperty('--nx-rx',clamp(x)+'deg');photo.style.setProperty('--nx-ry',clamp(y)+'deg');};
-   const reset=()=>{photo?.style.setProperty('--nx-rx','0deg');photo?.style.setProperty('--nx-ry','0deg');};
-   const orientar=(e:DeviceOrientationEvent)=>{
-     if(!enabled||reduced.matches||e.beta===null||e.gamma===null)return;
-     if(!base)base={beta:e.beta,gamma:e.gamma};
-     tilt((base.beta-e.beta)*.45,(e.gamma-base.gamma)*.55);
-   };
-   if(touch.matches&&feedback)feedback.textContent='Activa Movimiento si tu teléfono admite orientación; también puedes ampliar la foto.';
-   photo?.addEventListener('pointermove', e=>{
-     if(e.pointerType!=='mouse'||enabled||reduced.matches)return;
-     const rect=photo.getBoundingClientRect();tilt((.5-(e.clientY-rect.top)/rect.height)*14,((e.clientX-rect.left)/rect.width-.5)*14);
+   if(photo) enableImmersive(photo,feedback,(x,y)=>{
+     photo.style.setProperty('--nx-rx',(-y*8).toFixed(2)+'deg');
+     photo.style.setProperty('--nx-ry',(x*10).toFixed(2)+'deg');
    });
-   photo?.addEventListener('pointerleave',()=>{if(!enabled)reset();});
-   const stop=()=>{enabled=false;base=null;removeEventListener('deviceorientation',orientar);motion?.setAttribute('aria-pressed','false');reset();};
-   if(motion&&'DeviceOrientationEvent' in window&&touch.matches&&!reduced.matches){
-     motion.hidden=false;
-     motion.addEventListener('click',async()=>{
-       if(enabled){stop();if(feedback)feedback.textContent='Movimiento desactivado.';return;}
-       try{
-         const api=DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>};
-         if(api.requestPermission&&await api.requestPermission()!=='granted'){if(feedback)feedback.textContent='Permiso de movimiento no concedido. La foto sigue disponible.';return;}
-         enabled=true;base=null;motion.setAttribute('aria-pressed','true');window.addEventListener('deviceorientation',orientar);
-         if(feedback)feedback.textContent='Movimiento activado. Inclina suavemente tu teléfono.';
-       }catch{if(feedback)feedback.textContent='Movimiento no disponible en este dispositivo.';}
-     });
-   }
-   reduced.addEventListener('change',()=>{if(reduced.matches){stop();if(motion)motion.hidden=true;}});
-   window.addEventListener('pagehide',stop,{once:true});
    const dialog=document.querySelector<HTMLDialogElement>('[data-nx-dialog]');
    const large=dialog?.querySelector<HTMLImageElement>('[data-nx-large]');
    const source=photo?.querySelector<HTMLImageElement>('img');
@@ -311,4 +282,6 @@ const related = getRelatedProducts(product);
  @media(min-width:1024px){.nx-product{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"gallery title" "gallery purchase" "promo details";column-gap:2rem;row-gap:1.25rem;padding-top:2rem;padding-bottom:4rem}.nx-stage{padding:1.35rem}.nx-view-plane{padding:3rem .9rem}.nx-title,.nx-details{padding:1.35rem}.nx-gallery{align-self:start;position:sticky;top:5.6rem}}
  @media(max-width:480px){.nx-stage{padding:.75rem}.nx-view-plane{padding:1.45rem .45rem}.nx-title{padding:1.05rem}.nx-stage-head{font-size:.59rem}.nx-view-controls{font-size:.63rem}.nx-purchase :global(.nx-cta-actions){grid-template-columns:1fr}.nx-purchase :global([data-wa-intent="buy"]){grid-column:auto}.nx-title .nx-eyebrow-trail{display:none}}
  @media(prefers-reduced-motion:reduce){.nx-photo-frame{transform:none!important;transition:none!important;will-change:auto}}
+ .nx-photo-frame{box-shadow:0 6px 0 #132c47,0 20px 45px #0008,0 0 36px #8a2eff30,inset 0 1px 0 #b9edff88;border-radius:1.3rem}
+ .nx-photo-frame :global(img){image-rendering:auto}
 </style>

@@ -1,27 +1,6 @@
 ---
-import { Headphones, Watch, BatteryCharging, Smartphone, Printer, Plane, Gamepad2 } from 'lucide-astro';
 import type { ProductIcon } from '@/lib/types';
-
-interface Props {
-  icon: ProductIcon;
-  class?: string;
-  strokeWidth?: number;
-}
-
-const { icon, class: className = 'w-10 h-10', strokeWidth = 1.75 } = Astro.props;
-
-const iconMap = {
-  headphones: Headphones,
-  watch: Watch,
-  'battery-charging': BatteryCharging,
-  smartphone: Smartphone,
-  earbuds: Headphones,
-  printer: Printer,
-  drone: Plane,
-  gamepad: Gamepad2,
-};
-
-const IconComponent = iconMap[icon] ?? Headphones;
+interface Props { icon: ProductIcon; class?: string; strokeWidth?: number; }
+const {icon,class:className='w-10 h-10'}=Astro.props;
 ---
-
-<IconComponent class={className} strokeWidth={strokeWidth} />
+<img class={className} src={`/icons-3d/${icon}.svg`} width="72" height="72" alt="" aria-hidden="true" decoding="async" />

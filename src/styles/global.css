@@ -223,3 +223,23 @@ main [data-novedad-detail] > div > p.font-heading{background:rgb(var(--nova-blue
 
 /* Original NOVIXA signature: blue surfaces and violet detail, no generic full-page gradient. */
 main [data-future-viewer] .future-stage{border-top:3px solid rgb(var(--nova-blue));border-right-color:rgb(var(--nova-purple)/.55)}
+
+/* Tactile high-relief surfaces: visual only, no checkout or control behavior changes. */
+@layer components {
+  button:not([class*="sr-only"]):not([class*="icon-only"]):not([aria-hidden="true"]), a[role="button"], a[class*="bg-brand-gradient"], a[class*="btn-"] {
+    box-shadow: inset 0 1px 0 #ffffff38, inset 0 -3px 7px #0003, 0 3px 0 #10182c7d, 0 7px 14px #0003;
+    background-image: linear-gradient(180deg,#ffffff14,transparent 42%,#00000015);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  button:not([disabled]):not([class*="sr-only"]):active, a[role="button"]:active, a[class*="bg-brand-gradient"]:active {
+    transform:translateY(2px);box-shadow:inset 0 2px 4px #0004,0 1px 0 #10182c66;
+  }
+}
+@media (prefers-reduced-motion:reduce){button,a[role="button"]{transition:none!important}}
+
+/* Shared actionable controls, including anchor-based commerce buttons. */
+.nova-raised-button{position:relative;border-radius:.9rem;box-shadow:inset 0 1px 1px #ffffff5c,inset 0 -3px 5px #0003,0 4px 0 #080e24a6,0 9px 18px #0004;transition:transform .18s,box-shadow .18s,filter .18s}
+.nova-raised-button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:inset 0 1px 1px #ffffff70,inset 0 -3px 5px #0003,0 6px 0 #080e24a6,0 13px 22px #0004}
+.nova-raised-button:active{transform:translateY(3px);box-shadow:inset 0 2px 4px #0004,0 1px 0 #080e24a6}
+.nova-raised-button:focus-visible{outline:2px solid rgb(var(--nova-blue));outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.nova-raised-button,.nova-raised-button:hover,.nova-raised-button:active{transform:none;transition:none}}

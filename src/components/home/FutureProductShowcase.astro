@@ -17,7 +17,7 @@ const visuals: Record<string, {src:string,width:number,height:number,features:st
 };
 const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa');
 ---
-<figure class="future-product relative min-w-0" data-future-viewer aria-label="Showroom de productos NOVIXA">
+<figure class="future-product relative min-w-0" data-future-viewer data-depth-active aria-label="Showroom de productos NOVIXA">
   <div class="future-depth-world" aria-hidden="true"><div class="future-depth-plane future-depth-plane--one"></div><div class="future-depth-plane future-depth-plane--two"></div><div class="future-depth-orbit"></div></div>
   <fieldset class="future-console min-w-0">
     <legend class="sr-only">Selecciona un producto y explora su presentación</legend>
@@ -28,11 +28,11 @@ const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa'
     <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-control" />
     <input class="future-radio sr-only" type="radio" name="dron-vista" id="dron-vista-plegado" />
     <div class="future-catalog-selector">
-      <div class="future-catalog-heading"><span>CATÁLOGO / {String(catalog.length).padStart(2,'0')} REFERENCIAS</span><span>Elige un producto</span></div>
+      <div class="future-catalog-heading"><span>COLECCIÓN NOVIXA</span><span>{catalog.length} productos</span></div>
       <div class="future-catalog-tabs" aria-label="Productos del catálogo original">
         {catalog.map((product, index) => (
           <label class="future-catalog-tab" for={`showroom-product-${product.slug}`} title={product.name}>
-            <small>{String(index+1).padStart(2,'0')}</small><span>{selectorLabels[product.slug] ?? product.name}</span>
+            <span>{selectorLabels[product.slug] ?? product.name}</span>
           </label>
         ))}
       </div>
@@ -41,8 +41,8 @@ const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa'
       <div class="future-stage-grid" aria-hidden="true"></div>
       <div class="future-stage-type" aria-hidden="true">TECH<span>05</span></div>
       <div class="future-topline flex flex-wrap items-center justify-between gap-2">
-        <span class="future-index"><span aria-hidden="true"></span> NOVIXA / TECNOLOGÍA DESTACADA</span>
-        <span class="future-mono">VISOR DE PRODUCTO <span class="hidden sm:inline">/ SHOWROOM</span></span>
+        <span class="future-index"><span aria-hidden="true"></span> PRODUCTO DESTACADO</span>
+        <span class="future-mono">VISTA 3D</span>
       </div>
       <div class="future-catalog-panel" data-catalog-panel="dron-novixa">
       <div class="future-view">
@@ -135,148 +135,26 @@ const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa'
       <label class="future-tab" for="dron-vista-control"><Radio class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>02</small> Control</span></label>
       <label class="future-tab" for="dron-vista-plegado"><Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /><span><small>03</small> Plegado</span></label>
     </div>
-    <div class="future-depth-controls">
-      <button type="button" class="future-depth-toggle" aria-pressed="false" data-depth-toggle>
-        <Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /> <span data-depth-label>Activar profundidad 3D</span>
-      </button>
-      <button type="button" class="future-depth-toggle future-sensor-toggle" aria-pressed="false" data-sensor-toggle>
-        <Radio class="h-4 w-4 shrink-0" aria-hidden="true" /> <span data-sensor-label>Mover al inclinar el celular</span>
-      </button>
-      <p class="future-detail" data-depth-status aria-live="polite">Presentaciones con fotos reales, sin rotación 360°. Sensor opcional; no guarda ni envía datos.</p>
-    </div>
+    <p class="future-detail future-auto-hint" data-depth-status aria-live="polite">Perspectiva 3D automática · mueve el cursor o inclina el celular. En iPhone, toca la imagen si solicita permiso de orientación.</p>
   </fieldset>
 </figure>
 
 <script>
+  import { enableImmersive } from '@/lib/immersive-motion';
   const viewer = document.querySelector<HTMLElement>('[data-future-viewer]');
   const stage = viewer?.querySelector<HTMLElement>('.future-stage');
-  const toggle = viewer?.querySelector<HTMLButtonElement>('[data-depth-toggle]');
-  const sensorToggle = viewer?.querySelector<HTMLButtonElement>('[data-sensor-toggle]');
   const status = viewer?.querySelector<HTMLElement>('[data-depth-status]');
-  const label = viewer?.querySelector<HTMLElement>('[data-depth-label]');
-  const sensorLabel = viewer?.querySelector<HTMLElement>('[data-sensor-label]');
-  const showroomCube = document.querySelector<HTMLElement>('[data-showroom-cube]');
-  if (viewer && stage && toggle && sensorToggle && status && label && sensorLabel) {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let active = false;
-    let sensorActive = false;
-    let askingPermission = false;
-    let sensorTimeout = 0;
-    let origin: { beta: number; gamma: number } | null = null;
-    let filteredX = 0;
-    let filteredY = 0;
-    let frame = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    const baseStatus = 'Presentaciones con fotos reales, sin rotación 360°. Sensor opcional; no guarda ni envía datos.';
-    const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-    const reset = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      stage.style.removeProperty('--tilt-x');
-      stage.style.removeProperty('--tilt-y');
-      viewer.style.removeProperty('--depth-shift-x');
-      viewer.style.removeProperty('--depth-shift-y');
-      showroomCube?.style.removeProperty('--portal-sensor-x');
-      showroomCube?.style.removeProperty('--portal-sensor-y');
-    };
-    const queueMotion = (x: number, y: number, fromSensor: boolean) => {
-      pointerX = clamp(x); pointerY = clamp(y);
-      if (!frame) frame = requestAnimationFrame(() => {
-        stage.style.setProperty('--tilt-x', `${(-pointerY * 4).toFixed(2)}deg`);
-        stage.style.setProperty('--tilt-y', `${(pointerX * 5).toFixed(2)}deg`);
-        viewer.style.setProperty('--depth-shift-x', `${(pointerX * -9).toFixed(1)}px`);
-        viewer.style.setProperty('--depth-shift-y', `${(pointerY * -6).toFixed(1)}px`);
-        if (fromSensor) {
-          showroomCube?.style.setProperty('--portal-sensor-x', `${(-pointerY * 5).toFixed(2)}deg`);
-          showroomCube?.style.setProperty('--portal-sensor-y', `${(pointerX * 7).toFixed(2)}deg`);
-        }
-        frame = 0;
-      });
-    };
-    const shortestAngle = (value: number, baseline: number) => ((value - baseline + 540) % 360) - 180;
-    const handleOrientation = (event: DeviceOrientationEvent) => {
-      if (!sensorActive || !active || event.beta === null || event.gamma === null || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
-      if (sensorTimeout) { window.clearTimeout(sensorTimeout); sensorTimeout = 0; }
-      if (!origin) { origin = {beta:event.beta, gamma:event.gamma}; filteredX = 0; filteredY = 0; return; }
-      const x = clamp(shortestAngle(event.gamma, origin.gamma) / 18);
-      const y = clamp(shortestAngle(event.beta, origin.beta) / 18);
-      filteredX = .77 * filteredX + .23 * x;
-      filteredY = .77 * filteredY + .23 * y;
-      queueMotion(filteredX, filteredY, true);
-    };
-    const stopSensor = () => {
-      window.removeEventListener('deviceorientation', handleOrientation);
-      if (sensorTimeout) window.clearTimeout(sensorTimeout);
-      sensorTimeout = 0;
-      sensorActive = false; origin = null; filteredX = 0; filteredY = 0;
-      sensorToggle.setAttribute('aria-pressed','false');
-      sensorLabel.textContent = 'Mover al inclinar el celular';
-      reset();
-    };
-    const setActive = (next: boolean) => {
-      active = next && !preference.matches;
-      if (!active) stopSensor();
-      viewer.toggleAttribute('data-depth-active', active);
-      toggle.setAttribute('aria-pressed', String(active));
-      toggle.disabled = preference.matches;
-      sensorToggle.disabled = preference.matches || askingPermission;
-      label.textContent = preference.matches ? 'Movimiento reducido activo' : active ? 'Desactivar profundidad 3D' : 'Activar profundidad 3D';
-      status.textContent = active ? 'Mueve el puntero o el dedo sobre el visor. Profundidad visual, no una rotación 360°.' : baseStatus;
-      if (!active) reset();
-    };
-    const sensorFallback = (message: string) => {
-      stopSensor();
-      setActive(!preference.matches);
-      status.textContent = `${message} Puedes usar el dedo o el puntero.`;
-    };
-    toggle.addEventListener('click', () => setActive(!active));
-    sensorToggle.addEventListener('click', async () => {
-      if (askingPermission || preference.matches) return;
-      if (sensorActive) {
-        stopSensor();
-        setActive(true);
-        return;
-      }
-      const Orientation = window.DeviceOrientationEvent as (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }) | undefined;
-      if (!Orientation) { sensorFallback('El sensor no está disponible en este dispositivo.'); return; }
-      askingPermission = true;
-      sensorToggle.disabled = true;
-      try {
-        if (typeof Orientation.requestPermission === 'function') {
-          // Only invoked from this explicit user gesture (iOS permission).
-          const permission = await Orientation.requestPermission();
-          if (permission !== 'granted') { sensorFallback('No se concedió el permiso de movimiento.'); return; }
-        }
-        if (preference.matches || document.hidden) { setActive(false); return; }
-        setActive(true);
-        sensorActive = true;
-        origin = null; filteredX = 0; filteredY = 0;
-        sensorToggle.setAttribute('aria-pressed','true');
-        sensorLabel.textContent = 'Detener inclinación';
-        status.textContent = 'Inclina suavemente el celular. El movimiento se procesa sólo en este dispositivo; no se guarda ni se envía.';
-        window.addEventListener('deviceorientation',handleOrientation,{passive:true});
-        sensorTimeout = window.setTimeout(() => sensorFallback('No se recibieron datos del sensor.'), 3000);
-      } catch {
-        sensorFallback('No fue posible activar el sensor de movimiento.');
-      } finally {
-        askingPermission = false;
-        sensorToggle.disabled = preference.matches;
-      }
+  const cube = document.querySelector<HTMLElement>('[data-showroom-cube]');
+  if(viewer && stage){
+    viewer.setAttribute('data-depth-active','');
+    enableImmersive(stage, status, (x,y) => {
+      stage.style.setProperty('--tilt-x', `${(-y*7).toFixed(2)}deg`);
+      stage.style.setProperty('--tilt-y', `${(x*9).toFixed(2)}deg`);
+      viewer.style.setProperty('--depth-shift-x', `${(x*-15).toFixed(1)}px`);
+      viewer.style.setProperty('--depth-shift-y', `${(y*-10).toFixed(1)}px`);
+      cube?.style.setProperty('--portal-sensor-x', `${(-y*6).toFixed(2)}deg`);
+      cube?.style.setProperty('--portal-sensor-y', `${(x*9).toFixed(2)}deg`);
     });
-    preference.addEventListener('change', () => setActive(false));
-    setActive(false);
-    stage.addEventListener('pointermove', (event) => {
-      if (!active || sensorActive) return;
-      if (event.pointerType === 'touch' && event.pressure === 0) return;
-      const rect = stage.getBoundingClientRect();
-      queueMotion((event.clientX - rect.left) / rect.width * 2 - 1, (event.clientY - rect.top) / rect.height * 2 - 1, false);
-    });
-    const resetPointer = () => { if (!sensorActive) reset(); };
-    stage.addEventListener('pointerleave', resetPointer);
-    stage.addEventListener('pointerup', resetPointer);
-    stage.addEventListener('pointercancel', resetPointer);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) setActive(false); });
   }
 </script>
 
@@ -447,4 +325,31 @@ const otherProducts = catalog.filter((product) => product.slug !== 'dron-novixa'
   .future-depth-toggle svg{color:rgb(var(--nova-blue))}
   .future-native-detail,.future-neutral-content{background:#111820}
   @media(max-width:479px){.future-stage{padding:.5rem}.future-view{aspect-ratio:1.57}.future-catalog-tab{min-height:2.6rem}.future-product-title{font-size:1.85rem}}
+  /* Permanent physical depth. The original photographs remain unmodified. */
+  .future-stage{--base-tilt-x:1deg;--base-tilt-y:-2deg;transform:rotateX(calc(var(--base-tilt-x) + var(--tilt-x,0deg))) rotateY(calc(var(--base-tilt-y) + var(--tilt-y,0deg)));border:1px solid rgb(var(--nova-blue)/.46);border-radius:1rem;background:linear-gradient(145deg,rgb(var(--nova-surface)),rgb(var(--nova-bg)));box-shadow:inset 0 1px 0 rgb(var(--nova-blue)/.3),0 1px 1px #0003,0 7px 0 rgb(var(--nova-border)),0 22px 38px #0004,0 0 38px rgb(var(--nova-purple)/.14)}
+  .future-view{border:1px solid #90dbff46;border-radius:.8rem;box-shadow:inset 0 2px 4px #000c,0 2px 0 #8fcfef22;background:#080c15}
+  .future-stage .future-image img,.future-stage .future-catalog-image img{transform:translate3d(calc(var(--depth-shift-x,0px)*-.45),calc(var(--depth-shift-y,0px)*-.45),0) scale(1.015);transition:transform .22s ease-out;image-rendering:auto}
+  .future-view-shade{opacity:.18}
+  .future-depth-world{display:block;inset:0 0 15%}
+  .future-auto-hint{margin:.9rem .2rem 0;color:rgb(var(--nova-muted));font-size:.74rem;line-height:1.4}
+  .future-catalog-selector,.future-tab{border-radius:.8rem;box-shadow:inset 0 1px 0 #fff2,0 4px 0 rgb(var(--nova-border)),0 10px 20px #0003}
+  .future-action{border-radius:.75rem}
+  @media(prefers-reduced-motion:reduce){.future-stage,.future-stage .future-image img,.future-stage .future-catalog-image img{transform:none;transition:none}}
+  @media(max-width:479px){.future-stage{--base-tilt-x:0deg;--base-tilt-y:0deg}.future-stage{box-shadow:inset 0 1px 0 rgb(var(--nova-blue)/.2),0 4px 0 rgb(var(--nova-border)),0 14px 24px #0003}}
+  .future-catalog-selector{padding:.25rem .15rem .55rem;background:transparent;border:0;box-shadow:none;margin-bottom:1rem}
+  .future-catalog-heading{font-size:.79rem;margin-bottom:.55rem}
+  .future-catalog-tabs{gap:.48rem}
+  .future-catalog-tab{min-height:2.6rem;border-radius:.7rem;padding:.5rem .4rem;text-align:center;align-items:center;background:rgb(var(--nova-surface));box-shadow:inset 0 1px 0 #fff1,0 3px 0 rgb(var(--nova-border))}
+  .future-view-caption,.future-catalog-caption,.future-ruler,.future-target,.future-stage-type{display:none}
+  .future-product-title{font-family:Inter,Montserrat,system-ui,sans-serif;text-transform:none;letter-spacing:-.036em;font-size:clamp(1.35rem,2vw,2rem);line-height:1.15}
+  .future-view{aspect-ratio:1.5}
+  .future-topline{margin:.15rem .25rem .8rem}
+  .future-info{padding:1rem .4rem .7rem}
+  .future-info .future-mono{display:none}
+  .future-stage .future-image img,.future-stage .future-catalog-image img{clip-path:none;filter:none}
+  .future-depth-world{opacity:.48}
+  .future-controls{margin-top:1rem;gap:.7rem}
+  .future-tab{min-height:2.6rem}
+  .future-tab small{display:none}
+  @media(max-width:479px){.future-catalog-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.future-catalog-tab{min-height:2.2rem}.future-view{aspect-ratio:1.55}.future-product-title{font-size:1.25rem}.future-controls{gap:.4rem}}
 </style>
