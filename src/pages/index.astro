@@ -7,6 +7,7 @@ import ProductIcon from '@/components/ui/ProductIcon.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import SupportPromo from '@/components/home/SupportPromo.astro';
 import NovedadesCards from '@/components/novedades/NovedadesCards.astro';
+import ArtisticShowcase from '@/components/home/ArtisticShowcase.astro';
 import FutureProductShowcase from '@/components/home/FutureProductShowcase.astro';
 import ShowroomPortal from '@/components/home/ShowroomPortal.astro';
 import { categories, getFeaturedProducts, getProductsByCategory } from '@/data/products';
@@ -45,20 +46,21 @@ const valueProps = [
   description="NOVIXA: tecnología al alcance de todos. Audífonos, drones, mini impresoras y soporte técnico en Itagüí y remoto. Pide por WhatsApp."
   path="/"
 >
-  <!-- HERO -->
+  <ArtisticShowcase />
+  <!-- SHOWROOM INTERACTIVO -->
   <section class="nova-hero relative isolate overflow-hidden" data-showroom-hero>
     <div class="nova-atmosphere" aria-hidden="true"></div>
     <div class="nova-hero-layout container-app relative grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-12 lg:py-20">
       <div class="nova-hero-copy flex min-w-0 flex-col items-start gap-3.5 sm:gap-5">
       <div class="novixa-edition clean-edition"><span class="novixa-edition-dot"></span> NOVIXA · TECNOLOGÍA &amp; SOPORTE</div>
-      <h1 class="nova-hero-title max-w-3xl font-heading font-black text-foreground">
-        <span>Tecnología</span>
-        <span>que te conecta<span class="nova-title-dot">.</span></span>
-        <span class="nova-hero-subtitle">Al alcance de todos.</span>
-      </h1>
+      <h2 class="nova-hero-title max-w-3xl font-heading font-black text-foreground">
+        <span>Explora cada</span>
+        <span>detalle<span class="nova-title-dot">.</span></span>
+        <span class="nova-hero-subtitle">Tu selección, a tu alcance.</span>
+      </h2>
 
       <p class="max-w-lg font-body text-sm leading-relaxed text-muted sm:text-base">
-        Descubre tecnología que se adapta a tu vida. Productos seleccionados y soporte técnico cercano.
+        Recorre nuestra colección, descubre cada producto y elige lo que necesitas.
       </p>
 
       <div class="nova-hero-actions flex w-full flex-wrap gap-2 sm:w-auto sm:gap-3">
