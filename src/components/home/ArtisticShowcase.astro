@@ -3,6 +3,11 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-astro';
 import Button from '@/components/ui/Button.astro';
 import { generateGeneralWhatsappLink } from '@/lib/whatsapp';
 const whatsappHref=generateGeneralWhatsappLink();
+const chapters = [
+ { id:'dron', number:'03', label:'DRON NOVIXA', word:'FLY.', first:'Mira el mundo.', second:'Desde otra', accent:'perspectiva.', description:'Explora nuevos encuadres con el dron NOVIXA, cámara HD y control con pantalla.', link:'/productos/dron-novixa/', action:'Explorar dron NOVIXA', image:'/products/artistic/drone.webp', width:1280, height:640, alt:'Visualización artística del dron NOVIXA con cámara, cuatro brazos y hélices', direction:'left', theme:'drone' },
+ { id:'auriculares', number:'04', label:'AUDÍFONOS ENC / HI-FI', word:'SOUND.', first:'Tu música.', second:'A un', accent:'toque.', description:'Lleva tus canciones y llamadas contigo con los audífonos inalámbricos ENC/Hi-Fi y su estuche con pantalla.', link:'/productos/audifonos-enc-hifi/', action:'Explorar audífonos con pantalla', image:'/products/artistic/enc.webp', width:1280, height:853, alt:'Visualización artística de audífonos inalámbricos blancos en estuche con pantalla', direction:'right', theme:'enc' },
+ { id:'recreacion', number:'05', label:'RECREACIÓN NOVIXA', word:'PLAY.', first:'Diversión.', second:'Con', accent:'responsabilidad.', description:'Lanzador recreativo de hidrogel. Para usar únicamente en espacios privados adecuados, con protección ocular y siguiendo las indicaciones del fabricante.', link:'/productos/lanzador-hidrogel/', action:'Ver ficha y condiciones de uso', image:'/products/artistic/hidrogel.webp', width:1280, height:853, alt:'Visualización artística del lanzador recreativo de hidrogel de plástico con punta naranja', direction:'left', theme:'recreation' }
+];
 ---
 <section class="art-hero" data-art-scene aria-labelledby="art-hero-title">
   <div class="art-ink" aria-hidden="true"></div>
@@ -48,6 +53,32 @@ const whatsappHref=generateGeneralWhatsappLink();
     <p class="art-render-note art-print-note">Visualización artística · detalles del producto en su ficha.</p>
   </div>
 </section>
+{chapters.map(chapter => (
+  <section class:list={['art-print','art-chapter', `art-chapter--${chapter.theme}`, chapter.direction==='left' && 'art-chapter--reverse']} data-art-scene id={`escena-${chapter.id}`} aria-labelledby={`art-${chapter.id}-title`}>
+    <div class="art-print-inner">
+      <div class="art-print-copy">
+        <p class="art-eyebrow"><i></i> {chapter.number} / {chapter.label}</p>
+        <h2 id={`art-${chapter.id}-title`}>{chapter.first}<br />{chapter.second} <span>{chapter.accent}</span></h2>
+        <p>{chapter.description}</p>
+        <a class="art-link" href={chapter.link}>{chapter.action} <ArrowUpRight class="h-4 w-4" aria-hidden="true"/></a>
+        <a class="art-link art-secondary" href={whatsappHref} target="_blank" rel="noopener noreferrer">Consultar disponibilidad <ArrowUpRight class="h-4 w-4" aria-hidden="true"/></a>
+      </div>
+      <div class="art-print-visual" data-art-motion>
+        <span class="art-print-type" aria-hidden="true">{chapter.word}</span>
+        <div class="art-print-halo" aria-hidden="true"></div>
+        <div class="art-object"><img class="art-photo" src={chapter.image} width={chapter.width} height={chapter.height} alt={chapter.alt} loading="lazy" decoding="async"/></div>
+        <div class="art-print-shadow" aria-hidden="true"></div>
+      </div>
+      <p class="art-render-note art-print-note">Visualización artística · detalles y disponibilidad en su ficha.</p>
+    </div>
+  </section>
+))}
+<nav class="art-quicknav" aria-label="Más experiencias NOVIXA">
+  <a href="#productos">Ver todos los precios <ArrowDownRight class="h-4 w-4" aria-hidden="true"/></a>
+  <a href="#novedades-bajo-pedido">Novedades <ArrowDownRight class="h-4 w-4" aria-hidden="true"/></a>
+  <a href="#arcade">NOVIXA Arcade <ArrowDownRight class="h-4 w-4" aria-hidden="true"/></a>
+  <a href="/desarrollo-web/">Diseño web <ArrowUpRight class="h-4 w-4" aria-hidden="true"/></a>
+</nav>
 <style>
   .art-hero,.art-print{position:relative;isolation:isolate;overflow:hidden;color:#f5f8ff;background:#080a12;font-family:Inter,Montserrat,system-ui,sans-serif}
   .art-ink{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 52% 43%,#1c3775 0%,#10162e 32%,transparent 64%),radial-gradient(ellipse at 83% 7%,#35175a 0%,transparent 42%),linear-gradient(150deg,#05060b,#080b16 72%,#05060b)}
@@ -83,6 +114,19 @@ const whatsappHref=generateGeneralWhatsappLink();
   .art-print-visual .art-photo{width:92%;height:100%}
   .art-print-shadow{position:absolute;bottom:6%;width:71%;left:15%;height:9%;background:#0506108c;border-radius:50%;filter:blur(15px)}
   .art-print-note{position:absolute;right:clamp(1.25rem,6vw,6.25rem);bottom:1.2rem}
+  .art-chapter{scroll-margin-top:5rem}
+  .art-chapter--reverse .art-print-copy{grid-column:2;grid-row:1}
+  .art-chapter--reverse .art-print-visual{grid-column:1;grid-row:1}
+  .art-chapter--reverse .art-print-inner{grid-template-columns:1.07fr .93fr}
+  .art-chapter--drone{background:radial-gradient(ellipse at 22% 47%,#163c5a 0%,#111b31 42%,#090d16 83%)}
+  .art-chapter--enc{background:radial-gradient(ellipse at 78% 48%,#262253 0%,#161b32 43%,#0c0d18 84%)}
+  .art-chapter--recreation{background:radial-gradient(ellipse at 23% 42%,#222b4b 0%,#19192d 42%,#0c0e17 84%)}
+  .art-chapter .art-print-visual .art-photo{width:104%;max-width:104%}
+  .art-chapter .art-print-type{left:0;font-size:clamp(4.5rem,11.6vw,11rem)}
+  .art-chapter--recreation .art-print-copy h2{font-size:clamp(2.3rem,4.4vw,4.6rem)}
+  .art-quicknav{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 2rem;padding:1.4rem 1.25rem;background:rgb(var(--nova-bg));border-bottom:1px solid rgb(var(--nova-border))}
+  .art-quicknav a{display:inline-flex;align-items:center;gap:.3rem;color:rgb(var(--nova-text));font-weight:600;font-size:.84rem;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(var(--nova-blue)/.5)}
+  .art-quicknav a:hover{color:rgb(var(--nova-blue))}
   @media(max-width:699px){
     .art-hero-inner{min-height:auto;padding-block:1.5rem 2.2rem}
     .art-visual{height:clamp(245px,82vw,430px);min-height:0;margin-inline:-.7rem;margin-block:.35rem .7rem}
@@ -92,7 +136,11 @@ const whatsappHref=generateGeneralWhatsappLink();
     .art-actions{margin-top:1.3rem;gap:.9rem;margin-right:0}
     .art-shot-index{bottom:0;right:.5rem}
     .desktop-break{display:none}
-    .art-print-inner{grid-template-columns:1fr;gap:.4rem;padding-block:2rem 3rem}
+    .art-print-inner,.art-chapter--reverse .art-print-inner{grid-template-columns:1fr;gap:.4rem;padding-block:2rem 3rem}
+    .art-chapter--reverse .art-print-copy{grid-column:1;grid-row:1}
+    .art-chapter--reverse .art-print-visual{grid-column:1;grid-row:2}
+    .art-chapter .art-print-type{font-size:clamp(5.5rem,21vw,10rem)}
+    .art-chapter--recreation .art-print-copy h2{font-size:clamp(2.1rem,9vw,3.5rem)}
     .art-print-visual{grid-row:2;height:clamp(230px,74vw,410px)}
     .art-print-type{font-size:clamp(6rem,24vw,10rem)}
     .art-print-note{position:static;margin-top:.1rem}
