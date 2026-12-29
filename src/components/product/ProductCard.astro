@@ -24,7 +24,7 @@ const checkoutPrice = product.inStock && stock[product.slug] > 0 ? onlinePrice(p
     </span>
   )}
 
-  <a href={`/productos/${product.slug}/`} class="flex flex-col gap-4" aria-label={`Ver detalles de ${product.name}`}>
+  <a href={`/productos/${product.slug}/`} class="flex flex-col gap-4" data-carousel-image aria-label={`Ver detalles de ${product.name}`}>
     <ProductPhoto product={product} />
 
     <div class="flex flex-col gap-1.5">
