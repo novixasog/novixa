@@ -1,5 +1,5 @@
 ---
-import { ShoppingBag, Moon, Sun, Headset } from 'lucide-astro';
+import { ShoppingBag, Headset } from 'lucide-astro';
 
 const isSupport = Astro.url.pathname.replace(/\/$/, '') === '/soporte-tecnico';
 
@@ -46,11 +46,7 @@ const navLinks = [
         <Headset class="h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
         <span class="hidden min-[560px]:inline">Soporte técnico</span>
       </a>
-      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Modo claro" title="Modo claro" class="theme-toggle inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2 font-subheading text-sm font-semibold text-foreground hover:border-brand-blue/60 sm:px-3">
-        <Sun data-theme-icon="sun" class="h-5 w-5 shrink-0 text-brand-blue" aria-hidden="true" />
-        <Moon data-theme-icon="moon" class="h-5 w-5 shrink-0 text-brand-purple" aria-hidden="true" />
-        <span class="hidden min-[420px]:inline" data-theme-label>Claro</span>
-      </button>
+
 
       <a
         href="/#productos"
@@ -95,35 +91,6 @@ const navLinks = [
 <script>
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
-  const themeToggle = document.getElementById('theme-toggle');
-  const root = document.documentElement;
-
-  if (themeToggle) {
-    const syncButton = () => {
-      const isLight = root.dataset.theme === 'light';
-      themeToggle.setAttribute('aria-pressed', String(isLight));
-      themeToggle.title = isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
-      const label = themeToggle.querySelector('[data-theme-label]');
-      if (label) label.textContent = isLight ? 'Oscuro' : 'Claro';
-    };
-    const applyTheme = (theme: 'light' | 'dark') => {
-      const isLight = theme === 'light';
-      root.dataset.theme = theme;
-      root.classList.toggle('dark', !isLight);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#FFFFFF' : '#09090B');
-      syncButton();
-    };
-    syncButton();
-    themeToggle.addEventListener('click', () => {
-      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-      applyTheme(next);
-      try { localStorage.setItem('novixa-theme', next); } catch {}
-    });
-    window.addEventListener('storage', (event) => {
-      if (event.key === 'novixa-theme') applyTheme(event.newValue === 'light' ? 'light' : 'dark');
-    });
-  }
-
   if (toggle && menu) {
     toggle.addEventListener('click', () => {
       const isOpen = menu.classList.toggle('menu-open');
@@ -151,9 +118,6 @@ const navLinks = [
 </script>
 
 <style>
-  [data-theme-icon="moon"] { display: none; }
-  :global(html[data-theme='light']) [data-theme-icon="moon"] { display: block; }
-  :global(html[data-theme='light']) [data-theme-icon="sun"] { display: none; }
 
   #menu-toggle.menu-active .menu-bar:nth-child(1) {
     transform: translateY(6px) rotate(45deg);
