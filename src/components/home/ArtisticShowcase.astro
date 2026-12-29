@@ -89,7 +89,7 @@ const chapters = [
   .art-visual{position:relative;min-height:20rem;height:clamp(22rem,49vw,35rem);isolation:isolate;perspective:1100px;touch-action:pan-y}
   .art-backword{position:absolute;inset:12% 0 auto;white-space:nowrap;text-align:center;color:#dcf3ff;font-family:Inter,Montserrat,sans-serif;font-size:clamp(5rem,19vw,18.3rem);font-weight:900;line-height:.95;letter-spacing:-.115em;opacity:.91;text-shadow:0 0 90px #54b6fd50;transform:translate3d(calc(var(--px,0)*-13px),calc(var(--scroll,0)*20px),0);pointer-events:none}
   .art-orbit{position:absolute;top:17%;left:50%;width:min(78%,640px);aspect-ratio:1;border:1px solid #91d7ff26;border-radius:50%;transform:translateX(-50%) rotateX(48deg) rotateZ(22deg);box-shadow:0 0 85px #905eff22,inset 0 0 80px #6fbcff1a;pointer-events:none}
-  .art-object{position:absolute;inset:0;display:grid;place-items:center;z-index:2;transform-style:preserve-3d;transform:translate3d(calc(var(--px,0)*12px),calc(var(--py,0)*9px + var(--scroll,0)*-56px),0) rotateX(calc(var(--py,0)*-6deg)) rotateY(calc(var(--px,0)*9deg + var(--scroll,0)*12deg)) rotateZ(calc(var(--scroll,0)*-3deg)) scale(var(--depth,1));transition:transform .38s cubic-bezier(.22,1,.36,1);pointer-events:none}
+  .art-object{position:absolute;inset:0;display:grid;place-items:center;z-index:2;transform-style:preserve-3d;transform:translate3d(calc(var(--px,0)*12px),calc(var(--py,0)*9px + var(--scroll,0)*-56px),0) rotateX(calc(var(--py,0)*-6deg)) rotateY(calc(var(--px,0)*9deg + var(--scroll,0)*12deg)) rotateZ(calc(var(--scroll,0)*-3deg + var(--pz,0)*5deg)) scale(var(--depth,1));transition:transform .38s cubic-bezier(.22,1,.36,1);pointer-events:none}
   .art-photo{width:min(96%,880px);height:100%;object-fit:contain;filter:drop-shadow(0 22px 26px #0007)}
   .art-floor{position:absolute;bottom:1%;left:50%;width:53%;height:13%;background:radial-gradient(ellipse,#080811a9 0,#203e823b 32%,transparent 73%);transform:translateX(-50%);filter:blur(12px)}
   .art-shot-index{position:absolute;right:0;bottom:6%;font-size:.63rem;letter-spacing:.18em;color:#9caecb}
@@ -183,8 +183,8 @@ const chapters = [
   for(const scene of scenes){
     const visual=scene.querySelector<HTMLElement>('[data-art-motion]');
     if(!visual) continue;
-    enableImmersive(visual,null,(x,y)=>{
-      visual.style.setProperty('--px',x.toFixed(3));visual.style.setProperty('--py',y.toFixed(3));
+    enableImmersive(visual,null,(x,y,z=0)=>{
+      visual.style.setProperty('--px',x.toFixed(3));visual.style.setProperty('--py',y.toFixed(3));visual.style.setProperty('--pz',z.toFixed(3));
     });
   }
   function render(){
