@@ -150,7 +150,30 @@ const chapters = [
     .art-print-note{position:static;margin-top:.1rem}
   }
   @media(prefers-reduced-motion:reduce){.art-object,.art-backword,.art-print-type,.art-link svg{transform:none!important;transition:none!important;will-change:auto}}
-</style>
+
+  /* Keep depth/animation; use a restrained, shared day/night palette. */
+  .art-hero,.art-print{color:rgb(var(--nova-text));background:rgb(var(--nova-bg));border-color:rgb(var(--nova-border))}
+  .art-ink{background:radial-gradient(ellipse at 28% 42%,rgb(var(--nova-blue)/.27),transparent 56%),radial-gradient(ellipse at 79% 42%,rgb(var(--nova-purple)/.23),transparent 56%)}
+  .art-eyebrow,.art-shot-index,.art-render-note,.art-copy p,.art-print-copy>p:not(.art-eyebrow){color:rgb(var(--nova-muted))}
+  .art-eyebrow i{background:rgb(var(--nova-blue));box-shadow:none}
+  .art-backword{color:rgb(var(--nova-text));opacity:.16;text-shadow:none}
+  .art-print-type{color:rgb(var(--nova-text));opacity:.10}
+  .art-orbit{border-color:rgb(var(--nova-blue)/.16);box-shadow:none}
+  .art-copy h1 span,.art-print-copy h2 span{color:rgb(var(--nova-blue))}
+  .art-link{color:rgb(var(--nova-blue));text-decoration-color:rgb(var(--nova-blue)/.5)}
+  .art-link:hover,.art-link:focus-visible{color:rgb(var(--nova-text));text-decoration-color:currentColor}
+  .art-link:focus-visible{outline-color:rgb(var(--nova-blue))}
+  .art-secondary{color:rgb(var(--nova-muted))!important}
+  .art-actions :global(a.nova-raised-button){background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));box-shadow:0 4px 0 rgb(var(--nova-relief)),0 9px 20px #0002}
+  .art-print-halo{background:radial-gradient(ellipse at 30% 45%,rgb(var(--nova-blue)/.22),transparent 65%),radial-gradient(ellipse at 74% 48%,rgb(var(--nova-purple)/.18),transparent 65%)}
+  .art-floor,.art-print-shadow{opacity:.46}
+  :global(html[data-theme='light']) .art-floor,:global(html[data-theme='light']) .art-print-shadow{opacity:.15}
+  :global(html[data-theme='light']) .art-photo{filter:drop-shadow(0 16px 23px #27384a25)}
+
+
+ .art-actions :global(a.nova-raised-button){border-radius:1.05rem;min-height:3.4rem;background-image:linear-gradient(180deg,#ffffff25,transparent 48%,#00000018);box-shadow:inset 0 2px 1px #ffffff4d,0 6px 0 rgb(var(--nova-relief)),0 11px 20px #0003}
+ .art-actions :global(a.nova-raised-button:active){box-shadow:inset 0 2px 4px #0004,0 2px 0 rgb(var(--nova-relief))}
+ </style>
 <script>
   import {enableImmersive} from '@/lib/immersive-motion';
   const scenes=Array.from(document.querySelectorAll<HTMLElement>('[data-art-scene]'));
