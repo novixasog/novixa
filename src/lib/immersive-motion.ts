@@ -31,12 +31,11 @@ function makeMotion(){
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const touch=window.matchMedia('(any-pointer: coarse)');
   const mobile=()=>touch.matches||navigator.maxTouchPoints>0;
-  const Orientation=window.DeviceOrientationEvent as (typeof DeviceOrientationEvent&{requestPermission?:()=>Promise<string>})|undefined;
   const subscribers=new Set<(v:Vector,active:boolean)=>void>();
-  let base:Sample|null=null,prevAngle=0,active=false,pending=false,asked=false,denied=false,frame=0;
+  let base:Sample|null=null,prevAngle=0,active=false,frame=0;
   let latest={...ZERO},smooth={...ZERO};
   const angle=()=>window.screen.orientation?.angle??(typeof window.orientation==='number'?window.orientation:0);
-  function hint(){const el=document.querySelector<HTMLElement>('[data-nova-motion-hint]');if(el)el.hidden=!(mobile()&&Orientation?.requestPermission&&!reduced.matches&&!active&&!denied&&!asked);}
+  function mode(){root.dataset.novaMotion=reduced.matches?'static':active?'sensor':mobile()?'ambient':'pointer';}
   function publish(v:Vector){
     latest=v;const amount=Math.hypot(v.x,v.y,v.z*.45),axis=amount||1;
     root.style.setProperty('--nova-tilt-x',v.x.toFixed(3));root.style.setProperty('--nova-tilt-y',v.y.toFixed(3));root.style.setProperty('--nova-tilt-z',v.z.toFixed(3));
@@ -44,34 +43,25 @@ function makeMotion(){
     root.style.setProperty('--nova-tilt-angle',(Math.min(1,amount)*12).toFixed(2)+'deg');
     for(const fn of subscribers)fn(v,active);
   }
-  function reset(){if(frame)cancelAnimationFrame(frame);frame=0;base=null;active=false;root.removeAttribute('data-nova-tilt');smooth={...ZERO};publish(ZERO);hint();}
+  function reset(){if(frame)cancelAnimationFrame(frame);frame=0;base=null;active=false;root.removeAttribute('data-nova-tilt');smooth={...ZERO};publish(ZERO);mode();}
   function handle(e:DeviceOrientationEvent){
     if(!mobile()||reduced.matches||document.hidden||!finite(e.beta)||!finite(e.gamma))return;
     const next:Sample={alpha:finite(e.alpha)?e.alpha:null,beta:e.beta,gamma:e.gamma};const a=angle();
-    if(!base||a!==prevAngle){base=next;prevAngle=a;smooth={...ZERO};active=true;root.dataset.novaTilt='active';hint();publish(ZERO);return;}
+    if(!base||a!==prevAngle){base=next;prevAngle=a;smooth={...ZERO};active=true;root.dataset.novaTilt='active';mode();publish(ZERO);return;}
     const value=orientationOffset(base,next,a);smooth={x:smooth.x*.55+value.x*.45,y:smooth.y*.55+value.y*.45,z:smooth.z*.55+value.z*.45};
     if(!frame)frame=requestAnimationFrame(()=>{frame=0;publish(smooth);});
   }
   // Listen immediately: Android and iOS with previously granted consent can start automatically.
   window.addEventListener('deviceorientation',handle,{passive:true});
-  // Safari requires a genuine gesture for the first permission request. Never intercept links or purchases.
-  const consent=async(e:MouseEvent)=>{
-    if(!e.isTrusted||!mobile()||active||asked||pending||denied||reduced.matches||!Orientation?.requestPermission)return;
-    if(!(e.target instanceof Element)||e.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[contenteditable="true"]'))return;
-    pending=true;asked=true;hint();
-    try{const result=await Orientation.requestPermission();if(result!=='granted')denied=true;}
-    catch{asked=false;}
-    finally{pending=false;hint();}
-  };
-  document.addEventListener('click',consent,{capture:true,passive:true});
-  reduced.addEventListener('change',()=>{if(reduced.matches)reset();else hint();});
-  touch.addEventListener('change',()=>{if(!mobile())reset();else hint();});
+  // Never prompt for sensor permission: mobile ambient motion is available immediately.
+  reduced.addEventListener('change',()=>{if(reduced.matches)reset();else mode();});
+  touch.addEventListener('change',()=>{if(!mobile())reset();else mode();});
   window.addEventListener('orientationchange',reset,{passive:true});
   window.screen.orientation?.addEventListener('change',reset);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else hint();});
-  window.addEventListener('pageshow',()=>{reset();hint();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else mode();});
+  window.addEventListener('pageshow',()=>{reset();mode();});
   window.addEventListener('pagehide',reset);
-  hint();
+  mode();
   return {reduced,subscribe(fn:(v:Vector,active:boolean)=>void){subscribers.add(fn);fn(latest,active);},isActive:()=>active};
 }
 export function startSiteMotion(){return shared??=makeMotion();}
@@ -82,7 +72,7 @@ export function enableImmersive(el:HTMLElement,status:HTMLElement|null|undefined
   const queue=(a:number,b:number)=>{if(motion.reduced.matches)return;x=clamp(a);y=clamp(b);if(!frame)frame=requestAnimationFrame(()=>{frame=0;update(x,y,0);});};
   const reset=()=>{if(frame)cancelAnimationFrame(frame);frame=0;update(0,0,0);};
   const say=(text:string)=>{if(status&&status.textContent!==text)status.textContent=text;};
-  motion.subscribe((v,active)=>{if(active){if(frame)cancelAnimationFrame(frame);frame=0;update(v.x,v.y,v.z);say('Inclina el celular para explorar la perspectiva.');}else{reset();say(motion.reduced.matches?'Presentación estática según tu preferencia de movimiento reducido.':'Perspectiva automática · mueve el cursor o inclina tu celular.');}});
+  motion.subscribe((v,active)=>{if(active){if(frame)cancelAnimationFrame(frame);frame=0;update(v.x,v.y,v.z);say('Inclina el celular para explorar la perspectiva.');}else{reset();say(motion.reduced.matches?'Presentación estática según tu preferencia de movimiento reducido.':'Perspectiva 3D automática · desliza el dedo o mueve el cursor.');}});
   const pointer=(e:PointerEvent)=>{if(motion.isActive()||motion.reduced.matches||(e.pointerType==='touch'&&e.pressure===0))return;const r=el.getBoundingClientRect();if(r.width&&r.height)queue((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1);};
   el.addEventListener('pointermove',pointer,{passive:true});el.addEventListener('pointerdown',pointer,{passive:true});
   for(const name of ['pointerleave','pointercancel','pointerup'])el.addEventListener(name,()=>{if(!motion.isActive())reset();},{passive:true});
