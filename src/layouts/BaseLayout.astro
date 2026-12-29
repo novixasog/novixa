@@ -77,7 +77,6 @@ const { title, description, path, image, product, noindex, whatsappHref, support
   </head>
   <body data-whatsapp-href={supportWhatsappHref ?? whatsappHref} data-wa-product={product?.slug} data-wa-track={supportWhatsappHref ? 'off' : undefined}>
     <Navbar />
-    <p data-nova-motion-hint hidden class="nova-motion-hint" aria-live="polite">Vista 3D: toca una zona libre de la página y permite el acceso al movimiento de tu celular.</p>
     <main>
       <slot />
     </main>
@@ -92,4 +91,4 @@ const { title, description, path, image, product, noindex, whatsappHref, support
   </body>
 </html>
 
-<!-- Release: shared device orientation 2026-12-29 -->
+<!-- Release: automatic mobile depth without permission prompts 2026-12-29 -->
