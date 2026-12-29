@@ -89,8 +89,8 @@ const chapters = [
   .art-visual{position:relative;min-height:20rem;height:clamp(22rem,49vw,35rem);isolation:isolate;perspective:1100px;touch-action:pan-y}
   .art-backword{position:absolute;inset:12% 0 auto;white-space:nowrap;text-align:center;color:#dcf3ff;font-family:Inter,Montserrat,sans-serif;font-size:clamp(5rem,19vw,18.3rem);font-weight:900;line-height:.95;letter-spacing:-.115em;opacity:.91;text-shadow:0 0 90px #54b6fd50;transform:translate3d(calc(var(--px,0)*-13px),calc(var(--scroll,0)*20px),0);pointer-events:none}
   .art-orbit{position:absolute;top:17%;left:50%;width:min(78%,640px);aspect-ratio:1;border:1px solid #91d7ff26;border-radius:50%;transform:translateX(-50%) rotateX(48deg) rotateZ(22deg);box-shadow:0 0 85px #905eff22,inset 0 0 80px #6fbcff1a;pointer-events:none}
-  .art-object{position:absolute;inset:0;display:grid;place-items:center;z-index:2;transform-style:preserve-3d;transform:translate3d(calc(var(--px,0)*15px),calc(var(--py,0)*10px + var(--scroll,0)*-48px),0) rotateX(calc(var(--py,0)*-8deg)) rotateY(calc(var(--px,0)*12deg + var(--scroll,0)*20deg)) rotateZ(calc(var(--scroll,0)*-6deg));transition:transform .13s ease-out;will-change:transform;pointer-events:none}
-  .art-photo{width:min(96%,880px);height:100%;object-fit:contain;filter:drop-shadow(0 24px 26px #0008) drop-shadow(0 0 20px #0596ff28)}
+  .art-object{position:absolute;inset:0;display:grid;place-items:center;z-index:2;transform-style:preserve-3d;transform:translate3d(calc(var(--px,0)*12px),calc(var(--py,0)*9px + var(--scroll,0)*-56px),0) rotateX(calc(var(--py,0)*-6deg)) rotateY(calc(var(--px,0)*9deg + var(--scroll,0)*12deg)) rotateZ(calc(var(--scroll,0)*-3deg)) scale(var(--depth,1));transition:transform .38s cubic-bezier(.22,1,.36,1);pointer-events:none}
+  .art-photo{width:min(96%,880px);height:100%;object-fit:contain;filter:drop-shadow(0 22px 26px #0007)}
   .art-floor{position:absolute;bottom:1%;left:50%;width:53%;height:13%;background:radial-gradient(ellipse,#080811a9 0,#203e823b 32%,transparent 73%);transform:translateX(-50%);filter:blur(12px)}
   .art-shot-index{position:absolute;right:0;bottom:6%;font-size:.63rem;letter-spacing:.18em;color:#9caecb}
   .art-copy{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem}
@@ -100,7 +100,11 @@ const chapters = [
   .art-actions{display:flex;flex-direction:column;gap:1.25rem;align-items:flex-start;flex-shrink:0;padding-bottom:.2rem;margin-right:clamp(0rem,6vw,6rem)}
   .art-actions :global(a.nova-raised-button){background:#00b8ff;color:#07151d;min-width:13rem;justify-content:center}
   .art-link{display:inline-flex;align-items:center;gap:.45rem;color:#a6e8ff;text-decoration:underline;text-decoration-color:#5eaecc;text-underline-offset:6px;font-weight:650;font-size:.94rem}
-  .art-link:hover{color:#fff}
+  .art-link{transition:color .18s ease,text-decoration-color .18s ease}
+  .art-link svg{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+  .art-link:hover,.art-link:focus-visible{color:#fff;text-decoration-color:currentColor}
+  .art-link:hover svg,.art-link:focus-visible svg{transform:translate(2px,-2px)}
+  .art-link:focus-visible{outline:2px solid #a6e8ff;outline-offset:6px;border-radius:2px}
   .art-render-note{position:relative;color:#b6bdce;font-size:.65rem;line-height:1.3!important;margin-top:1.1rem}
   .art-print{background:radial-gradient(ellipse at 72% 53%,#252049 0%,#14172f 42%,#0c0d18 84%);border-block:1px solid #263552}
   .art-print-inner{min-height:clamp(350px,48vw,600px);display:grid;grid-template-columns:.95fr 1.05fr;align-items:center;gap:2rem;position:relative}
@@ -145,12 +149,13 @@ const chapters = [
     .art-print-type{font-size:clamp(6rem,24vw,10rem)}
     .art-print-note{position:static;margin-top:.1rem}
   }
-  @media(prefers-reduced-motion:reduce){.art-object,.art-backword,.art-print-type{transform:none!important;transition:none!important;will-change:auto}}
+  @media(prefers-reduced-motion:reduce){.art-object,.art-backword,.art-print-type,.art-link svg{transform:none!important;transition:none!important;will-change:auto}}
 </style>
 <script>
   import {enableImmersive} from '@/lib/immersive-motion';
   const scenes=Array.from(document.querySelectorAll<HTMLElement>('[data-art-scene]'));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const compact=matchMedia('(max-width: 699px)');
   let frame=0;
   for(const scene of scenes){
     const visual=scene.querySelector<HTMLElement>('[data-art-motion]');
@@ -167,7 +172,10 @@ const chapters = [
       const r=scene.getBoundingClientRect();
       if(r.bottom<0||r.top>innerHeight)continue;
       const p=reduced.matches?0:Math.max(-1,Math.min(1,(innerHeight*.44-r.top-r.height*.42)/Math.max(r.height,1)));
-      visual.style.setProperty('--scroll',p.toFixed(3));
+      const strength=compact.matches ? .38 : 1;
+      const eased=p*(1.5-.5*p*p);
+      visual.style.setProperty('--scroll',(eased*strength).toFixed(3));
+      visual.style.setProperty('--depth',(reduced.matches?1:1+.045*strength*(1-Math.abs(eased))).toFixed(3));
     }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(render);}
