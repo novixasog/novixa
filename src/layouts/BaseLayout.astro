@@ -24,11 +24,11 @@ const { title, description, path, image, product, noindex, whatsappHref, support
 ---
 
 <!doctype html>
-<html lang="es" class="dark" data-theme="dark">
+<html lang="es" class="dark" data-theme="dark" data-palette="violet-coral">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#1B0B35" />
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -36,13 +36,31 @@ const { title, description, path, image, product, noindex, whatsappHref, support
         const now = Date.now();
         if (now >= Date.parse('2026-12-23T00:00:00-05:00') &&
             now < Date.parse('2027-01-07T00:00:00-05:00')) root.dataset.novixaSeason = 'navidad';
-        try {
-          if (localStorage.getItem('novixa-theme') === 'light') {
-            root.dataset.theme = 'light';
-            root.classList.remove('dark');
-            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FFFFFF');
-          }
-        } catch {}
+        // Hora local de cada visitante; no requiere permisos de ubicación.
+        const syncTheme = () => {
+          const local = new Date();
+          const hour = local.getHours();
+          const isLight = hour >= 6 && hour < 19;
+          // Use the visitor's local calendar date, not elapsed 24h intervals:
+          // alternating days stay correct across month/year boundaries and DST.
+          const localDay = Date.UTC(local.getFullYear(), local.getMonth(), local.getDate());
+          const dayIndex = Math.round((localDay - Date.UTC(2026, 11, 29)) / 86400000);
+          const violet = ((dayIndex % 2) + 2) % 2 === 0;
+          root.dataset.palette = violet ? 'violet-coral' : 'blue-lime';
+          root.dataset.theme = isLight ? 'light' : 'dark';
+          root.classList.toggle('dark', !isLight);
+          document.querySelector('meta[name="theme-color"]')?.setAttribute(
+            'content', violet ? (isLight ? '#FFF6F9' : '#1B0B35')
+                              : (isLight ? '#F5F9F0' : '#101936'));
+        };
+        syncTheme();
+        // Actualizar sin recarga al cambiar de hora, regresar a la pestaña o zona horaria.
+        window.setInterval(syncTheme, 30000);
+        window.addEventListener('focus', syncTheme);
+        window.addEventListener('pageshow', syncTheme);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) syncTheme();
+        });
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/novixa-icon-2026.svg" />
