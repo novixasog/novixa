@@ -243,3 +243,111 @@ main [data-future-viewer] .future-stage{border-top:3px solid rgb(var(--nova-blue
 .nova-raised-button:active{transform:translateY(3px);box-shadow:inset 0 2px 4px #0004,0 1px 0 #080e24a6}
 .nova-raised-button:focus-visible{outline:2px solid rgb(var(--nova-blue));outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.nova-raised-button,.nova-raised-button:hover,.nova-raised-button:active{transform:none;transition:none}}
+
+
+/* NOVIXA / palette preview: electric violet and coral, automatic day and night.
+   Preserve semantic WhatsApp green, status colours, prices and commerce behavior. */
+:root {
+  --nova-bg:27 11 53; --nova-surface:43 22 70; --nova-text:252 247 255;
+  --nova-muted:210 191 232; --nova-border:68 48 93; --nova-line:252 247 255;
+  --nova-blue:188 117 255; --nova-purple:255 112 86;
+  --nova-gradient-start:188 117 255; --nova-gradient-end:188 117 255;
+  --nova-button-ink:33 16 53; --nova-relief:255 112 86;
+}
+:root[data-theme='light'] {
+  --nova-bg:255 246 249; --nova-surface:255 255 255; --nova-text:37 23 64;
+  --nova-muted:87 75 101; --nova-border:228 207 222; --nova-line:37 23 64;
+  --nova-blue:109 40 217; --nova-purple:255 109 85;
+  --nova-gradient-start:109 40 217; --nova-gradient-end:109 40 217;
+  --nova-button-ink:255 255 255; --nova-relief:255 109 85;
+}
+/* Alternate with blue + lime on odd local calendar days. */
+:root[data-palette='blue-lime'] {
+  --nova-bg:16 25 54; --nova-surface:24 37 68; --nova-text:248 251 255;
+  --nova-muted:184 201 228; --nova-border:52 68 110; --nova-line:248 251 255;
+  --nova-blue:185 247 58; --nova-purple:56 101 252;
+  --nova-gradient-start:185 247 58; --nova-gradient-end:185 247 58;
+  --nova-button-ink:20 32 10; --nova-relief:56 101 252;
+}
+:root[data-palette='blue-lime'][data-theme='light'] {
+  --nova-bg:245 249 240; --nova-surface:255 255 255; --nova-text:17 34 56;
+  --nova-muted:64 89 106; --nova-border:210 223 201; --nova-line:17 34 56;
+  --nova-blue:25 75 229; --nova-purple:145 215 24;
+  --nova-gradient-start:25 75 229; --nova-gradient-end:25 75 229;
+  --nova-button-ink:255 255 255; --nova-relief:145 215 24;
+}
+#navbar{background-color:rgb(var(--nova-bg)/.95);border-bottom-color:rgb(var(--nova-purple)/.40)}
+main article.group.rounded-2xl{border-radius:1rem;background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border))}
+main nav[aria-label="Categorías"] a{border-radius:.75rem;min-height:44px;display:inline-flex;align-items:center}
+main nav[aria-label="Categorías"] a[aria-current="page"]{
+ background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));border-color:rgb(var(--nova-blue));font-weight:700;
+ box-shadow:0 3px 0 rgb(var(--nova-relief)/.75);
+}
+main a.bg-brand-gradient, main button.bg-brand-gradient, main a[data-card-checkout]{
+ background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));
+ box-shadow:0 4px 0 rgb(var(--nova-relief)),0 8px 18px #0002;border-radius:.8rem;
+}
+main a.bg-brand-gradient:hover, main button.bg-brand-gradient:hover, main a[data-card-checkout]:hover{filter:brightness(1.06)}
+main a.bg-brand-gradient:active, main button.bg-brand-gradient:active{box-shadow:0 1px 0 rgb(var(--nova-relief));transform:translateY(3px)}
+main [data-novedad-detail] > figure{background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border));box-shadow:0 12px 28px #0002}
+main [data-novedad-detail] > figure figcaption{color:rgb(var(--nova-muted))}
+@media(prefers-reduced-motion:reduce){main a.bg-brand-gradient:active,main button.bg-brand-gradient:active{transform:none}}
+
+
+/* Tactile controls: rounded top, colored base, soft depth and press reaction.
+   Focus stays visible; action semantics and destination remain untouched. */
+.nova-raised-button, main a.bg-brand-gradient, main button.bg-brand-gradient,
+main a[data-card-checkout], main [data-add-novixa-cart]:not([hidden]),
+main [data-novixa-store-checkout]:not([hidden]), #navbar a[aria-label="Soporte técnico"]{
+ border-radius:1.05rem;
+}
+main a.bg-brand-gradient, main button.bg-brand-gradient, main a[data-card-checkout],
+main [data-add-novixa-cart]:not([hidden]), main [data-novixa-store-checkout]:not([hidden]){
+ background-color:rgb(var(--nova-blue));
+ background-image:linear-gradient(180deg,#ffffff27 0%,#ffffff00 45%,#00000018 100%);
+ color:rgb(var(--nova-button-ink));
+ border:1px solid rgb(var(--nova-blue)/.9);
+ box-shadow:inset 0 2px 1px #ffffff4d,inset 0 -3px 5px #0002,0 6px 0 rgb(var(--nova-relief)),0 11px 20px #0003;
+ min-height:2.85rem;transition:transform .17s ease,box-shadow .17s ease,filter .17s ease;
+}
+main a.bg-brand-gradient:hover,main button.bg-brand-gradient:hover,main a[data-card-checkout]:hover,
+main [data-add-novixa-cart]:not([hidden]):hover,main [data-novixa-store-checkout]:not([hidden]):hover{
+ transform:translateY(-2px);filter:brightness(1.04);
+ box-shadow:inset 0 2px 1px #ffffff4d,inset 0 -3px 5px #0002,0 8px 0 rgb(var(--nova-relief)),0 14px 23px #0003;
+}
+main a.bg-brand-gradient:active,main button.bg-brand-gradient:active,main a[data-card-checkout]:active,
+main [data-add-novixa-cart]:not([hidden]):active,main [data-novixa-store-checkout]:not([hidden]):active{
+ transform:translateY(4px);box-shadow:inset 0 2px 4px #0003,0 2px 0 rgb(var(--nova-relief));
+}
+main nav[aria-label="Categorías"] a[aria-current="page"]{
+ box-shadow:inset 0 2px 0 #ffffff32,0 5px 0 rgb(var(--nova-relief)),0 8px 13px #0002;
+}
+main a.bg-cta,main button.bg-cta{border-radius:1.05rem;box-shadow:inset 0 2px 0 #ffffff45,0 5px 0 #147C3B,0 10px 20px #0002}
+@media(prefers-reduced-motion:reduce){
+ main a.bg-brand-gradient,main button.bg-brand-gradient,main a[data-card-checkout],main [data-add-novixa-cart],main [data-novixa-store-checkout]{transform:none!important;transition:none!important}
+}
+
+/* A short, single jelly bounce on pointer entry; no infinite movement. */
+@keyframes nova-jelly-hover{
+  0%{scale:1 1}
+  25%{scale:1.07 .94}
+  48%{scale:.96 1.065}
+  70%{scale:1.025 .98}
+  88%{scale:.995 1.007}
+  100%{scale:1 1}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(.nova-raised-button,main a.bg-brand-gradient,main button.bg-brand-gradient,main a.bg-cta,main button.bg-cta,
+      main a[data-card-checkout],main [data-add-novixa-cart],main [data-novixa-store-checkout],
+      main nav[aria-label="Categorías"] a,#navbar a[aria-label="Soporte técnico"],#novixa-store-cart summary,
+      #novixa-store-cart .cart-drawer a,.checkout .primary):not([disabled]):not([hidden]):not([aria-disabled="true"]):hover:not(:active){
+    animation:nova-jelly-hover .56s cubic-bezier(.22,.8,.32,1) 1;
+    transform-origin:center;will-change:scale;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.nova-raised-button,main a.bg-brand-gradient,main button.bg-brand-gradient,main a.bg-cta,
+      main button.bg-cta,main a[data-card-checkout],main [data-add-novixa-cart],main [data-novixa-store-checkout],
+      main nav[aria-label="Categorías"] a,#navbar a[aria-label="Soporte técnico"],#novixa-store-cart summary,
+      #novixa-store-cart .cart-drawer a,.checkout .primary){animation:none!important;scale:1}
+}
