@@ -206,9 +206,10 @@ const related = getRelatedProducts(product);
  if(viewer){
    const photo=viewer.querySelector<HTMLElement>('[data-nx-photo]');
    const feedback=viewer.querySelector<HTMLElement>('[data-nx-feedback]');
-   if(photo) enableImmersive(photo,feedback,(x,y)=>{
+   if(photo) enableImmersive(photo,feedback,(x,y,z=0)=>{
      photo.style.setProperty('--nx-rx',(-y*8).toFixed(2)+'deg');
      photo.style.setProperty('--nx-ry',(x*10).toFixed(2)+'deg');
+     photo.style.setProperty('--nx-rz',(z*5).toFixed(2)+'deg');
    });
    const dialog=document.querySelector<HTMLDialogElement>('[data-nx-dialog]');
    const large=dialog?.querySelector<HTMLImageElement>('[data-nx-large]');
@@ -248,7 +249,7 @@ const related = getRelatedProducts(product);
  .nx-view-plane::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#66aaff13 1px,transparent 1px),linear-gradient(90deg,#66aaff13 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(ellipse,#000,transparent 76%)}
  .nx-orbit{position:absolute;inset:5% -9%;border:1px solid #42cffb55;border-radius:50%;transform:rotateX(54deg) rotate(-11deg);box-shadow:0 0 25px #3bbdff2b,0 0 75px #8a2eff29;z-index:-1;pointer-events:none}
  .nx-orbit::after{content:"";position:absolute;inset:14%;border:1px dashed #a776ff77;border-radius:50%}
- .nx-photo-frame{position:relative;padding:4px;min-width:0;border:1px solid #7bd9ff88;border-radius:1.15rem;background:linear-gradient(135deg,#338ad544,#7a36d344);transform-style:preserve-3d;transform:rotateX(var(--nx-rx,0deg)) rotateY(var(--nx-ry,0deg));transition:transform .16s ease-out;box-shadow:0 18px 34px #0009,0 0 28px #4ca3ff38;will-change:transform}
+ .nx-photo-frame{position:relative;padding:4px;min-width:0;border:1px solid #7bd9ff88;border-radius:1.15rem;background:linear-gradient(135deg,#338ad544,#7a36d344);transform-style:preserve-3d;transform:rotateX(var(--nx-rx,0deg)) rotateY(var(--nx-ry,0deg)) rotateZ(var(--nx-rz,0deg));transition:transform .16s ease-out;box-shadow:0 18px 34px #0009,0 0 28px #4ca3ff38;will-change:transform}
  .nx-photo-frame :global(>div){border-radius:.98rem;background:#101827;overflow:hidden}
  .nx-photo-frame :global(img){object-fit:contain;background:#101827}
  .nx-corner{position:absolute;width:1.65rem;height:1.65rem;display:block;pointer-events:none;border-color:#92efff;filter:drop-shadow(0 0 5px #47d5ff)}
