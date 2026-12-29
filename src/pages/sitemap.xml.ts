@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { categories, products } from '@/data/products';
+import { novedadesProductos } from '@/data/novedades';
 
 export const prerender = true;
 
@@ -14,8 +15,10 @@ export const GET: APIRoute = ({ site }) => {
     '/',
     '/soporte-tecnico/',
     '/desarrollo-web/',
+    '/novedades/',
     ...categories.map(({ slug }) => `/categorias/${encodeURIComponent(slug)}/`),
     ...products.map(({ slug }) => `/productos/${encodeURIComponent(slug)}/`),
+    ...novedadesProductos.map(({ slug }) => `/novedades/${encodeURIComponent(slug)}/`),
   ];
 
   const urls = [...new Set(paths)].map((path) =>
