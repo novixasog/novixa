@@ -355,7 +355,6 @@ main a.bg-cta,main button.bg-cta{border-radius:1.05rem;box-shadow:inset 0 2px 0 
 /* Release 2026-12-29: alternating palette + local day/night + tactile jelly. */
 
 /* Device motion is composed on inner elements; carousel positioning and tap targets remain intact. */
-.nova-motion-hint:not([hidden]){margin:0;padding:.45rem 1rem;text-align:center;font-size:.74rem;line-height:1.4;color:rgb(var(--nova-muted));background:rgb(var(--nova-surface));border-bottom:1px solid rgb(var(--nova-border));}
 @media (prefers-reduced-motion:no-preference){
  html[data-nova-tilt="active"] main :is(.orbit-slide>article,article.group,.nova-relief-card,.nova-category,.novedades-photo,[data-novedad-detail]>figure,.delivery-icon,.nx-purchase,.nx-details){
    rotate:var(--nova-tilt-axis-x,0) var(--nova-tilt-axis-y,0) var(--nova-tilt-axis-z,1) calc(var(--nova-tilt-angle,0deg)*.58);
@@ -365,4 +364,29 @@ main a.bg-cta,main button.bg-cta{border-radius:1.05rem;box-shadow:inset 0 2px 0 
    rotate:var(--nova-tilt-axis-x,0) var(--nova-tilt-axis-y,0) var(--nova-tilt-axis-z,1) calc(var(--nova-tilt-angle,0deg)*.3);
  }
  html[data-nova-tilt="active"] main [data-dragging] :is(article,.novedades-photo,.nova-raised-button,a,button){rotate:none;translate:none;}
+}
+
+/* Automatic mobile ambient depth: no sensor prompt. Native motion takes over
+   when orientation events are available. These independent transforms preserve
+   carousel placement, existing scroll parallax, and interactive destinations. */
+@keyframes nova-ambient-depth{
+  0%,100%{rotate:1 1 0 1.7deg;translate:0 -2px}
+  25%{rotate:0 1 1 2.3deg;translate:3px 0}
+  50%{rotate:1 0 1 -1.7deg;translate:0 2px}
+  75%{rotate:0 1 1 -2.3deg;translate:-3px 0}
+}
+@keyframes nova-ambient-control{
+  0%,100%{rotate:0 1 0 1deg}
+  50%{rotate:0 1 0 -1deg}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-nova-motion="ambient"] main :is(.art-object,.nx-photo-frame,.orbit-slide>article,article.group,.nova-relief-card,.nova-category,.novedades-photo,[data-novedad-detail]>figure,.delivery-icon){
+   animation:nova-ambient-depth 6s ease-in-out infinite;
+   transform-origin:center;
+ }
+ html[data-nova-motion="ambient"] main :is(.nova-icon-plinth,.nova-raised-button,a.bg-brand-gradient,button.bg-brand-gradient,a.bg-cta,button.bg-cta,[data-add-novixa-cart],[data-card-checkout],.novedades-selector):not(:active):not(:focus-visible){
+   animation:nova-ambient-control 6s ease-in-out infinite;
+ }
+ html[data-nova-motion="ambient"] main [data-dragging] :is(article,.novedades-photo,.nova-raised-button,a,button),
+ html[data-nova-motion="ambient"] main :is(.art-object,.nx-photo-frame,.orbit-slide>article,article.group,.nova-relief-card,.nova-category,.novedades-photo):focus-within{animation:none;rotate:none;translate:none}
 }
