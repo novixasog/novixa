@@ -284,4 +284,24 @@ const related = getRelatedProducts(product);
  @media(prefers-reduced-motion:reduce){.nx-photo-frame{transform:none!important;transition:none!important;will-change:auto}}
  .nx-photo-frame{box-shadow:0 6px 0 #132c47,0 20px 45px #0008,0 0 36px #8a2eff30,inset 0 1px 0 #b9edff88;border-radius:1.3rem}
  .nx-photo-frame :global(img){image-rendering:auto}
+
+ /* Theme-aware product detail; preserve the actual 3D transforms and photo content. */
+ .nx-title,.nx-purchase,.nx-details,.nx-promo{background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border));box-shadow:none}
+ .nx-price{background:rgb(var(--nova-blue)/.055);border-left-color:rgb(var(--nova-blue))}
+ .nx-status{background:rgb(var(--nova-blue));box-shadow:none}
+ .nx-stage,.nx-dialog{background:rgb(var(--nova-surface));border-color:rgb(var(--nova-border));color:rgb(var(--nova-text));box-shadow:0 14px 38px #0002}
+ .nx-stage-head{color:rgb(var(--nova-blue))}
+ .nx-stage-index,.nx-view-controls,.nx-caption{color:rgb(var(--nova-muted))}
+ .nx-view-controls{border-top-color:rgb(var(--nova-border))}
+ .nx-orbit{border-color:rgb(var(--nova-blue)/.19);box-shadow:none}
+ .nx-orbit::after{border-color:rgb(var(--nova-purple)/.18)}
+ .nx-photo-frame{background:rgb(var(--nova-bg));border-color:rgb(var(--nova-border));box-shadow:0 5px 0 rgb(var(--nova-border)),0 16px 28px #0002}
+ .nx-photo-frame :global(>div),.nx-photo-frame :global(img){background:rgb(var(--nova-bg))}
+ .nx-corner{border-color:rgb(var(--nova-blue));filter:none;opacity:.6}
+ .nx-small-button{background:rgb(var(--nova-bg));color:rgb(var(--nova-text));border-color:rgb(var(--nova-border))}
+ .nx-small-button:hover,.nx-small-button[aria-pressed="true"]{background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));border-color:rgb(var(--nova-blue))}
+ .nx-feature{background:rgb(var(--nova-bg));border-color:rgb(var(--nova-border))}
+ .nx-related{background:rgb(var(--nova-bg))}
+ .nx-purchase :global([data-novixa-store-checkout]:not([hidden])),.nx-purchase :global([data-add-novixa-cart]:not([hidden])){background:rgb(var(--nova-blue));color:rgb(var(--nova-button-ink));border-color:rgb(var(--nova-blue));box-shadow:0 4px 0 rgb(var(--nova-relief))}
+
 </style>
