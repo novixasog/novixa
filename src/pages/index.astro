@@ -56,7 +56,7 @@ const valueProps = [
         <a href="#novedades-bajo-pedido" class="w-fit text-sm font-semibold text-brand-blue underline underline-offset-4">Explora nuestras novedades innovadoras bajo pedido</a>
       </div>
       <novixa-orbit role="region" aria-label="Carrusel de productos destacados">
-        <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track>
+        <div class="orbit-track grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-orbit-track tabindex="0" aria-label="Desliza o arrastra para explorar; usa las flechas del teclado">
           {featured.map((product, index) => (
             <div class="orbit-slide" role="group" aria-label={`${index + 1} de ${featured.length}: ${product.name}`}>
               <ProductCard product={product} />
@@ -65,9 +65,7 @@ const valueProps = [
         </div>
         {featured.length > 1 && (
           <div class="orbit-controls" data-orbit-controls hidden>
-            <button type="button" data-orbit-prev aria-label="Producto anterior">‹</button>
-            <span data-orbit-count aria-hidden="true"></span>
-            <button type="button" data-orbit-next aria-label="Producto siguiente">›</button>
+            <span class="orbit-hint">Desliza o arrastra la imagen</span><span data-orbit-count aria-hidden="true"></span>
             <button type="button" data-orbit-play aria-label="Pausar giro automático">Pausar</button>
             <span class="sr-only" data-orbit-status aria-live="polite"></span>
           </div>
@@ -436,7 +434,7 @@ const valueProps = [
     --card-width: min(82%, 22rem); --orbit-step: clamp(8.5rem, 30vw, 22rem);
     display:grid; grid-template-columns:minmax(0,var(--card-width)); justify-content:center;
     align-items:center; gap:0; isolation:isolate; overflow:hidden; overflow:clip;
-    position:relative; padding-block:1rem 1.25rem; touch-action:pan-y;
+    position:relative; padding-block:1rem 1.25rem; touch-action:pan-y; cursor:grab;
   }
   novixa-orbit[data-ready] .orbit-track::before {
     content:""; position:absolute; z-index:-1; width:min(94%,65rem); height:65%;
@@ -457,6 +455,12 @@ const valueProps = [
   novixa-orbit[data-ready] .orbit-slide[data-position="previous"] { z-index:2; opacity:.62; transform:translate(calc(-1 * var(--orbit-step)), -9%) rotate(-10deg) scale(.77); }
   novixa-orbit[data-ready] .orbit-slide[data-position="next"] { z-index:2; opacity:.62; transform:translate(var(--orbit-step), 9%) rotate(10deg) scale(.77); }
   novixa-orbit[data-ready] .orbit-controls:not([hidden]) { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.55rem; color:var(--orbit-foreground,inherit); }
+  .orbit-hint{font-size:.8rem;color:rgb(var(--nova-muted))}
+  novixa-orbit[data-ready] .orbit-track :global(img){-webkit-user-drag:none;user-select:none;cursor:grab}
+  novixa-orbit[data-ready] .orbit-track[data-dragging]{cursor:grabbing;user-select:none}
+  novixa-orbit[data-ready] .orbit-track[data-dragging] .orbit-slide[data-position="current"]{
+    transform:translateX(var(--swipe-x,0px));transition:none;
+  }
   .orbit-controls button { min-height:44px; min-width:44px; padding:.35rem .75rem; border-radius:.75rem; border:1px solid rgba(var(--nova-blue, 79 140 255),.5); color:inherit; font-weight:700; }
   .orbit-controls button:focus-visible { outline:2px solid rgb(var(--nova-blue,79 140 255)); outline-offset:3px; }
   .orbit-controls button:hover { background:rgba(var(--nova-blue,79 140 255),.15); }
@@ -500,6 +504,7 @@ const valueProps = [
 </style>
 
 <script>
+  import { bindCarouselGesture } from "@/lib/carousel-gesture.mjs";
   class NovixaOrbit extends HTMLElement {
     private events?: AbortController;
     private clock?: number;
@@ -522,12 +527,11 @@ const valueProps = [
       let playing = !reduced.matches;
       let visible = false;
       let hovered = false;
-      let x = 0;
-      let y = 0;
+      let dragging = false;
       const stop = () => window.clearTimeout(this.clock);
       const setup = () => {
         stop();
-        if (!playing || !visible || hovered || document.hidden || this.contains(document.activeElement)) return;
+        if (!playing || !visible || hovered || dragging || document.hidden || this.contains(document.activeElement)) return;
         this.clock = window.setTimeout(() => { step(1, false); }, 8000);
       };
       const updatePlay = () => {
@@ -546,27 +550,22 @@ const valueProps = [
         if (manual) announcement.textContent = slides[index].getAttribute('aria-label') ?? '';
       };
       const step = (delta: number, manual: boolean) => {
-        if (manual) { playing = false; updatePlay(); }
         index = (index + delta + slides.length) % slides.length;
         show(manual);
         setup();
       };
-      this.querySelector('[data-orbit-prev]')?.addEventListener('click', () => step(-1,true), {signal});
-      this.querySelector('[data-orbit-next]')?.addEventListener('click', () => step(1,true), {signal});
       play.addEventListener('click', () => {
         playing = !playing; updatePlay();
         if (playing) play.blur();
         setup();
       }, {signal});
-      track.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        x = e.touches[0].clientX; y = e.touches[0].clientY;
-      }, {signal, passive:true});
-      track.addEventListener('touchend', (e) => {
-        if (e.changedTouches.length !== 1 || e.touches.length) return;
-        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
-        if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.4 * Math.abs(dy)) step(dx < 0 ? 1 : -1,true);
-      }, {signal, passive:true});
+      bindCarouselGesture(track,{signal,onStep:(direction:number)=>step(direction,true),onActive:(active:boolean)=>{dragging=active;setup()}});
+      track.addEventListener('keydown', (event) => {
+        if(event.target!==track || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return;
+        if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+          event.preventDefault(); step(event.key==='ArrowRight'?1:-1,true);
+        }
+      },{signal});
       this.addEventListener('mouseenter', () => { hovered = true; stop(); }, {signal});
       this.addEventListener('mouseleave', () => { hovered = false; setup(); }, {signal});
       this.addEventListener('focusin', stop, {signal});
