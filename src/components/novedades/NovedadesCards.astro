@@ -1,5 +1,5 @@
 ---
-import { MessageCircle, ArrowRight, Package, PlugZap, ChevronLeft, ChevronRight, Layers3, Sparkles } from 'lucide-astro';
+import { MessageCircle, ArrowRight, Package, PlugZap, Layers3, Sparkles } from 'lucide-astro';
 import { novedadesProductos } from '@/data/novedades';
 import { formatCOP } from '@/lib/utils';
 import { generateWhatsappLink } from '@/lib/whatsapp';
@@ -17,11 +17,9 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
     <novedades-visor role="region" aria-label="Escaparate de novedades NOVIXA" aria-roledescription="carrusel" class="novedades-visor">
       <div class="novedades-console-top" data-visor-controls hidden>
         <div class="novedades-console-label"><Layers3 class="h-4 w-4 shrink-0" aria-hidden="true" /><span>ESCAPARATE / 01—04</span></div>
-        <p class="novedades-console-instruction">Elige un producto o desliza para explorar.</p>
+        <p class="novedades-console-instruction">Desliza o arrastra la imagen para explorar. El giro es automático.</p>
         <div class="novedades-top-actions">
-          <button type="button" data-visor-prev aria-label="Novedad anterior" class="novedades-arrow novedades-arrow--top"><ChevronLeft class="h-5 w-5" aria-hidden="true" /></button>
           <div class="novedades-index"><span data-visor-position>01</span><span aria-hidden="true">/</span><span>04</span></div>
-          <button type="button" data-visor-next aria-label="Novedad siguiente" class="novedades-arrow novedades-arrow--top"><ChevronRight class="h-5 w-5" aria-hidden="true" /></button>
         </div>
       </div>
       <div class="novedades-stage" data-visor-stage tabindex="0" aria-label="Explorar novedades con flechas izquierda y derecha">
@@ -50,11 +48,6 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
         </div>
       </div>
       <div class="novedades-controls" data-visor-controls hidden>
-        <div class="novedades-stepper">
-          <button type="button" data-visor-prev aria-label="Novedad anterior" class="novedades-arrow"><ChevronLeft class="h-5 w-5" aria-hidden="true" /></button>
-          <span class="novedades-stepper-line" aria-hidden="true"></span>
-          <button type="button" data-visor-next aria-label="Novedad siguiente" class="novedades-arrow"><ChevronRight class="h-5 w-5" aria-hidden="true" /></button>
-        </div>
         <div class="novedades-selectors" aria-label="Seleccionar novedad">
           {novedadesProductos.map((p, index) => (
             <button type="button" data-visor-select={index} aria-pressed={index === 0 ? "true" : "false"} aria-label={`Mostrar ${p.name}`} class="novedades-selector">
@@ -65,7 +58,7 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
             </button>
           ))}
         </div>
-        <button type="button" data-visor-motion class="novedades-motion" aria-pressed="true"><Sparkles class="h-4 w-4 shrink-0" aria-hidden="true" /><span>Movimiento suave</span></button>
+        <button type="button" data-visor-motion class="novedades-motion" aria-pressed="true"><Sparkles class="h-4 w-4 shrink-0" aria-hidden="true" /><span>Pausar</span></button>
         <p class="sr-only" data-visor-status aria-live="polite" aria-atomic="true"></p>
       </div>
     </novedades-visor>
@@ -99,7 +92,7 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
   .novedades-arrow--top { display:none !important; }
   .novedades-index { display:flex; align-items:center; gap:.4rem; font:700 .75rem ui-monospace,monospace; color:rgb(var(--nova-muted)); }
   .novedades-index span:first-child { color:rgb(var(--nova-text)); font-size:1.35rem; }
-  .novedades-visor[data-ready] .novedades-stage { overflow:hidden; overflow:clip; border-radius:1.2rem; padding:.65rem .2rem .9rem; touch-action:pan-y; position:relative; isolation:isolate; scroll-margin-top:5rem; }
+  .novedades-visor[data-ready] .novedades-stage { overflow:hidden; overflow:clip; border-radius:1.2rem; padding:.65rem .2rem .9rem; touch-action:pan-y; cursor:grab; position:relative; isolation:isolate; scroll-margin-top:5rem; }
   .novedades-visor[data-ready] .novedades-stage::before { content:'';position:absolute;z-index:-1;pointer-events:none;left:9%;right:9%;height:60%;bottom:4%;border:1px solid rgb(var(--nova-blue) / .26);border-radius:50%;transform:perspective(650px) rotateX(56deg);background:radial-gradient(ellipse,rgb(var(--nova-blue) / .1),transparent 70%); }
   .novedades-visor[data-ready] .novedades-track { display:grid; grid-template-columns:minmax(0,min(77%,49rem)); justify-content:center; align-items:stretch; perspective:1050px; gap:0; }
   .novedades-visor[data-ready] .novedades-card { grid-area:1 / 1; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.92fr); align-items:stretch; min-width:0; width:100%; border-color:rgb(var(--nova-blue) / .36); border-radius:1.3rem; background:rgb(var(--nova-surface)); box-shadow:0 25px 48px -36px rgb(var(--nova-blue)); visibility:hidden; opacity:0; pointer-events:none; transform:scale(.73); }
@@ -111,7 +104,12 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
   .novedades-visor[data-ready] .novedades-content { min-width:0; gap: .75rem; padding:clamp(.9rem,2vw,1.5rem); }
   .novedades-visor[data-ready] .novedades-title { font-size:clamp(1.25rem,2.2vw,2rem); line-height:1.05; letter-spacing:-.035em; }
   .novedades-visor[data-ready] .novedades-price { font-size:clamp(1.65rem,3vw,2.3rem); line-height:1; }
-  .novedades-controls { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.7rem; margin-top:.65rem; }
+  .novedades-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.7rem; margin-top:.65rem; }
+  .novedades-visor[data-ready] .novedades-stage :global(img){-webkit-user-drag:none;user-select:none;cursor:grab}
+  .novedades-visor[data-ready] .novedades-stage[data-dragging]{cursor:grabbing;user-select:none}
+  .novedades-visor[data-ready] .novedades-stage[data-dragging] .novedades-card[data-position="current"]{
+    transform:translateX(var(--swipe-x,0px));transition:none;
+  }
   .novedades-stepper { display:flex; align-items:center; gap:.35rem; }
   .novedades-stepper-line { width:.65rem; height:1px; background:rgb(var(--nova-blue) / .55); }
   .novedades-arrow { display:grid; place-items:center; width:2.75rem;height:2.75rem; border-radius:.85rem; border:1px solid rgb(var(--nova-blue) / .48); color:rgb(var(--nova-text)); background:rgb(var(--nova-surface)); }
@@ -162,33 +160,40 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
 </style>
 
 <script>
+  import { bindCarouselGesture } from "@/lib/carousel-gesture.mjs";
   class NovedadesVisor extends HTMLElement {
     private listeners?: AbortController;
+    private clock?: number;
+    private observer?: IntersectionObserver;
     connectedCallback() {
       if (this.listeners) return;
       const cards = Array.from(this.querySelectorAll<HTMLElement>('[data-novedad-card]'));
       const selects = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-visor-select]'));
       const stage = this.querySelector<HTMLElement>('[data-visor-stage]');
-      const prev = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-visor-prev]'));
-      const next = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-visor-next]'));
       const motion = this.querySelector<HTMLButtonElement>('[data-visor-motion]');
       const status = this.querySelector<HTMLElement>('[data-visor-status]');
       const position = this.querySelector<HTMLElement>('[data-visor-position]');
-      if (cards.length < 2 || selects.length !== cards.length || !stage || !prev.length || !next.length || !motion || !status || !position) return;
+      if (cards.length < 2 || selects.length !== cards.length || !stage  || !motion || !status || !position) return;
       this.listeners = new AbortController();
       const {signal} = this.listeners;
       const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
       let index = 0;
       let animate = !preference.matches;
-      let touchStart: {id:number,x:number,y:number}|null = null;
-      let suppressClick = 0;
+      let visible = false, hovered = false, dragging = false;
+      const stop = () => window.clearTimeout(this.clock);
+      const setup = () => {
+        stop();
+        if (!animate || !visible || hovered || dragging || document.hidden || this.contains(document.activeElement)) return;
+        this.clock = window.setTimeout(()=>{show(index+1,false);setup()},6500);
+      };
       const setMotion = (enabled:boolean) => {
         animate = enabled && !preference.matches;
         this.dataset.motion = animate ? 'on' : 'off';
         motion.setAttribute('aria-pressed', String(animate));
+        motion.setAttribute('aria-label', animate ? 'Pausar giro automático de novedades' : 'Reproducir giro automático de novedades');
         motion.disabled = preference.matches;
         const span = motion.querySelector('span');
-        if (span) span.textContent = preference.matches ? 'Movimiento reducido' : animate ? 'Movimiento suave' : 'Movimiento sin transición';
+        if (span) span.textContent = preference.matches ? 'Movimiento reducido' : animate ? 'Pausar' : 'Reproducir';
       };
       const show = (target:number, announce=true, focusCard=false) => {
         index = (target + cards.length) % cards.length;
@@ -210,11 +215,9 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
       const recenter = (event:MouseEvent) => {
         if (event.detail && window.matchMedia('(max-width:639px)').matches) stage.scrollIntoView({block:'start',behavior:animate?'smooth':'instant'});
       };
-      prev.forEach(button=>button.addEventListener('click',(event)=>{show(index-1);if(!button.classList.contains('novedades-arrow--top')) recenter(event);},{signal}));
-      next.forEach(button=>button.addEventListener('click',(event)=>{show(index+1);if(!button.classList.contains('novedades-arrow--top')) recenter(event);},{signal}));
-      selects.forEach((button,i)=>button.addEventListener('click',(event)=>{show(i);recenter(event);},{signal}));
-      motion.addEventListener('click',()=>setMotion(!animate),{signal});
-      preference.addEventListener('change',()=>setMotion(!preference.matches),{signal});
+      selects.forEach((button,i)=>button.addEventListener('click',(event)=>{show(i);recenter(event);setup();},{signal}));
+      motion.addEventListener('click',()=>{setMotion(!animate);if(animate)motion.blur();setup()},{signal});
+      preference.addEventListener('change',()=>{setMotion(!preference.matches);setup()},{signal});
       this.addEventListener('keydown',(event)=>{
         if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
         if (event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
@@ -223,24 +226,19 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
         const selectorFocused = selects.includes(document.activeElement as HTMLButtonElement);
         show(index + (event.key==='ArrowRight'?1:-1),true,activeInside);
         if (selectorFocused) selects[index].focus({preventScroll:true});
+        setup();
       },{signal});
-      stage.addEventListener('pointerdown',(event)=>{
-        if (event.pointerType!=='touch' && event.pointerType!=='pen') return;
-        touchStart = {id:event.pointerId,x:event.clientX,y:event.clientY};
-      },{signal,passive:true});
-      stage.addEventListener('pointerup',(event)=>{
-        if (!touchStart || touchStart.id!==event.pointerId) return;
-        const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;
-        touchStart=null;
-        if (Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25) {
-          suppressClick=Date.now()+450;
-          show(index + (dx<0?1:-1));
-        }
-      },{signal,passive:true});
-      stage.addEventListener('pointercancel',()=>{touchStart=null;},{signal,passive:true});
-      stage.addEventListener('click',(event)=>{if(Date.now()<suppressClick){event.preventDefault();event.stopPropagation();}},{signal,capture:true});
+      bindCarouselGesture(stage,{signal,onStep:(direction:number)=>{show(index+direction);setup()},onActive:(active:boolean)=>{dragging=active;setup()}});
+      this.addEventListener('mouseenter',()=>{hovered=true;stop()},{signal});
+      this.addEventListener('mouseleave',()=>{hovered=false;setup()},{signal});
+      this.addEventListener('focusin',stop,{signal});
+      this.addEventListener('focusout',()=>queueMicrotask(setup),{signal});
+      document.addEventListener('visibilitychange',setup,{signal});
+      this.observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;setup()},{threshold:.25});
+      this.observer.observe(this);
+
     }
-    disconnectedCallback() { this.listeners?.abort();this.listeners=undefined; }
+    disconnectedCallback() { window.clearTimeout(this.clock);this.observer?.disconnect();this.listeners?.abort();this.listeners=undefined; }
   }
   if (!customElements.get('novedades-visor')) customElements.define('novedades-visor', NovedadesVisor);
 </script>
