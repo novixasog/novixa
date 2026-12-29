@@ -351,3 +351,5 @@ main a.bg-cta,main button.bg-cta{border-radius:1.05rem;box-shadow:inset 0 2px 0 
       main nav[aria-label="Categorías"] a,#navbar a[aria-label="Soporte técnico"],#novixa-store-cart summary,
       #novixa-store-cart .cart-drawer a,.checkout .primary){animation:none!important;scale:1}
 }
+
+/* Release 2026-12-29: alternating palette + local day/night + tactile jelly. */
