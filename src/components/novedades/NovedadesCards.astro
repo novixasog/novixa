@@ -28,7 +28,7 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
         const href = generateWhatsappLink(`Hola NOVIXA, me interesa ${p.name} (${formatCOP(p.price)}). ¿Me confirman disponibilidad, garantía y envío a mi ciudad?`);
         return (
           <article data-novedad-card={p.slug} data-visor-name={p.name} class="novedades-card flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm" role="group" aria-roledescription="diapositiva" aria-label={`${index + 1} de ${novedadesProductos.length}: ${p.name}`} tabindex="-1">
-            <a href={`/novedades/${p.slug}/`} class="novedades-photo block bg-white" aria-label={`Ver ficha de ${p.name}`}>
+            <a href={`/novedades/${p.slug}/`} class="novedades-photo block bg-white" data-carousel-image aria-label={`Ver ficha de ${p.name}`}>
               <img src={p.image} alt={p.name} width="1200" height="1000" loading="lazy" class="aspect-[6/5] w-full object-contain" style={p.slug !== "pantalla-selfie" ? "clip-path: inset(5% 0 0 0)" : undefined} />
             </a>
             <div class="novedades-content flex flex-1 flex-col gap-3 p-4">
@@ -99,7 +99,9 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
   .novedades-visor[data-ready] .novedades-card[data-position="current"] { z-index:4; visibility:visible; opacity:1; pointer-events:auto; transform:none; }
   .novedades-visor[data-ready] .novedades-card[data-position="previous"] { z-index:2; visibility:visible; opacity:.48; transform:translate3d(-39%,1%,-70px) rotateY(15deg) scale(.82); }
   .novedades-visor[data-ready] .novedades-card[data-position="next"] { z-index:2; visibility:visible; opacity:.48; transform:translate3d(39%,1%,-70px) rotateY(-15deg) scale(.82); }
-  .novedades-visor[data-ready] .novedades-photo { min-width:0; display:grid; align-items:center; overflow:hidden; border-radius:inherit 0 0 inherit; }
+  .novedades-visor[data-ready] .novedades-card[data-position="previous"] .novedades-photo,
+  .novedades-visor[data-ready] .novedades-card[data-position="next"] .novedades-photo {pointer-events:auto;cursor:grab;}
+  .novedades-visor[data-ready] .novedades-photo {touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none; min-width:0; display:grid; align-items:center; overflow:hidden; border-radius:inherit 0 0 inherit; }
   .novedades-visor[data-ready] .novedades-photo img { width:100%; height:auto; max-height:100%; aspect-ratio:6/5; object-fit:contain; }
   .novedades-visor[data-ready] .novedades-content { min-width:0; gap: .75rem; padding:clamp(.9rem,2vw,1.5rem); }
   .novedades-visor[data-ready] .novedades-title { font-size:clamp(1.25rem,2.2vw,2rem); line-height:1.05; letter-spacing:-.035em; }
@@ -127,7 +129,7 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
   .novedades-motion:disabled { opacity:.75; cursor:default; }
   .novedades-arrow:focus-visible,.novedades-selector:focus-visible,.novedades-motion:focus-visible,.novedades-stage:focus-visible { outline:2px solid rgb(var(--nova-blue)); outline-offset:3px; }
   @media(prefers-reduced-motion:no-preference) {
-    .novedades-visor[data-ready][data-motion="on"] .novedades-card { transition:transform .55s cubic-bezier(.2,.72,.2,1),opacity .42s ease,visibility 0s .55s; }
+    .novedades-visor[data-ready][data-motion="on"] .novedades-card { transition:transform .38s cubic-bezier(.2,.72,.2,1),opacity .3s ease,visibility 0s .38s; }
     .novedades-visor[data-ready][data-motion="on"] .novedades-card[data-position="current"], .novedades-visor[data-ready][data-motion="on"] .novedades-card[data-position="previous"], .novedades-visor[data-ready][data-motion="on"] .novedades-card[data-position="next"] { transition-delay:0s; }
   }
   @media(max-width:1023px) {
@@ -148,7 +150,9 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
     .novedades-visor[data-ready] .novedades-card { grid-template-columns:1fr; border-radius:1rem; }
     .novedades-visor[data-ready] .novedades-card[data-position="previous"] { transform:translate3d(-23%,2%,-50px) rotateY(12deg) scale(.86); }
     .novedades-visor[data-ready] .novedades-card[data-position="next"] { transform:translate3d(23%,2%,-50px) rotateY(-12deg) scale(.86); }
-    .novedades-visor[data-ready] .novedades-photo { border-radius:1rem 1rem 0 0; }
+    .novedades-visor[data-ready] .novedades-card[data-position="previous"] .novedades-photo,
+  .novedades-visor[data-ready] .novedades-card[data-position="next"] .novedades-photo {pointer-events:auto;cursor:grab;}
+  .novedades-visor[data-ready] .novedades-photo {touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none; border-radius:1rem 1rem 0 0; }
     .novedades-visor[data-ready] .novedades-content { padding:.9rem; gap:.6rem; }
     .novedades-visor[data-ready] .novedades-photo img { max-height:17.5rem; }
     .novedades-selectors { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -160,7 +164,7 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
 </style>
 
 <script>
-  import { bindCarouselGesture } from "@/lib/carousel-gesture.mjs";
+  import { bindCarouselGesture, CAROUSEL_INTERVAL_MS } from "@/lib/carousel-gesture.mjs";
   class NovedadesVisor extends HTMLElement {
     private listeners?: AbortController;
     private clock?: number;
@@ -183,8 +187,8 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
       const stop = () => window.clearTimeout(this.clock);
       const setup = () => {
         stop();
-        if (!animate || !visible || hovered || dragging || document.hidden || this.contains(document.activeElement)) return;
-        this.clock = window.setTimeout(()=>{show(index+1,false);setup()},6500);
+        if (!animate || !visible || hovered || dragging || document.hidden || (this.contains(document.activeElement) && document.activeElement?.matches(':focus-visible'))) return;
+        this.clock = window.setTimeout(()=>{show(index+1,false);setup()},CAROUSEL_INTERVAL_MS);
       };
       const setMotion = (enabled:boolean) => {
         animate = enabled && !preference.matches;
@@ -200,8 +204,14 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
         const previous = (index + cards.length - 1) % cards.length, following = (index + 1) % cards.length;
         cards.forEach((card, i) => {
           card.dataset.position = i===index ? 'current' : i===previous ? 'previous' : i===following ? 'next' : 'hidden';
-          card.inert = i !== index;
-          if (i===index) card.removeAttribute('aria-hidden'); else card.setAttribute('aria-hidden','true');
+          const side=i===previous||i===following;
+          card.inert=i!==index&&!side;
+          if(i===index||side)card.removeAttribute('aria-hidden');else card.setAttribute('aria-hidden','true');
+          card.querySelectorAll<HTMLElement>('a,button').forEach(control=>{
+            const primary=control.hasAttribute('data-carousel-image');
+            control.inert=i!==index&&!primary;
+            control.tabIndex=i===index?0:-1;
+          });
         });
         selects.forEach((button,i) => button.setAttribute('aria-pressed',String(i===index)));
         position.textContent = String(index+1).padStart(2,'0');
@@ -229,9 +239,9 @@ const shortNames: Record<string,string> = { 'gafas-xg89': 'Gafas XG89', 'powerba
         setup();
       },{signal});
       bindCarouselGesture(stage,{signal,onStep:(direction:number)=>{show(index+direction);setup()},onActive:(active:boolean)=>{dragging=active;setup()}});
-      this.addEventListener('mouseenter',()=>{hovered=true;stop()},{signal});
-      this.addEventListener('mouseleave',()=>{hovered=false;setup()},{signal});
-      this.addEventListener('focusin',stop,{signal});
+      this.addEventListener('pointerenter',(e)=>{if(e.pointerType==='mouse'){hovered=true;stop()}},{signal});
+      this.addEventListener('pointerleave',(e)=>{if(e.pointerType==='mouse'){hovered=false;setup()}},{signal});
+      this.addEventListener('focusin',setup,{signal});
       this.addEventListener('focusout',()=>queueMicrotask(setup),{signal});
       document.addEventListener('visibilitychange',setup,{signal});
       this.observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;setup()},{threshold:.25});
