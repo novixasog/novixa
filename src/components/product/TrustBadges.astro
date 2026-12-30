@@ -9,7 +9,7 @@ interface Props {
 const { warrantyMonths, class: className = '' } = Astro.props;
 
 const badges = [
-  { icon: Wallet, label: 'Pago contra entrega' },
+  { icon: Wallet, label: 'Pago anticipado' },
   { icon: ShieldCheck, label: warrantyMonths ? `Garantía de ${warrantyMonths} meses` : 'Garantía incluida' },
   { icon: Truck, label: 'Envío a toda Colombia' },
 ];

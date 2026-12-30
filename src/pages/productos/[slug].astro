@@ -25,7 +25,7 @@ const heroImage = product.heroImage ?? product.image ?? product.thumbnail;
 const isPocketPrint = product.slug === 'pocketprint-mini-impresora';
 const buyHref = isPocketPrint
   ? generateWhatsappLink(
-      `Hola NOVIXA, quiero pedir la PocketPrint (${formatCOP(product.price)}). Mi ciudad o municipio es [escribe tu ciudad]. ¿Me confirman disponibilidad, costo y tiempo de envío y si puedo pagar contra entrega?`
+      `Hola NOVIXA, quiero pedir la PocketPrint (${formatCOP(product.price)}). Mi ciudad o municipio es [escribe tu ciudad]. ¿Me confirman disponibilidad, costo y tiempo de envío y las opciones de pago anticipado?`
     )
   : generateBuyWhatsappLink(product);
 const askHref = generateProductWhatsappLink(product);
@@ -129,7 +129,7 @@ const related = getRelatedProducts(product);
           <Truck class="h-5 w-5 shrink-0 text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
           <div>
             <p class="font-subheading text-sm font-semibold text-foreground">Envío y pago</p>
-            <p class="font-body text-sm text-muted">Indícanos tu ciudad o municipio para confirmar el costo y el tiempo de entrega. Pago contra entrega disponible.</p>
+            <p class="font-body text-sm text-muted">Indícanos tu ciudad o municipio para confirmar el costo y el tiempo de entrega. El pago es anticipado, por Bold o transferencia coordinada por WhatsApp.</p>
             {!isPocketPrint && <a href={shippingHref} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block rounded-sm font-subheading text-sm font-semibold text-brand-blue underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" data-wa-product={product.slug} data-wa-intent="ask">
               Consultar envío por WhatsApp
             </a>}
