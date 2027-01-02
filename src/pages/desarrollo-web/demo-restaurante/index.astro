@@ -1,11 +1,12 @@
 ---
 export const prerender = true;
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import WebLocale from '@/components/WebLocale.astro';
 const demoQuote = 'https://wa.me/573334015921?text='+encodeURIComponent('Hola NOVIXA, vi la demo de menú interactivo para restaurantes. Quisiera cotizar un sitio con selección de ingredientes, extras, carrito, domicilio y recogida para mi negocio.');
 ---
 <BaseLayout title="Demo de menú interactivo para restaurantes | NOVIXA" description="Prueba una demostración de menú interactivo con ingredientes, extras, carrito y tipo de entrega. No genera pedidos reales." path="/desarrollo-web/demo-restaurante/" supportWhatsappHref={demoQuote}>
 <main class="food-demo">
- <section class="food-shell">
+ <section class="food-shell"><WebLocale demo />
   <a class="food-back" href="/desarrollo-web/#web-express">← Volver a diseño web NOVIXA</a>
   <div class="food-hero"><div><p class="food-kicker">NOVIXA · DEMO INTERACTIVA</p><h1>Tu menú, a un toque.</h1><p>Un ejemplo funcional para restaurantes y comidas rápidas. Arma un pedido de prueba, personaliza los ingredientes y elige cómo recibirlo.</p><span class="food-notice">DEMO · No se cobra ni se envían pedidos reales.</span></div><div class="food-hero-badge"><span>MENÚ</span><strong>SMASH<br/>BARRIO</strong><small>Marca ficticia de demostración</small></div></div>
   <div class="food-layout">
