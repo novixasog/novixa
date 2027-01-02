@@ -74,6 +74,34 @@ const benefits = [
     </div>
   </section>
 
+  <!-- Oferta inicial, propuesta de lanzamiento -->
+  <section id="web-express" class="container-app scroll-mt-24 pb-10 sm:pb-16" aria-labelledby="express-title">
+    <div class="express-card">
+      <div class="express-copy">
+        <span class="express-label">NOVIXA WEB EXPRESS · PARA NEGOCIOS</span>
+        <h2 id="express-title">Tu negocio merece una página propia.</h2>
+        <p>¿Tus clientes tienen que preguntarte siempre lo mismo por WhatsApp? Muéstrales tus servicios, fotos y cómo contactarte en una sola página.</p>
+        <div class="express-price"><small>Diseño y desarrollo</small><strong>$349.900 <span>COP</span></strong><span>Pago por proyecto · sin mensualidad de diseño obligatoria.</span></div>
+        <a href={`https://wa.me/${supportPhone}?text=${encodeURIComponent('Hola, vengo de Diseño Web NOVIXA. Me interesa Web Express de $349.900 COP. Mi negocio es: ____. Quiero que la página sirva para: ____. ¿Podemos cotizar?')}`} target="_blank" rel="noopener noreferrer" class="express-action"><MessageCircle class="h-5 w-5 shrink-0" aria-hidden="true" /> Cotizar Web Express <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
+        <p class="express-small">No se cobra al solicitar cotización. Confirmamos alcance, plazo y costo total antes de empezar.</p>
+      </div>
+      <div class="express-details">
+        <h3>Lo que incluye</h3>
+        <ul>
+          <li>Una página con hasta 4 secciones adaptables a celular.</li>
+          <li>Tu logo, colores y hasta 6 fotografías que nos compartas.</li>
+          <li>Botón de WhatsApp con mensaje personalizado.</li>
+          <li>SEO básico: título, descripción y estructura semántica.</li>
+          <li>Una ronda de ajustes y entrega de los archivos.</li>
+        </ul>
+        <div class="express-line"></div>
+        <h3>Cómo empezamos</h3>
+        <ol><li>Cotizamos con tu información.</li><li>50% de anticipo al aprobar el alcance; te mostramos una vista previa.</li><li>50% restante tras aprobar el diseño y antes de publicar.</li></ol>
+        <p class="express-small">Dominio, hosting, renovaciones, tienda con pagos, reservas, redacción avanzada y soporte recurrente se cotizan aparte. No prometemos ventas ni posiciones en Google.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="laboratorio-web" class="container-app scroll-mt-24 py-10 sm:py-16" aria-labelledby="laboratorio-title">
     <div class="mb-5 grid gap-3 lg:grid-cols-[1fr_.75fr] lg:items-end">
       <div>
@@ -212,4 +240,6 @@ const benefits = [
     .studio-primary,.studio-secondary,.demo-control,.demo-action { transition:background .2s ease,border-color .2s ease; }
     .demo-panel { animation:studio-reveal .25s ease both; } @keyframes studio-reveal { from {opacity:.65; transform:translateY(4px)} to {opacity:1;transform:translateY(0)} }
   }
+
+  .express-card{display:grid;gap:1.75rem;border:1px solid #75d7ff55;border-radius:1.7rem;padding:clamp(1.2rem,4vw,3rem);background:radial-gradient(ellipse at 5% 10%,#234d74,transparent 65%),#0a1425;color:#f3f8ff;box-shadow:0 24px 60px #08111e36;overflow:hidden}.express-copy,.express-details{min-width:0}.express-label{font:800 .72rem/1.5 ui-monospace,monospace;letter-spacing:.08em;color:#a6ecff}.express-copy h2{font-weight:900;letter-spacing:-.04em;font-size:clamp(1.95rem,4vw,3.45rem);line-height:1.03;margin:.7rem 0 1rem}.express-copy p,.express-details p{color:#c1d0e5;font-size:.94rem;line-height:1.65}.express-price{display:grid;gap:.3rem;margin:1.25rem 0;color:#c3d9eb}.express-price small{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#a6ecff}.express-price strong{font-size:clamp(2.75rem,6vw,4.2rem);line-height:1;font-weight:900;color:#fff;letter-spacing:-.06em}.express-price strong span{font-size:.9rem;letter-spacing:0;font-weight:700;color:#a6ecff}.express-price>span{font-size:.84rem}.express-action{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;padding:.8rem 1.15rem;border-radius:1rem;background:#a6f5e0;color:#12333b;font-weight:900;text-decoration:none}.express-action:hover{background:#c6fff2}.express-action:focus-visible{outline:3px solid #e8fffd;outline-offset:3px}.express-copy .express-small,.express-details .express-small{font-size:.8rem;line-height:1.55;color:#c1d0e5;margin-top:.85rem}.express-details{padding:1.25rem;border-radius:1.2rem;border:1px solid #a6dcff37;background:#14243b}.express-details h3{font-size:1.12rem;font-weight:800;margin-bottom:.7rem}.express-details ul,.express-details ol{display:grid;gap:.65rem;color:#e1edfa;font-size:.91rem;line-height:1.45;padding-left:1.25rem}.express-details ul{list-style:disc}.express-details ol{list-style:decimal}.express-line{height:1px;background:#a6dcff37;margin:1.2rem 0}@media(min-width:850px){.express-card{grid-template-columns:1fr 1fr;align-items:center}}
 </style>
