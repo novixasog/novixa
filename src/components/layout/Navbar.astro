@@ -1,6 +1,7 @@
 ---
 import { ShoppingBag, Headset } from 'lucide-astro';
 
+const isWeb = Astro.url.pathname.startsWith('/desarrollo-web');
 const isSupport = Astro.url.pathname.replace(/\/$/, '') === '/soporte-tecnico';
 
 const navLinks = [
@@ -8,6 +9,7 @@ const navLinks = [
   { label: 'Productos', href: '/#productos' },
   { label: 'Categorías', href: '/#categorias' },
   { label: 'Confianza', href: '/#confianza' },
+  { label: 'Diseño de páginas web', href: '/desarrollo-web/' },
 ];
 ---
 
@@ -24,10 +26,10 @@ const navLinks = [
     </a>
 
     <!-- Desktop nav -->
-    <ul class="hidden lg:flex items-center gap-8 font-subheading text-sm text-muted">
+    <ul class="hidden lg:flex items-center gap-3 xl:gap-7 font-subheading text-sm text-muted">
       {navLinks.map((link) => (
         <li>
-          <a href={link.href} class="transition-colors hover:text-foreground">{link.label}</a>
+          <a href={link.href} aria-current={link.href === "/desarrollo-web/" && isWeb ? "page" : undefined} class:list={["transition-colors hover:text-foreground whitespace-nowrap", link.href === "/desarrollo-web/" && "font-bold text-brand-blue"]}>{link.label}</a>
         </li>
       ))}
     </ul>
@@ -79,7 +81,7 @@ const navLinks = [
     <ul class="container-app flex flex-col gap-1 py-4 font-subheading text-base">
       {navLinks.map((link) => (
         <li>
-          <a href={link.href} class="block rounded-lg px-3 py-3 text-foreground/90 hover:bg-ui-line/5">
+          <a href={link.href} aria-current={link.href === "/desarrollo-web/" && isWeb ? "page" : undefined} class:list={["block rounded-lg px-3 py-3 hover:bg-ui-line/5", link.href === "/desarrollo-web/" ? "font-bold text-brand-blue" : "text-foreground/90"]}>
             {link.label}
           </a>
         </li>
