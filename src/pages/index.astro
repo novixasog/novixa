@@ -45,6 +45,28 @@ const valueProps = [
   path="/"
 >
   <ArtisticShowcase />
+  <section class="container-app web-studio-home" aria-labelledby="web-studio-title">
+    <div class="web-studio-banner">
+      <div class="web-studio-copy">
+        <span class="web-studio-kicker"><Code2 size={17} aria-hidden="true" /> NOVIXA WEB STUDIO</span>
+        <h2 id="web-studio-title">Tu negocio merece<br/><span>una gran página web.</span></h2>
+        <p>Diseño profesional para emprendedores, restaurantes, comercios y empresas. Desde <strong>$399.000 COP</strong>.</p>
+        <div class="web-studio-actions">
+          <a class="web-studio-primary" href="/desarrollo-web/">Diseño de páginas web <ArrowUpRight size={19} aria-hidden="true" /></a>
+          <a class="web-studio-secondary" href="/desarrollo-web/demo-tres-niveles/">Ver demos interactivas <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <div class="web-studio-art" aria-hidden="true">
+        <div class="web-studio-window">
+          <div class="web-studio-windowbar"><i></i><i></i><i></i><span>Tu negocio</span></div>
+          <div class="web-studio-mockhero"><small>DISEÑADO PARA TI</small><b>Conecta.<br/>Crece.</b><span></span></div>
+          <div class="web-studio-mockgrid"><div></div><div></div><div></div></div>
+        </div>
+        <div class="web-studio-phone"><div></div><b>Tu tienda,<br/>en tu móvil.</b><span></span><span></span><i></i></div>
+      </div>
+    </div>
+  </section>
+
   <div class="showroom-separator container-app" data-future-reveal aria-hidden="true"><span class="showroom-separator-index">01</span><span>MÓDULO / CATÁLOGO</span><i></i><span class="showroom-separator-node">✦</span></div>
   <!-- GRID DE PRODUCTOS -->
   <section id="productos" data-future-reveal class="scroll-mt-20 border-t border-ui-line/5 py-7 sm:py-12">
@@ -197,6 +219,36 @@ const valueProps = [
 </BaseLayout>
 
 <style>
+  .web-studio-home{padding-block:clamp(.6rem,2vw,1.5rem)}
+  .web-studio-banner{position:relative;isolation:isolate;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:clamp(1rem,3vw,3rem);overflow:hidden;border:1px solid #676eea80;border-radius:1.5rem;background:radial-gradient(ellipse at 90% 20%,#344d8e 0,transparent 60%),linear-gradient(125deg,#131b36,#212a51);padding:clamp(1.3rem,4vw,3rem);color:white}
+  .web-studio-kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:800;letter-spacing:.15em;color:#9bdbe8}
+  .web-studio-copy h2{font-family:Montserrat,Inter,sans-serif;font-size:clamp(1.9rem,4vw,3.5rem);letter-spacing:-.045em;line-height:1.05;margin:.75rem 0}
+  .web-studio-copy h2 span{color:#abebf5}
+  .web-studio-copy p{color:#dce5f8;max-width:38rem;font-size:clamp(.9rem,1.3vw,1.05rem);line-height:1.6}
+  .web-studio-copy p strong{color:white}
+  .web-studio-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.25rem}
+  .web-studio-actions a{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.7rem 1rem;font-size:.88rem;font-weight:750;border-radius:.8rem;transition:transform .2s ease,background .2s ease}
+  .web-studio-primary{background:#b9eff8;color:#15223c}
+  .web-studio-secondary{background:#202d53;border:1px solid #89b0d8;color:#eefaff}
+  .web-studio-actions a:hover{transform:translateY(-2px);background:#fff;color:#142342}
+  .web-studio-art{position:relative;display:grid;place-items:center;min-height:12rem}
+  .web-studio-window{width:86%;max-width:24rem;border:1px solid #bcd2ff75;border-radius:1rem;background:#f1f6ff;box-shadow:0 20px 55px #05091999;overflow:hidden;transform:rotate(-5deg)}
+  .web-studio-windowbar{display:flex;gap:.25rem;align-items:center;padding:.65rem;background:#d8e5f8}
+  .web-studio-windowbar i{width:.38rem;height:.38rem;border-radius:50%;background:#6b7fa7}
+  .web-studio-windowbar span{margin-left:auto;font-size:.5rem;color:#24375d}
+  .web-studio-mockhero{margin:.5rem;background:linear-gradient(120deg,#26415c,#45758b);padding:1rem;border-radius:.4rem;min-height:7rem;display:grid;gap:.3rem}
+  .web-studio-mockhero small{font-size:.45rem;letter-spacing:.12em;color:#c6f1f2}
+  .web-studio-mockhero b{font:800 1.6rem/1 Montserrat,Inter,sans-serif}
+  .web-studio-mockhero span{width:2.6rem;height:.35rem;background:#b8e5e3;border-radius:1rem}
+  .web-studio-mockgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.5rem}
+  .web-studio-mockgrid div{height:2.4rem;border-radius:.3rem;background:linear-gradient(140deg,#a1b8c7,#cfdae9)}
+  .web-studio-phone{position:absolute;right:0;bottom:-.75rem;width:26%;max-width:7rem;border:.28rem solid #1d2a4a;border-radius:1rem;padding:.65rem .4rem;box-shadow:0 10px 30px #050a1799;background:#f6f4ed;color:#23435b;transform:rotate(7deg);display:grid;gap:.35rem}
+  .web-studio-phone div{height:.15rem;width:45%;background:#75869b;border-radius:1rem;margin:0 auto .2rem}
+  .web-studio-phone b{font-size:.72rem;line-height:1.15}
+  .web-studio-phone span{height:2rem;background:#b3c8cc;border-radius:.25rem}
+  .web-studio-phone i{height:.4rem;background:#244a60;border-radius:1rem}
+  @media(max-width:700px){.web-studio-banner{grid-template-columns:1fr}.web-studio-art{min-height:9rem;max-width:20rem;width:100%;margin:auto}.web-studio-window{max-width:15rem}.web-studio-mockhero{min-height:4rem;padding:.65rem}.web-studio-mockhero b{font-size:1.15rem}.web-studio-mockgrid div{height:1.6rem}.web-studio-phone{width:23%;bottom:-.25rem}.web-studio-phone span{height:1.1rem}}
+  @media(prefers-reduced-motion:reduce){.web-studio-actions a{transition:none}.web-studio-actions a:hover{transform:none}}
   /* Adornos estáticos, sin dependencia externa ni cambios funcionales. */
   .navidad-decor, .navidad-saludo { display: none; }
   :global(html[data-novixa-season='navidad']) .navidad-decor {
