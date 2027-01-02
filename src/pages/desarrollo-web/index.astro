@@ -88,7 +88,7 @@ const benefits = [
           <h3>{name}</h3><strong>${Number(price).toLocaleString("es-CO")} <small>COP</small></strong>
           <p class="nova-plan-term">Pago único por desarrollo</p><p>{features}</p>
           <div class="nova-plan-support">Soporte: {support}</div>
-          <a href={`/desarrollo-web/demo-tres-niveles/#${name === "Interactivo" ? "interactivo" : (name === "Tienda Pro" || name === "Premium") ? "premium" : "basico"}`} class="studio-secondary inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold text-foreground">Ver ejemplo <ArrowRight class="h-4 w-4" aria-hidden="true" /></a>
+          <a href={`/desarrollo-web/demo-tres-niveles/#${name === "Interactivo" ? "interactivo" : name === "Tienda Pro" ? "pro" : name === "Premium" ? "premium" : name === "Negocio" ? "negocio" : "basico"}`} class="studio-secondary inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold text-foreground">Ver ejemplo <ArrowRight class="h-4 w-4" aria-hidden="true" /></a>
           <a class="nova-plan-action" href={`https://wa.me/${supportPhone}?text=${encodeURIComponent("Hola NOVIXA. Me interesa el plan "+name+" de $"+Number(price).toLocaleString("es-CO")+" COP. Quiero una demo para mi negocio: ")}`} target="_blank" rel="noopener noreferrer">Solicitar demo <ArrowUpRight class="h-4 w-4" aria-hidden="true" /></a>
         </article>
       ))}
