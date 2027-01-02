@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import WebLocale from '@/components/WebLocale.astro';
 import { ArrowUpRight, ArrowRight, Code2, Globe2, Smartphone, MessageCircle, ExternalLink, LayoutGrid, Sparkles, MonitorSmartphone } from 'lucide-astro';
 
 const supportPhone = '573334015921';
@@ -20,6 +21,7 @@ const benefits = [
   image="/soporte-assets/novixa-soporte-1440.webp"
   supportWhatsappHref={supportGeneric}
 >
+  <div data-web-catalog><WebLocale />
   <section class="studio-hero relative isolate overflow-hidden">
     <div class="studio-grid" aria-hidden="true"></div>
     <div class="container-app relative grid items-center gap-9 py-10 sm:py-16 lg:grid-cols-[.94fr_1.06fr] lg:gap-12 lg:py-20">
@@ -206,6 +208,7 @@ const benefits = [
       </div>
     </div>
   </section>
+  </div>
 </BaseLayout>
 
 <style is:inline>
